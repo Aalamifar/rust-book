@@ -1,8 +1,8 @@
 [[questions]]
 id = "6286342a-84c1-47c5-bfd2-f34b51df813c"
 type = "ShortAnswer"
-prompt.prompt = "What is the name of the command-line tool for managing the version of Rust on your machine?"
+prompt.prompt = "برای مدیریت نسخهٔ Rust روی سیستم از چه ابزاری در command line استفاده می‌کنید؟"
 answer.answer = "rustup"
 context = """
-For example, you can write `rustup update` to get the latest version of Rust.
+برای نمونه، با دستور `rustup update` می‌توانید آخرین نسخهٔ Rust را دریافت کنید.
 """

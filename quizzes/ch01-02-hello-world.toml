@@ -1,10 +1,10 @@
 [[questions]]
 id = "87c3b09e-84d3-49d7-8680-0b2d068a7fc5"
 type = "ShortAnswer"
-prompt.prompt = "Every executable Rust program must contain a function with the name:"
+prompt.prompt = "هر برنامهٔ اجرایی Rust باید یک function با چه نامی داشته باشد؟"
 answer.answer = "main"
 context = """
-In your program, you add a main function like this:
+function به نام `main` را به این شکل به برنامه اضافه می‌کنید:
 
 ```
 fn main() {
@@ -17,7 +17,7 @@ fn main() {
 id = "0d78d302-eb3d-4ac7-a1ac-f2d661810744"
 type = "MultipleChoice"
 prompt.prompt = """
-Let's say you have the following program in a file `hello.rs`:
+فرض کنید برنامهٔ زیر را در فایل `hello.rs` نوشته‌اید:
 
 ```
 fn main() {
@@ -25,14 +25,15 @@ fn main() {
 }
 ```
 
-Say you then run the command `rustc hello.rs` from the command-line. Which statement best describes what happens next?
+بعد دستور `rustc hello.rs` را در command line اجرا می‌کنید. کدام گزینه دقیق‌تر
+توضیح می‌دهد که چه اتفاقی می‌افتد؟
 """
-answer.answer = "`rustc` generates a binary executable named `hello`"
+answer.answer = "`rustc` یک فایل binary قابل اجرا به نام `hello` می‌سازد"
 prompt.distractors = [
-  "`rustc` will print an error because this is an invalid program",
-  "`rustc` executes the program and prints out `Hello world!`",
-  "`rustc` reformats `hello.rs` according to the Rust style guide"
+  "`rustc` خطا می‌دهد چون این برنامه معتبر نیست",
+  "`rustc` برنامه را اجرا می‌کند و `Hello world!` را چاپ می‌کند",
+  "`rustc` قالب فایل `hello.rs` را طبق راهنمای سبک Rust تغییر می‌دهد"
 ]
 context = """
-Running `rustc` checks and compiles your program, but does not execute it.
+دستور `rustc` برنامه را بررسی و compile می‌کند، اما آن را اجرا نمی‌کند.
 """

@@ -1,64 +1,61 @@
 ## Hello, Cargo!
 
-Cargo is Rust’s build system and package manager. Most Rustaceans use this tool
-to manage their Rust projects because Cargo handles a lot of tasks for you,
-such as building your code, downloading the libraries your code depends on, and
-building those libraries. (We call the libraries that your code needs
-_dependencies_.)
+Cargo سیستم build و package manager زبان Rust است. بیشتر برنامه‌نویس‌های Rust
+برای مدیریت پروژه‌هایشان از Cargo استفاده می‌کنند. Cargo کد را build می‌کند و
+libraryهایی را هم که کد به آن‌ها نیاز دارد، دانلود و build می‌کند. به هر library
+که کدتان به آن نیاز دارد، _dependency_ می‌گوییم.
 
-The simplest Rust programs, like the one we’ve written so far, don’t have any
-dependencies. If we had built the “Hello, world!” project with Cargo, it would
-only use the part of Cargo that handles building your code. As you write more
-complex Rust programs, you’ll add dependencies, and if you start a project
-using Cargo, adding dependencies will be much easier to do.
+برنامه‌های سادهٔ Rust، مثل برنامه‌ای که تا اینجا نوشتیم، هیچ dependency ندارند.
+اگر پروژهٔ «Hello, world!» را با Cargo ساخته بودیم، فقط از بخشی از Cargo استفاده
+می‌کردیم که کد را build می‌کند. وقتی برنامه‌های پیچیده‌تری می‌نویسید، به
+dependencyهای بیشتری نیاز پیدا می‌کنید. اگر پروژه را از اول با Cargo بسازید،
+اضافه کردن dependency خیلی راحت‌تر است.
 
-Because the vast majority of Rust projects use Cargo, the rest of this book
-assumes that you’re using Cargo too. Cargo comes installed with Rust if you
-used the official installers discussed in the
-[“Installation”][installation]<!-- ignore --> section. If you installed Rust
-through some other means, check whether Cargo is installed by entering the
-following in your terminal:
+چون تقریباً همهٔ پروژه‌های Rust از Cargo استفاده می‌کنند، در ادامهٔ کتاب فرض
+می‌کنیم که شما هم از آن استفاده می‌کنید. اگر Rust را با یکی از روش‌های رسمی بخش
+[«نصب»][installation]<!-- ignore --> نصب کرده‌اید، Cargo هم همراه آن نصب شده
+است. اگر Rust را از راه دیگری نصب کرده‌اید، برای اینکه ببینید Cargo نصب شده است
+یا نه، این دستور را در terminal وارد کنید:
 
 ```console
 $ cargo --version
 ```
 
-If you see a version number, you have it! If you see an error, such as `command
-not found`, look at the documentation for your method of installation to
-determine how to install Cargo separately.
+اگر شمارهٔ نسخه را می‌بینید، Cargo نصب شده است. اگر خطایی مثل
+`command not found` می‌بینید، به مستندات روش نصب خودتان مراجعه کنید تا ببینید
+چطور Cargo را جداگانه نصب کنید.
 
-### Creating a Project with Cargo
+### ساخت پروژه با Cargo { #creating-a-project-with-cargo }
 
-Let’s create a new project using Cargo and look at how it differs from our
-original “Hello, world!” project. Navigate back to your _projects_ directory
-(or wherever you decided to store your code). Then, on any operating system,
-run the following:
+بیایید با Cargo یک پروژهٔ تازه بسازیم و ببینیم چه فرقی با پروژهٔ اولمان، «Hello,
+world!»، دارد. به پوشهٔ _projects_ (یا هر جایی که برای نگه‌داری کدتان انتخاب
+کرده‌اید) برگردید. بعد، دستورهای زیر را روی هر سیستم‌عاملی که دارید اجرا کنید:
 
 ```console
 $ cargo new hello_cargo
 $ cd hello_cargo
 ```
 
-The first command creates a new directory and project called _hello_cargo_.
-We’ve named our project _hello_cargo_, and Cargo creates its files in a
-directory of the same name.
+دستور اول یک پوشه و یک پروژهٔ تازه به نام _hello_cargo_ می‌سازد. ما اسم پروژه را
+_hello_cargo_ گذاشتیم و Cargo فایل‌های آن را در پوشه‌ای به همین نام می‌سازد.
 
-Go into the _hello_cargo_ directory and list the files. You’ll see that Cargo
-has generated two files and one directory for us: a _Cargo.toml_ file and a
-_src_ directory with a _main.rs_ file inside.
+داخل پوشهٔ _hello_cargo_ بروید و فهرست فایل‌ها را ببینید. Cargo دو فایل و یک
+پوشه ساخته است. فایل _Cargo.toml_ در پوشهٔ اصلی پروژه است و فایل _main.rs_ داخل
+پوشهٔ _src_ قرار دارد.
 
-It has also initialized a new Git repository along with a _.gitignore_ file.
-Git files won’t be generated if you run `cargo new` within an existing Git
-repository; you can override this behavior by using `cargo new --vcs=git`.
+Cargo یک Git repository تازه هم می‌سازد و فایل _.gitignore_ را در آن قرار
+می‌دهد. اگر `cargo new` را داخل یک Git repository موجود اجرا کنید، فایل‌های Git
+ساخته نمی‌شوند. برای تغییر این رفتار می‌توانید از `cargo new --vcs=git` استفاده
+کنید.
 
-> Note: Git is a common version control system. You can change `cargo new` to
-> use a different version control system or no version control system by using
-> the `--vcs` flag. Run `cargo new --help` to see the available options.
+> **نکته** Git یک version control system پرکاربرد است. با flag `--vcs` می‌توانید
+> از `cargo new` بخواهید از یک version control system دیگر استفاده کند یا هیچ‌کدام
+> را به کار نبرد. برای دیدن گزینه‌های موجود، `cargo new --help` را اجرا کنید.
 
-Open _Cargo.toml_ in your text editor of choice. It should look similar to the
-code in Listing 1-2.
+فایل _Cargo.toml_ را در ویرایشگر دلخواهتان باز کنید. محتوای آن باید شبیه کد
+Listing 1-2 باشد.
 
-<Listing number="1-2" file-name="Cargo.toml" caption="Contents of *Cargo.toml* generated by `cargo new`">
+<Listing number="1-2" file-name="Cargo.toml" caption="محتوای فایل *Cargo.toml* که دستور `cargo new` می‌سازد">
 
 ```toml
 [package]
@@ -71,25 +68,25 @@ edition = "2024"
 
 </Listing>
 
-This file is in the [_TOML_][toml]<!-- ignore --> (_Tom’s Obvious, Minimal
-Language_) format, which is Cargo’s configuration format.
+این فایل با فرمت [_TOML_][toml]<!-- ignore --> (_Tom’s Obvious, Minimal
+Language_) نوشته شده است. Cargo تنظیماتش را با همین فرمت می‌خواند.
 
-The first line, `[package]`, is a section heading that indicates that the
-following statements are configuring a package. As we add more information to
-this file, we’ll add other sections.
+خط اول، `[package]`، عنوان بخشی است که تنظیمات یک package را مشخص می‌کند. وقتی
+اطلاعات بیشتری به فایل اضافه کنیم، بخش‌های دیگری هم به آن اضافه می‌شوند.
 
-The next three lines set the configuration information Cargo needs to compile
-your program: the name, the version, and the edition of Rust to use. We’ll talk
-about the `edition` key in [Appendix E][appendix-e]<!-- ignore -->.
+سه خط بعدی تنظیماتی را مشخص می‌کنند که Cargo برای compile کردن برنامه لازم دارد.
+این تنظیمات شامل نام و نسخهٔ پروژه و edition زبان Rust هستند که پروژه از آن
+استفاده می‌کند. در [پیوست E][appendix-e]<!-- ignore --> دربارهٔ کلید `edition`
+صحبت می‌کنیم.
 
-The last line, `[dependencies]`, is the start of a section for you to list any
-of your project’s dependencies. In Rust, packages of code are referred to as
-_crates_. We won’t need any other crates for this project, but we will in the
-first project in Chapter 2, so we’ll use this dependencies section then.
+خط آخر، `[dependencies]`، شروع بخشی است که dependencyهای پروژه را در آن فهرست
+می‌کنید. در Rust به واحدهای کد _crate_ می‌گوییم. این پروژه به crate دیگری نیاز
+ندارد، اما در اولین پروژهٔ فصل ۲ به crate دیگری نیاز خواهیم داشت و آن موقع از
+این بخش استفاده می‌کنیم.
 
-Now open _src/main.rs_ and take a look:
+حالا فایل _src/main.rs_ را باز کنید و محتوایش را ببینید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 fn main() {
@@ -97,28 +94,24 @@ fn main() {
 }
 ```
 
-Cargo has generated a “Hello, world!” program for you, just like the one we
-wrote in Listing 1-1! So far, the differences between our project and the
-project Cargo generated are that Cargo placed the code in the _src_ directory,
-and we have a _Cargo.toml_ configuration file in the top directory.
+Cargo برایتان برنامهٔ «Hello, world!» را ساخته است، درست مثل برنامه‌ای که در
+Listing 1-1 نوشتیم. تفاوت این دو پروژه تا اینجا این است که Cargo کد را در پوشهٔ
+_src_ قرار داده و یک فایل تنظیمات _Cargo.toml_ هم در پوشهٔ اصلی پروژه داریم.
 
-Cargo expects your source files to live inside the _src_ directory. The
-top-level project directory is just for README files, license information,
-configuration files, and anything else not related to your code. Using Cargo
-helps you organize your projects. There’s a place for everything, and
-everything is in its place.
+Cargo انتظار دارد فایل‌های کد در پوشهٔ _src_ باشند. پوشهٔ اصلی پروژه مخصوص
+فایل‌های README، اطلاعات License، فایل‌های تنظیمات و چیزهای دیگری است که به خود
+کد مربوط نمی‌شوند. Cargo کمک می‌کند پروژه را مرتب نگه دارید و هر فایل جای مشخصی
+داشته باشد.
 
-If you started a project that doesn’t use Cargo, as we did with the “Hello,
-world!” project, you can convert it to a project that does use Cargo. Move the
-project code into the _src_ directory and create an appropriate _Cargo.toml_
-file. One easy way to get that _Cargo.toml_ file is to run `cargo init`, which
-will create it for you automatically.
+اگر پروژه‌ای را بدون Cargo شروع کرده‌اید، مثل کاری که برای «Hello, world!»
+کردیم، می‌توانید آن را به یک پروژهٔ Cargo تبدیل کنید. کد پروژه را به پوشهٔ _src_
+منتقل کنید و یک فایل _Cargo.toml_ مناسب بسازید. راه ساده‌ای برای این کار اجرای
+دستور `cargo init` است که فایل _Cargo.toml_ را خودکار برایتان می‌سازد.
 
-### Building and Running a Cargo Project
+### روش build و اجرای پروژهٔ Cargo { #building-and-running-a-cargo-project }
 
-Now let’s look at what’s different when we build and run the “Hello, world!”
-program with Cargo! From your _hello_cargo_ directory, build your project by
-entering the following command:
+حالا ببینیم build و اجرای برنامهٔ «Hello, world!» با Cargo چه فرقی دارد. در
+پوشهٔ _hello_cargo_ دستور زیر را وارد کنید تا پروژه build شود:
 
 ```console
 $ cargo build
@@ -126,26 +119,26 @@ $ cargo build
     Finished dev [unoptimized + debuginfo] target(s) in 2.85 secs
 ```
 
-This command creates an executable file in _target/debug/hello_cargo_ (or
-_target\debug\hello_cargo.exe_ on Windows) rather than in your current
-directory. Because the default build is a debug build, Cargo puts the binary in
-a directory named _debug_. You can run the executable with this command:
+این دستور فایل executable را در مسیر _target/debug/hello_cargo_ (یا در Windows
+در مسیر _target\debug\hello_cargo.exe_) می‌سازد. فایل در پوشه‌ای که الان در آن
+هستید ساخته نمی‌شود. چون build پیش‌فرض از نوع debug است، Cargo فایل binary را در
+پوشه‌ای به نام _debug_ می‌گذارد. برای اجرای فایل executable از این دستور استفاده
+کنید:
 
 ```console
 $ ./target/debug/hello_cargo # or .\target\debug\hello_cargo.exe on Windows
 Hello, world!
 ```
 
-If all goes well, `Hello, world!` should print to the terminal. Running `cargo
-build` for the first time also causes Cargo to create a new file at the top
-level: _Cargo.lock_. This file keeps track of the exact versions of
-dependencies in your project. This project doesn’t have dependencies, so the
-file is a bit sparse. You won’t ever need to change this file manually; Cargo
-manages its contents for you.
+اگر همه‌چیز درست پیش برود، `Hello, world!` در terminal چاپ می‌شود. با اولین
+اجرای `cargo build`، Cargo یک فایل تازه به نام _Cargo.lock_ هم در پوشهٔ اصلی
+پروژه می‌سازد. این فایل نسخهٔ دقیق هر dependency را ثبت می‌کند. چون این پروژه
+هیچ dependency ندارد، محتوای فایل کوتاه است. Cargo خودش محتوای این فایل را
+مدیریت می‌کند و نیازی نیست آن را دستی تغییر دهید.
 
-We just built a project with `cargo build` and ran it with
-`./target/debug/hello_cargo`, but we can also use `cargo run` to compile the
-code and then run the resultant executable all in one command:
+تا اینجا پروژه را با `cargo build` ساختیم و با `./target/debug/hello_cargo` اجرا
+کردیم. با `cargo run` می‌توانیم کد را compile کنیم و فایل executable حاصل را در
+یک مرحله اجرا کنیم:
 
 ```console
 $ cargo run
@@ -154,15 +147,14 @@ $ cargo run
 Hello, world!
 ```
 
-Using `cargo run` is more convenient than having to remember to run `cargo
-build` and then use the whole path to the binary, so most developers use `cargo
-run`.
+استفاده از `cargo run` راحت‌تر است، چون دیگر لازم نیست `cargo build` را جداگانه
+اجرا کنید و بعد مسیر کامل فایل binary را وارد کنید. برای همین بیشتر
+برنامه‌نویس‌ها از `cargo run` استفاده می‌کنند.
 
-Notice that this time we didn’t see output indicating that Cargo was compiling
-`hello_cargo`. Cargo figured out that the files hadn’t changed, so it didn’t
-rebuild but just ran the binary. If you had modified your source code, Cargo
-would have rebuilt the project before running it, and you would have seen this
-output:
+دقت کنید که این بار در خروجی خبری از compile شدن `hello_cargo` نبود. Cargo تشخیص
+داد که فایل‌ها عوض نشده‌اند و همان فایل binary قبلی را اجرا کرد. اگر کد را تغییر
+داده بودید، Cargo قبل از اجرای برنامه دوباره آن را build می‌کرد و این خروجی را
+می‌دیدید:
 
 ```console
 $ cargo run
@@ -172,8 +164,8 @@ $ cargo run
 Hello, world!
 ```
 
-Cargo also provides a command called `cargo check`. This command quickly checks
-your code to make sure it compiles but doesn’t produce an executable:
+Cargo دستور دیگری هم به نام `cargo check` دارد. این دستور سریع بررسی می‌کند که
+کد compile می‌شود یا نه، اما فایل executable نمی‌سازد:
 
 ```console
 $ cargo check
@@ -181,55 +173,52 @@ $ cargo check
     Finished dev [unoptimized + debuginfo] target(s) in 0.32 secs
 ```
 
-Why would you not want an executable? Often, `cargo check` is much faster than
-`cargo build` because it skips the step of producing an executable. If you’re
-continually checking your work while writing the code, using `cargo check` will
-speed up the process of letting you know if your project is still compiling! As
-such, many Rustaceans run `cargo check` periodically as they write their
-program to make sure it compiles. Then, they run `cargo build` when they’re
-ready to use the executable.
+چه موقع ساختن فایل executable لازم نیست؟ `cargo check` معمولاً خیلی سریع‌تر از
+`cargo build` است، چون مرحلهٔ ساختن فایل executable را رد می‌کند. اگر در حین
+نوشتن کد مرتب آن را بررسی می‌کنید، `cargo check` زودتر به شما می‌گوید که پروژه
+همچنان compile می‌شود یا نه. برای همین خیلی از برنامه‌نویس‌های Rust هنگام نوشتن
+برنامه هر چند وقت یک بار `cargo check` را اجرا می‌کنند. وقتی به فایل executable
+نیاز دارند، `cargo build` را اجرا می‌کنند.
 
-Let’s recap what we’ve learned so far about Cargo:
+بیایید آنچه تا اینجا دربارهٔ Cargo یاد گرفتیم مرور کنیم.
 
-- We can create a project using `cargo new`.
-- We can build a project using `cargo build`.
-- We can build and run a project in one step using `cargo run`.
-- We can build a project without producing a binary to check for errors using
-  `cargo check`.
-- Instead of saving the result of the build in the same directory as our code,
-  Cargo stores it in the _target/debug_ directory.
+- با `cargo new` می‌توانیم پروژه‌ای بسازیم.
+- با `cargo build` می‌توانیم پروژه را build کنیم.
+- با `cargo run` می‌توانیم پروژه را در یک مرحله build و اجرا کنیم.
+- با `cargo check` می‌توانیم بدون ساختن فایل binary، کد را برای خطاها بررسی
+  کنیم.
+- Cargo خروجی build را در پوشهٔ _target/debug_ ذخیره می‌کند، نه در پوشه‌ای که کد
+  در آن است.
 
-An additional advantage of using Cargo is that the commands are the same no
-matter which operating system you’re working on. So, at this point, we’ll no
-longer provide specific instructions for Linux and macOS versus Windows.
+مزیت دیگر Cargo این است که دستورهایش روی همهٔ سیستم‌عامل‌ها یکسان‌اند. برای همین
+از اینجا به بعد دیگر برای Linux و macOS و Windows دستورهای جداگانه نمی‌آوریم.
 
-### Building for Release
+### ساخت نسخهٔ release { #building-for-release }
 
-When your project is finally ready for release, you can use `cargo build
---release` to compile it with optimizations. This command will create an
-executable in _target/release_ instead of _target/debug_. The optimizations
-make your Rust code run faster, but turning them on lengthens the time it takes
-for your program to compile. This is why there are two different profiles: one
-for development, when you want to rebuild quickly and often, and another for
-building the final program you’ll give to a user that won’t be rebuilt
-repeatedly and that will run as fast as possible. If you’re benchmarking your
-code’s running time, be sure to run `cargo build --release` and benchmark with
-the executable in _target/release_.
+وقتی پروژه برای release آماده شد، با `cargo build --release` می‌توانید آن را با
+بهینه‌سازی compile کنید. این دستور فایل executable را در _target/release_
+می‌سازد، نه در _target/debug_. این بهینه‌سازی‌ها باعث می‌شوند کد Rust سریع‌تر
+اجرا شود، اما compile کردن برنامه بیشتر طول می‌کشد. برای همین دو profile داریم.
+یکی برای زمان توسعه است که می‌خواهیم سریع و مرتب build بگیریم. دیگری برای ساخت
+نسخهٔ نهایی است که به کاربر می‌دهیم. قرار نیست آن نسخه را مرتب build کنیم و
+می‌خواهیم تا حد ممکن سریع اجرا شود. اگر سرعت اجرای کدتان را benchmark می‌کنید،
+حتماً `cargo build --release` را اجرا کنید و برای benchmark از فایل executable
+داخل _target/release_ استفاده کنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="cargo-as-convention"></a>
 
-### Leveraging Cargo’s Conventions
+### استفاده از قواعد Cargo { #leveraging-cargos-conventions }
 
-With simple projects, Cargo doesn’t provide a lot of value over just using
-`rustc`, but it will prove its worth as your programs become more intricate.
-Once programs grow to multiple files or need a dependency, it’s much easier to
-let Cargo coordinate the build.
+برای پروژه‌های ساده، Cargo در مقایسه با اجرای مستقیم `rustc` امکانات چندان
+بیشتری به کارتان نمی‌آورد. وقتی برنامه‌هایتان پیچیده‌تر شوند، ارزش Cargo روشن
+می‌شود. وقتی برنامه چند فایل داشته باشد یا به یک dependency نیاز داشته باشد،
+خیلی راحت‌تر است که هماهنگی build را به Cargo بسپارید.
 
-Even though the `hello_cargo` project is simple, it now uses much of the real
-tooling you’ll use in the rest of your Rust career. In fact, to work on any
-existing projects, you can use the following commands to check out the code
-using Git, change to that project’s directory, and build:
+پروژهٔ `hello_cargo` ساده است، اما همین حالا هم از بسیاری از ابزارهایی استفاده
+می‌کند که در ادامهٔ کار با Rust به کارتان می‌آیند. برای کار روی یک پروژهٔ موجود،
+می‌توانید با دستورهای زیر کد را با Git دریافت کنید، وارد پوشهٔ پروژه شوید و آن
+را build کنید:
 
 ```console
 $ git clone example.org/someproject
@@ -237,26 +226,24 @@ $ cd someproject
 $ cargo build
 ```
 
-For more information about Cargo, check out [its documentation][cargo].
+برای آشنایی بیشتر با Cargo، [مستندات آن][cargo] را بخوانید.
 
 {{#quiz ../quizzes/ch01-03-hello-cargo.toml}}
 
+## جمع‌بندی { #summary }
 
-## Summary
+یادگیری Rust را خوب شروع کرده‌اید. در این فصل یاد گرفتید چطور:
 
-You’re already off to a great start on your Rust journey! In this chapter, you
-learned how to:
+- آخرین نسخهٔ stable زبان Rust را با `rustup` نصب کنید.
+- Rust را به نسخه‌ای جدیدتر به‌روزرسانی کنید.
+- مستنداتی را که روی سیستم نصب شده‌اند باز کنید.
+- برنامهٔ «Hello, world!» را بنویسید، آن را مستقیم با `rustc` compile کنید و بعد
+  اجرا کنید.
+- با قواعد Cargo یک پروژهٔ تازه بسازید و اجرا کنید.
 
-- Install the latest stable version of Rust using `rustup`.
-- Update to a newer Rust version.
-- Open locally installed documentation.
-- Write and run a “Hello, world!” program using `rustc` directly.
-- Create and run a new project using the conventions of Cargo.
-
-This is a great time to build a more substantial program to get used to reading
-and writing Rust code. So, in Chapter 2, we’ll build a guessing game program.
-If you would rather start by learning how common programming concepts work in
-Rust, see Chapter 3 and then return to Chapter 2.
+حالا وقت خوبی است که برنامه‌ای کمی بزرگ‌تر بنویسید تا به خواندن و نوشتن کد Rust
+عادت کنید. در فصل ۲ یک بازی حدس عدد می‌سازیم. اگر ترجیح می‌دهید اول با مفاهیم
+رایج برنامه‌نویسی در Rust آشنا شوید، فصل ۳ را بخوانید و بعد به فصل ۲ برگردید.
 
 [installation]: ch01-01-installation.html#installation
 [toml]: https://toml.io
