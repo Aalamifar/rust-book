@@ -15,30 +15,30 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 6
 context = """
-Unlike some OOP languages, a trait object cannot be "downcasted" to a more concrete type
-(except in the case of the [`Any`](https://doc.rust-lang.org/std/any/index.html) trait).
+در بعضی زبان‌های OOP می‌توان از یک trait object به type مشخص‌تر رسید. در Rust این downcast فقط برای trait به نام [`Any`](https://doc.rust-lang.org/std/any/index.html) امکان‌پذیر است.
 """
 
 [[questions]]
 id = "cce62358-5291-4eb3-84d6-fbc570873ee3"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider implementing a generic function in two ways:
+یک function از نوع generic را می‌شود به این دو روش نوشت:
 
 ```
 fn f_opt1<T: SomeTrait>(t: &T) { /* ... */ }
 fn f_opt2(t: &dyn SomeTrait) { /* ... */ }
 ```
 
-In most cases, which of the following are good reasons to prefer the trait object version (`f_opt2`) over the type-parametric version (`f_opt1`)? 
-Select each that applies.
+در بیشتر موارد، کدام گزینه‌ها دلیل خوبی برای انتخاب نسخهٔ trait object (`f_opt2`) به‌جای نسخهٔ دارای type parameter (`f_opt1`) هستند؟ همهٔ گزینه‌های درست را انتخاب کنید.
 """
-answer.answer = ["Faster compile times", "Smaller binary size"]
+answer.answer = [
+  "زمان compile کمتر",
+  "اندازهٔ کمتر binary",
+]
 prompt.distractors = [
-    "Improved runtime performance",
-    "Better developer ergonomics"
+  "performance بهتر در زمان اجرا",
+  "کار راحت‌تر برای برنامه‌نویس",
 ]
 context = """
-By avoiding monomorphization, trait-object functions will be both faster to compile and produce smaller binaries. However, this usually
-comes at the cost of runtime performance. Trait objects are rarely easier for developers to work with than trait-bounded generics.
+در نسخهٔ trait object نیازی به monomorphization نیست. در نتیجه function زودتر compile می‌شود و اندازهٔ binary نهایی هم کمتر می‌شود. این انتخاب معمولاً performance را در زمان اجرا پایین می‌آورد. کار با trait object هم به‌ندرت از کار با generic دارای trait bound برای برنامه‌نویس راحت‌تر است.
 """

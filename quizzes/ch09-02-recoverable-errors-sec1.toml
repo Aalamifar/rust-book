@@ -1,13 +1,13 @@
 [[questions]]
 id = "8f9e0e79-f4a7-4056-b35e-f7ae65b78888"
 type = "MultipleChoice"
-prompt.prompt = "Which of these statements best describes why `File::open` returns a `Result` and not an `Option`?"
-answer.answer = "Because `Result` can represent why an operation failed, and file opening can fail for many reasons"
+prompt.prompt = "کدام گزینه بهتر توضیح می‌دهد چرا `File::open` به‌جای `Option`، یک `Result` برمی‌گرداند؟"
+answer.answer = "چون `Result` دلیل شکست عملیات را هم نشان می‌دهد و باز کردن فایل ممکن است به دلایل مختلفی شکست بخورد."
 prompt.distractors = [
-  "Because `Result` represents the possibility of failure, while `Option` cannot represent failures",
-  "Because `Result` uses fewer bytes at runtime than `Option` to represent failures",
-  "Because `Result` represents errors the same way as the underlying system calls"
+  "چون `Result` احتمال شکست عملیات را نشان می‌دهد ولی `Option` نمی‌تواند شکست را نشان دهد.",
+  "چون `Result` در runtime برای نشان دادن شکست byte های کمتری نسبت به `Option` مصرف می‌کند.",
+  "چون `Result` خطا را به همان شکلی نشان می‌دهد که system call های زیربنایی نشان می‌دهند.",
 ]
 context = """
-`Option` can just represent *that* an operation has failed, but `Result` can explain *why* the operation has failed.
+با `Option` فقط می‌توان نشان داد که عملیات موفق نشده است. `Result` می‌تواند دلیل شکست عملیات را هم نشان دهد.
 """

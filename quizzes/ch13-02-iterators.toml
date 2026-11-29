@@ -1,71 +1,27 @@
 [[questions]]
 id = "d50dd9fb-f84c-4748-9e45-cd3dc8d5fb47"
 type = "MultipleChoice"
-prompt.prompt = """
-Which of the following best describes why iterators are described as "lazy"?
-"""
-answer.answer = "An iterator has no effect until you call methods that extract elements from the iterator"
+prompt.prompt = "چرا می‌گوییم iterator از نوع «lazy» است؟"
 prompt.distractors = [
-    "An iterator creates a copy of each item it iterates over", 
-    "An iterator takes ownership of the sequence of items it is iterating over", 
-    "An iterator will only iterate over a given number of items"
+  "iterator از هر عنصری که روی آن می‌چرخد کپی می‌گیرد.",
+  "iterator مالک دنباله‌ای می‌شود که روی آن می‌چرخد.",
+  "iterator فقط تعداد مشخصی از عنصرها را پیمایش می‌کند."
 ]
-context = """
-Lazy generally means "does not do work until asked", and iterators do not perform any computation until
-`Iterator::next` is called.
-"""
+answer.answer = "تا وقتی methodی را صدا نزنید که از iterator عنصر بگیرد، اثری ندارد."
+context = "lazy یعنی تا کاری درخواست نشود انجام نمی‌شود. iterator تا فراخوانی `Iterator::next` محاسبه‌ای انجام نمی‌دهد."
 
 [[questions]]
 id = "19eac65e-44ad-4349-9632-47bdbb519d46"
 type = "MultipleChoice"
-prompt.prompt = """
-True/false: these two code snippets are semantically equivalent where `iter` is an iterator.
-
-Snippet 1:
-```
-while let Some(x) = iter.next() {
-    f(x);
-}
-```
-
-Snippet 2:
-```
-for x in iter {
-    f(x);
-}
-```
-"""
-answer.answer = "True"
-prompt.distractors = ["False"]
-context = """
-The for-loop is a syntactic sugar for the `while let`, which is itself a sugar for `loop` and `break`.
-"""
+prompt.prompt = "درست یا غلط؟ اگر `iter` یک iterator باشد، این دو قطعه کد رفتار یکسانی دارند. قطعهٔ ۱:\n\n```\nwhile let Some(x) = iter.next() {\n    f(x);\n}\n```\n\nقطعهٔ ۲:\n\n```\nfor x in iter {\n    f(x);\n}\n```"
+prompt.distractors = ["غلط"]
+answer.answer = "درست"
+context = "loop به‌شکل `for` صورت کوتاه‌تر `while let` است و آن هم با `loop` و `break` قابل بیان است."
 
 [[questions]]
 id = "ff652580-b487-4379-bd70-652f5803321d"
 type = "Tracing"
-prompt.program = """
-fn main() {
-    let v = vec![1, 2, 3, 4];
-    let a: Vec<_> = v.iter().filter(|x: &&i32| *x % 2 == 0).map(|x: &i32| x * 2).collect();
-    let b: Vec<_> = v.iter().map(|x: &i32| x * 2).filter(|x: &i32| x % 2 == 0).collect();
-    println!("{} {}", a[0], b[0]);
-}
-"""
+prompt.program = "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let a: Vec<_> = v.iter().filter(|x: &&i32| *x % 2 == 0).map(|x: &i32| x * 2).collect();\n    let b: Vec<_> = v.iter().map(|x: &i32| x * 2).filter(|x: &i32| x % 2 == 0).collect();\n    println!(\"{} {}\", a[0], b[0]);\n}\n"
 answer.doesCompile = true
 answer.stdout = "4 2"
-context = """
-The order of iterators matters &mdash; a filter and a map is not the same as a map and a filter!
-
-You might wonder why the first filter uses `*x` and the second filter does not. 
-`v.iter()` produces an `Iterator<Item = &i32>`. The `.filter()` call takes an `Iterator<Item = T>` as input,
-and passes `&T` to its predicate. Therefore `x: &&i32` on line 3. The Rust standard library implements the
-remainder operator `%` for `&i32` on the left-hand side ([see the docs](https://doc.rust-lang.org/std/ops/trait.Rem.html#impl-Rem%3Ci32%3E-for-%26'a+i32)),
-but not for `&&i32`. So we have to dereference `x` once to use it in the expression `*x % 2`.
-
-By contrast on line 4, when `.map()` takes an `Iterator<Item = T>` as input, it passes `T` to its closure.
-Therefore the closure in `map` takes `&i32` as input. The multiplication operator `*` is implemented for `&i32`,
-so `x` does not need to be dereferenced in `x * 2`. The operation `x * 2` produces a value of type `i32`, so
-the result of the map is an `Iterator<Item = i32>`. The `filter` then takes `x : &i32`, which also does not need
-a dereference to do `x % 2`. Now you know!
-"""
+context = "ترتیب عملیات مهم است. اول `filter` و بعد `map` با ترتیب برعکس فرق دارد. چرا filter اول `*x` دارد ولی دومی ندارد؟ `v.iter()` نوع `Iterator<Item = &i32>` را می‌دهد. `.filter()` برای ورودی `Iterator<Item = T>`، مقدار `&T` را به شرطش می‌دهد. پس در خط ۳، `x: &&i32` است. standard library عملگر `%` را برای `&i32` در سمت چپ [پیاده‌سازی کرده است](https://doc.rust-lang.org/std/ops/trait.Rem.html#impl-Rem%3Ci32%3E-for-%26'a+i32)، ولی برای `&&i32` نه. برای همین یک بار `x` را dereference می‌کنیم تا `*x % 2` ممکن باشد. در خط ۴، `.map()` از ورودی `Iterator<Item = T>` خود `T` را به closure می‌دهد. پس ورودی closure در `map` از نوع `&i32` است. عملگر ضرب `*` برای `&i32` پیاده‌سازی شده و `x * 2` به dereference نیاز ندارد. نتیجهٔ `x * 2` از نوع `i32` است و `map`، `Iterator<Item = i32>` می‌دهد. `filter` بعدی در نتیجه `x : &i32` می‌گیرد و `x % 2` دیگر به dereference نیاز ندارد."

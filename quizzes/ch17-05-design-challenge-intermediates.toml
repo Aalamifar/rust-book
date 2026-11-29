@@ -1,10 +1,10 @@
 [multipart]
 q = """
-**Context:** You are designing a serialization library that converts Rust data types into formats like JSON.
+**زمینهٔ مسئله** — دارید یک library برای serialization طراحی می‌کنید که type های داده در Rust را به فرمت‌هایی مثل JSON تبدیل می‌کند.
 
-**Functionality:** A `Serialize` trait that can be implemented by serializable types, and a `to_json` function that converts serializable types into JSON.
+**رفتار مورد انتظار** — type هایی که می‌توان آن‌ها را serialize کرد، trait به نام `Serialize` را پیاده می‌کنند. function به نام `to_json` این type ها را به JSON تبدیل می‌کند.
 
-**Designs:** Below are several proposed designs to implement the functionality.
+**طرح‌ها** — چند راه برای پیاده‌سازی این رفتار در ادامه آمده است.
 
 ```
 // Option 1: types serialize to a `Value` enum
@@ -54,19 +54,17 @@ pub fn to_json(data: impl Serialize) -> String {
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** It should be possible to add a new data format without needing to modify code in existing implementations of the `Serialize` trait.
+**شرط طراحی** — باید بتوان یک فرمت دادهٔ جدید اضافه کرد، بدون اینکه لازم باشد کد implementation های موجود برای trait به نام `Serialize` تغییر کند.
 """
 prompt.distractors = []
 prompt.sortAnswers = true
 answer.answer = ["1", "2"]
 context = """
-Both designs are sufficiently decoupled such that each new data format is independent of any `Serialize` implementations. For Option 1,
-each data format converts a `Value` into the format's representation. `Value` acts as a module boundary.
+در هر دو طراحی، می‌توان هر فرمت جدید را مستقل از implementation های `Serialize` اضافه کرد. در گزینهٔ ۱، هر فرمت یک `Value` می‌گیرد و آن را به نمایش خودش تبدیل می‌کند. `Value` مرز بین module هاست.
 
-For Option 2, there is no explicit intermediate representation of a serialized value, but rather each `Serialize` implementation is explicitly generic
-over any choice of `S` that implements `Serializer`.
+در گزینهٔ ۲ نمایش میانی مشخصی برای مقدار serialize شده وجود ندارد. هر implementation از `Serialize` طوری generic نوشته شده که با هر `S` ای کار می‌کند که `Serializer` را پیاده کرده باشد.
 """
 id = "66e036c9-91a0-4611-8110-967b5ed1a514"
 
@@ -74,16 +72,15 @@ id = "66e036c9-91a0-4611-8110-967b5ed1a514"
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** The process of serialization should consume as little memory as possible.
+**شرط طراحی** — فرایند serialization باید کمترین حافظهٔ ممکن را مصرف کند.
 """
 prompt.distractors = ["1"]
 prompt.sortAnswers = true
 answer.answer = ["2"]
 context = """
-Option 1 serializes data by first converting a data structure into an intermediate representation, `Value`, and then converting `Value` into the final format.
-This intermediate data structure consumes memory which is not needed by Option 2, where data is converted directly into the final format.
+گزینهٔ ۱ ابتدا ساختار داده را به شکل میانی `Value` تبدیل می‌کند و بعد `Value` را به فرمت نهایی می‌برد. این ساختار میانی حافظه مصرف می‌کند. گزینهٔ ۲ داده را مستقیم به فرمت نهایی تبدیل می‌کند و به آن حافظهٔ اضافه نیازی ندارد.
 """
 id = "eaa95520-1b72-4f7d-a600-5444b6368785"
 
@@ -92,16 +89,14 @@ id = "eaa95520-1b72-4f7d-a600-5444b6368785"
 multipart = "q"
 type = "MultipleChoice"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** When the same data type is serialized into multiple formats, that should increase the size of the compiled binary as little as possible.
+**شرط طراحی** — وقتی یک type داده را به چند فرمت serialize می‌کنیم، اندازهٔ binary نهایی باید تا حد ممکن کمتر افزایش پیدا کند.
 """
 prompt.distractors = ["2"]
 prompt.sortAnswers = true
 answer.answer = ["1"]
 context = """
-With Option 1, there is only a single instantiation of `Serialize` that converts a type `T` into a `Value`. Because Option 2 is generic over serializers `S`,
-then every time `T::serialize` is called with a new `S`, the Rust compiler will monomorphize a new instance of `T::serialize` which would increase the size of
-the binary by comparison to Option 1.
+در گزینهٔ ۱ یک نسخه از `Serialize` برای تبدیل type به نام `T` به `Value` کافی است. گزینهٔ ۲ روی serializer هایی از نوع `S` به‌صورت generic نوشته شده است. هر بار که `T::serialize` با `S` جدیدی فراخوانی می‌شود، compiler با monomorphization یک نسخهٔ تازه از `T::serialize` می‌سازد. برای همین binary در گزینهٔ ۲ از گزینهٔ ۱ بزرگ‌تر می‌شود.
 """
 id = "2751731e-7d18-46a1-aaea-b5734bf51c80"

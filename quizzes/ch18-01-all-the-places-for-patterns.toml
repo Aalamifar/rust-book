@@ -14,9 +14,8 @@ fn main() {
 """
 answer.doesCompile = true
 answer.stdout = "6"
-context = """ 
-This example provides a valid use of `while let` matching and `let` matching. Note that you
-could combine them, e.g.
+context = """
+در این مثال هم `while let` و هم `let` از pattern استفاده می‌کنند. می‌توانیم دو pattern را به این شکل یکی کنیم.
 
 ```
 while let Some((_, n)) = v.next() {

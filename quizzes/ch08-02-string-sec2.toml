@@ -1,31 +1,23 @@
 [[questions]]
 id = "da6daf92-5b2c-4f8d-97de-6905dbc77936"
 type = "MultipleChoice"
-prompt.prompt = "Which statement is the best explanation for why Rust does not allow string indexing?"
-answer.answer = "Indexing strings is ambiguous because strings represent several granularities of sequenced data"
+prompt.prompt = "چرا Rust اجازه نمی‌دهد مستقیم روی string از indexing استفاده کنیم؟"
 prompt.distractors = [
-  "Indexing strings is unsafe because it can cause a segfault or buffer overflow",
-  "Indexing strings is inefficient because string are null-terminated so their length cannot be efficiently computed",
-  "Indexing strings would make Rust too easy to use, and Rust developers need job security"
+  "indexing روی string ناامن است و می‌تواند segfault یا buffer overflow بدهد.",
+  "indexing کند است چون string با null تمام می‌شود و نمی‌توان طولش را سریع پیدا کرد.",
+  "indexing استفاده از Rust را بیش از حد آسان می‌کند و برنامه‌نویس‌های Rust امنیت شغلی می‌خواهند."
 ]
-context = """
-A UTF-8 string can be interpreted as a sequence of bytes, characters, or grapheme clusters. None of these is necessarily the "default" way
-of interpreting a string, so a default indexing operation does not make sense.
-"""
+answer.answer = "indexing ابهام دارد چون متن را می‌شود در چند سطح متفاوت به‌صورت یک دنباله دید."
+context = "یک string با UTF-8 را می‌شود دنباله‌ای از byte، character یا grapheme cluster دید. هیچ‌کدام پیش‌فرض روشنی برای همهٔ کارها نیستند، پس یک رفتار پیش‌فرض برای indexing تعریف نشده است."
 
 [[questions]]
 id = "9366278e-a3f5-4759-ac72-e3c7d248da44"
 type = "MultipleChoice"
-prompt.prompt = """
-Which statement best describes the difference between the types of a string slice `&str` and a byte slice `&[u8]`?
-"""
-answer.answer = "`&str` points to bytes that can always be interpreted as UTF-8, whereas `&[u8]` can be any byte sequence"
+prompt.prompt = "تفاوت string slice به شکل `&str` و byte slice به شکل `&[u8]` چیست؟"
 prompt.distractors = [
-  "`&str` always points to data stored in the program binary, whereas `&[u8]` can be stored anywhere in memory",
-  "`&str` cannot be further sliced, while `&[u8]` can be sliced again",
-  "`&str` can be constructed from a `String`, while `&[u8]` can only come from a `Vec`"
+  "`&str` همیشه به دادهٔ ذخیره‌شده در binary اشاره می‌کند، ولی دادهٔ `&[u8]` می‌تواند هر جای حافظه باشد.",
+  "از `&str` نمی‌توان دوباره slice گرفت ولی از `&[u8]` می‌شود.",
+  "`&str` از `String` ساخته می‌شود ولی `&[u8]` فقط می‌تواند از `Vec` بیاید."
 ]
-context = """
-`&str` is a promise that the byte sequence it points to will always be valid UTF-8. Therefore a programmer who wants to e.g. print out
-an `&str` never needs to check if it is valid, or worry about accidentally interpreting an invalid string.
-"""
+answer.answer = "byteهایی که `&str` به آن‌ها اشاره می‌کند همیشه UTF-8 معتبرند. `&[u8]` می‌تواند هر دنباله‌ای از byteها باشد."
+context = "با `&str` مطمئنیم دنبالهٔ byteها UTF-8 معتبر است. مثلاً برای چاپ `&str` نیازی نیست اول معتبر بودن متن را بررسی کنیم."

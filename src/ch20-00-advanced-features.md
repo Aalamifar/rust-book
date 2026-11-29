@@ -1,22 +1,13 @@
-# Advanced Features
+# قابلیت‌های پیشرفته { #advanced-features }
 
-By now, you’ve learned the most commonly used parts of the Rust programming
-language. Before we do one more project, in Chapter 21, we’ll look at a few
-aspects of the language you might run into every once in a while but may not
-use every day. You can use this chapter as a reference for when you encounter
-any unknowns. The features covered here are useful in very specific situations.
-Although you might not reach for them often, we want to make sure you have a
-grasp of all the features Rust has to offer.
+تا اینجا با بخش‌هایی از Rust آشنا شدید که بیشتر به کار می‌آیند. پیش از پروژهٔ پایانی در فصل ۲۱، چند قابلیت دیگر را می‌بینیم که شاید هر روز لازمشان نداشته باشید. هر وقت با یکی از این موضوع‌ها روبه‌رو شدید، می‌توانید به این فصل برگردید. این امکانات برای موقعیت‌های مشخص طراحی شده‌اند و آشنایی با آن‌ها کمک می‌کند امکانات Rust را بهتر بشناسید.
 
-In this chapter, we’ll cover:
+در این فصل این موضوع‌ها را بررسی می‌کنیم.
 
-- Unsafe Rust: How to opt out of some of Rust’s guarantees and take
-  responsibility for manually upholding those guarantees
-- Advanced traits: Associated types, default type parameters, fully qualified
-  syntax, supertraits, and the newtype pattern in relation to traits
-- Advanced types: More about the newtype pattern, type aliases, the never type,
-  and dynamically sized types
-- Advanced functions and closures: Function pointers and returning closures
-- Macros: Ways to define code that defines more code at compile time
+- unsafe Rust و مسئولیتی که با کنار گذاشتن بعضی تضمین‌های Rust بر عهده می‌گیرید
+- traitهای پیشرفته، از جمله associated type، type parameter پیش‌فرض، fully qualified syntax، supertrait و الگوی newtype
+- typeهای پیشرفته، از جمله کاربردهای دیگر newtype، type alias، never type و dynamically sized type
+- function و closure پیشرفته، از جمله function pointer و برگرداندن closure
+- macroهایی که هنگام compile کد تولید می‌کنند
 
-It’s a panoply of Rust features with something for everyone! Let’s dive in!
+بیایید این قابلیت‌ها را یکی‌یکی ببینیم.

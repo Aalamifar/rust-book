@@ -2,7 +2,7 @@
 id = "9ff33b87-38e2-471b-8ca4-9c31a6431376"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ ۱**
 
 ```ide
 /// Returns the n-th largest element in a slice
@@ -13,17 +13,16 @@ fn find_nth<T: Ord + Clone>(elems: &[T], n: usize) -> T {
 }
 ```
 
-If you tried to compile this program, which of the following best describes the compiler error you would get?
+اگر این برنامه را compile کنید، کدام گزینه خطای compiler را بهتر توضیح می‌دهد؟
 """
-answer.answer = "cannot borrow `elems` as mutable for `sort`"
+answer.answer = "برای `sort` نمی‌توان از `elems` یک mutable borrow گرفت."
 prompt.distractors = [
-  "cannot move out of shared reference for `clone`",
-  "cannot move out of shared reference in expression `&elems[n]`",
-  "the lifetime of `T` must outlive `&[T]`",
+  "برای `clone` نمی‌توان مقدار را با move از یک shared reference بیرون آورد.",
+  "در expression به نام `&elems[n]` نمی‌توان مقدار را با move از shared reference بیرون آورد.",
+  "lifetime مربوط به `T` باید بیشتر از lifetime مربوط به `&[T]` باشد.",
 ]
 context = """
-The method `slice::sort` expects a mutable reference to a slice, but
-instead gets an immutable reference.
+method به نام `slice::sort` یک mutable reference به slice می‌خواهد، اما اینجا یک immutable reference می‌گیرد.
 """
 
 
@@ -31,7 +30,7 @@ instead gets an immutable reference.
 id = "3ee8d846-d282-4de1-8e83-5ca0bc44fc13"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ ۱**
 
 ```ide
 /// Returns the n-th largest element in a slice
@@ -42,7 +41,7 @@ fn find_nth<T: Ord + Clone>(elems: &[T], n: usize) -> T {
 }
 ```
 
-Normally if you try to compile this function, the compiler returns the following error:
+اگر این function را compile کنید، معمولاً خطای زیر را می‌گیرید:
 
 ```text
 error[E0596]: cannot borrow `*elems` as mutable, as it is behind a `&` reference
@@ -52,11 +51,11 @@ error[E0596]: cannot borrow `*elems` as mutable, as it is behind a `&` reference
   |     ^^^^^^^^^^^^ `elems` is a `&` reference, so the data it refers to cannot be borrowed as mutable
 ```
 
-Assume that the compiler did NOT reject this function. Which (if any) of the following programs would
-(1) pass the compiler, and (2) possibly cause undefined behavior if executed?
-Check each program that satisfies both criteria, OR check "None of these programs" if none are satisfying.
+فرض کنید compiler این function را رد نمی‌کرد. کدام‌یک از برنامه‌های زیر (۱) compile می‌شود و (۲) ممکن است هنگام اجرا undefined behavior داشته باشد؟ همهٔ گزینه‌هایی را که هر دو شرط را دارند انتخاب کنید. اگر هیچ‌کدام این دو شرط را ندارند، گزینهٔ «هیچ‌کدام از این برنامه‌ها» را انتخاب کنید.
 """
-answer.answer = ["None of these programs"]
+answer.answer = [
+  "هیچ‌کدام از این برنامه‌ها",
+]
 prompt.distractors = [
 """
 ```
@@ -81,12 +80,9 @@ println!("{}", n);
 """,
 ]
 context = """
-This program is technically memory-safe because `slice::sort` is only capable of moving
-elements around, not freeing them. For instance, `&v[0]` is guaranteed to point to 
-*some* number after calling `find_nth`, even if it is not the *original* number.
+این برنامه از نظر memory safety مشکلی ندارد، چون `slice::sort` فقط ترتیب عناصر را عوض می‌کند و حافظهٔ آن‌ها را آزاد نمی‌کند. برای نمونه، بعد از فراخوانی `find_nth`، عبارت `&v[0]` همچنان به یک عدد اشاره می‌کند، حتی اگر آن عدد دیگر مقدار قبلی نباشد.
 
-Note that `find_nth(&v, 10)` does not cause undefined behavior because Rust performs checks
-on array accesses, so evaluating `&v[10]` will panic.
+`find_nth(&v, 10)` هم به undefined behavior نمی‌رسد. Rust موقع دسترسی به عنصر، آخرین index مجاز را بررسی می‌کند. برای همین ارزیابی `&v[10]` به panic منجر می‌شود.
 """
 
 
@@ -94,7 +90,7 @@ on array accesses, so evaluating `&v[10]` will panic.
 id = "d070eb9e-4527-453a-8c9b-698739a3dd6a"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ ۱**
 
 ```ide
 /// Returns the n-th largest element in a slice
@@ -105,10 +101,11 @@ fn find_nth<T: Ord + Clone>(elems: &[T], n: usize) -> T {
 }
 ```
 
-Of the following fixes (highlighted in yellow), which fix best satisfies these three criteria:
-1. The fixed function passes the Rust compiler,
-2. The fixed function preserves the intention of the original code, and
-3. The fixed function does not introduce unnecessary inefficiencies
+تغییرهای هر راه‌حل با رنگ زرد مشخص شده‌اند. کدام راه‌حل این سه شرط را بهتر برآورده می‌کند؟
+
+1. function اصلاح‌شده در Rust بدون خطا compile می‌شود.
+2. هدف کد اصلی حفظ می‌شود.
+3. تغییر، هزینهٔ پردازشی یا حافظهٔ غیرضروری ایجاد نمی‌کند.
 """
 answer.answer = """
 ```ide
@@ -151,20 +148,16 @@ fn find_nth<`[T: Ord]`>(`[mut elems: Vec<T>]`, n: usize) -> T {
 """,
 ]
 context = """
-A function like `find_nth` is clearly intended to be a read-only function, i.e. to
-extract some property of the input sequence. Any solution which mutates or drops the input therefore does not preserve the original function's intention, even if
-it is more efficient than creating an auxiliary vector. 
+هدف function ای مثل `find_nth` این است که دادهٔ ورودی را فقط بخواند و یکی از ویژگی‌های آن را به دست آورد. پس راه‌حلی که ورودی را تغییر بدهد یا آن را drop کند، هدف اصلی function را حفظ نمی‌کند، حتی اگر از ساختن یک vector کمکی سریع‌تر باشد.
 
-Creating a `Vec<&T>` is preferable to creating a `Vec<T>`, since if `T` is large, then
-`elems.to_vec()` could be expensive. However, if we knew that `T: Copy`, then `to_vec`
-would be preferable to reduce the number of pointer dereferences within `elems.sort()`.
+ساختن `Vec<&T>` به‌جای `Vec<T>` بهتر است، چون اگر `T` بزرگ باشد، فراخوانی `elems.to_vec()` ممکن است پرهزینه شود. با این حال، اگر بدانیم `T: Copy`، استفاده از `to_vec` بهتر است، چون تعداد dereference ها در `elems.sort()` کمتر می‌شود.
 """
 
 [[questions]]
 id = "95979d75-5823-4059-a1cf-7e0eba69b41a"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 2:**
+**برنامهٔ ۲**
 
 ```ide
 struct TestResult {
@@ -191,19 +184,16 @@ impl TestResult {
 }
 ```
 
-If you tried to compile this program, which of the following best describes the compiler error you would get?
+اگر این برنامه را compile کنید، کدام گزینه خطای compiler را بهتر توضیح می‌دهد؟
 """
-answer.answer = "in `apply_curve`, cannot borrow `self.scores` as mutable for `iter_mut`"
+answer.answer = "در `apply_curve` نمی‌توان برای `iter_mut` از `self.scores` یک mutable borrow گرفت."
 prompt.distractors = [
-  "in `get_curve`, cannot return a reference to a local variable `self.curve`",
-  "in `apply_curve`, cannot borrow `self` as immutable for `get_curve`",
-  "in `apply_curve`, `*score` cannot be mutated"
+  "در `get_curve` نمی‌توان reference به variable محلی `self.curve` را برگرداند.",
+  "در `apply_curve` نمی‌توان برای `get_curve` از `self` یک immutable borrow گرفت.",
+  "در `apply_curve` نمی‌توان `*score` را تغییر داد.",
 ]
 context = """
-Due to lifetime elision, the function `get_curve` has the type signature `get_curve<'a>(&'a self) -> &'a Option<usize>`. 
-This means that a call to `self.get_curve()` extends the entire borrow on `self`, not just on `self.curve`.
-Therefore `self` is immutably borrowed inside the scope of `let Some(curve) = ...`, and `self.scores.iter_mut()`
-cannot be called.
+به‌خاطر lifetime elision، type signature مربوط به `get_curve` به شکل `get_curve<'a>(&'a self) -> &'a Option<usize>` است. پس فراخوانی `self.get_curve()` مدت borrow کل `self` را بیشتر می‌کند، نه فقط borrow مربوط به `self.curve` را. در محدودهٔ `let Some(curve) = ...` هنوز یک immutable borrow از `self` داریم و نمی‌توانیم `self.scores.iter_mut()` را فراخوانی کنیم.
 """
 
 
@@ -211,7 +201,7 @@ cannot be called.
 id = "dcb42a15-d9b7-437d-95ec-f000b64ce277"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 2:**
+**برنامهٔ ۲**
 
 ```ide
 struct TestResult {
@@ -238,7 +228,7 @@ impl TestResult {
 }
 ```
 
-Normally if you try to compile this function, the compiler returns the following error:
+اگر این function را compile کنید، معمولاً خطای زیر را می‌گیرید:
 
 ```text
 error[E0502]: cannot borrow `self.scores` as mutable because it is also borrowed as immutable
@@ -252,11 +242,11 @@ error[E0502]: cannot borrow `self.scores` as mutable because it is also borrowed
    |                           ------ immutable borrow later used here
 ```
 
-Assume that the compiler did NOT reject this function. Which (if any) of the following programs would
-(1) pass the compiler, and (2) possibly cause undefined behavior if executed?
-Check each program that satisfies both criteria, OR check "None of these programs" if none are satisfying.
+فرض کنید compiler این function را رد نمی‌کرد. کدام‌یک از برنامه‌های زیر (۱) compile می‌شود و (۲) ممکن است هنگام اجرا undefined behavior داشته باشد؟ همهٔ گزینه‌هایی را که هر دو شرط را دارند انتخاب کنید. اگر هیچ‌کدام این دو شرط را ندارند، گزینهٔ «هیچ‌کدام از این برنامه‌ها» را انتخاب کنید.
 """
-answer.answer = ["None of these programs"]
+answer.answer = [
+  "هیچ‌کدام از این برنامه‌ها",
+]
 prompt.distractors = [
 """
 ```
@@ -290,16 +280,14 @@ println!("{:?}", result.scores);
 """,
 ]
 context = """
-This program is actually safe as written. It is a limitation of the borrow checker to not understand that `get_curve`
-only borrows `curve`, and doesn't affect `scores`. However, in theory if `get_curve` were changed to return a reference
-to something with `self.scores`, then memory safety could potentially be violated.
+این برنامه به همین شکل از نظر ایمنی مشکلی ندارد. محدودیت borrow checker این است که نمی‌فهمد `get_curve` فقط از `curve`، borrow می‌گیرد و به `scores` کاری ندارد. البته اگر `get_curve` طوری تغییر می‌کرد که reference ای به بخشی از `self.scores` برگرداند، ممکن بود memory safety نقض شود.
 """
 
 [[questions]]
 id = "aa93c497-9864-4799-b69b-7de42c158f2a"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 2:**
+**برنامهٔ ۲**
 
 ```ide
 struct TestResult {
@@ -326,10 +314,11 @@ impl TestResult {
 }
 ```
 
-Of the following fixes (highlighted in yellow), which fix best satisfies these three criteria:
-1. The fixed function passes the Rust compiler,
-2. The fixed function preserves the intention of the original code, and
-3. The fixed function does not introduce unnecessary inefficiencies
+تغییرهای هر راه‌حل با رنگ زرد مشخص شده‌اند. کدام راه‌حل این سه شرط را بهتر برآورده می‌کند؟
+
+1. function اصلاح‌شده در Rust بدون خطا compile می‌شود.
+2. هدف کد اصلی حفظ می‌شود.
+3. تغییر، هزینهٔ پردازشی یا حافظهٔ غیرضروری ایجاد نمی‌کند.
 """
 answer.answer = """
 ```ide
@@ -378,9 +367,7 @@ pub fn apply_curve(&mut self) {
 """,
 ]
 context = """
-By inlining the definition of `get_curve` into `apply_curve`, the borrow checker understands that `self.curve` is not `self.scores`,
-so it allows the function to compile. This is a common workaround for this type of borrow checker limitation.
+اگر تعریف `get_curve` را مستقیم داخل `apply_curve` بنویسیم، borrow checker می‌فهمد `self.curve` و `self.scores` دو field جداگانه هستند و اجازه می‌دهد function بدون خطا compile شود. این یک راه رایج برای کنار آمدن با چنین محدودیتی در borrow checker است.
 
-Another option is to leverage the fact that `self.curve` is cheap to copy and use [`Option::copied`](https://doc.rust-lang.org/std/option/enum.Option.html#method.copied), 
-which would release the borrow on `self` as soon as `.copied()` is called.
+راه دیگر این است که از هزینهٔ کم کپی کردن `self.curve` استفاده کنیم و [`Option::copied`](https://doc.rust-lang.org/std/option/enum.Option.html#method.copied) را فراخوانی کنیم. در این صورت به‌محض فراخوانی `.copied()`، borrow روی `self` پایان می‌یابد.
 """

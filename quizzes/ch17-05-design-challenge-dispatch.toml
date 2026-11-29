@@ -1,11 +1,10 @@
 [multipart]
 q = """
-**Context:** You are designing a simple event system that calls callback functions in response to events. 
+**زمینهٔ مسئله** — دارید یک سیستم سادهٔ event طراحی می‌کنید که در پاسخ به هر event، function های callback را صدا می‌زند.
 
-**Functionality:** An `Events` struct provides functions to register callbacks.
-A callback is either parallelizable (runnable across multiple threads) or sequential (must be run only on the main thread).
+**رفتار مورد انتظار** — یک `struct` به نام `Events` برای ثبت callback ها function هایی در اختیار ما می‌گذارد. هر callback یا می‌تواند به‌صورت موازی در چند thread اجرا شود یا باید به‌صورت ترتیبی و فقط روی thread اصلی اجرا شود.
 
-**Designs:** Below are several proposed designs to implement the functionality.
+**طرح‌ها** — چند راه برای پیاده‌سازی این رفتار در ادامه آمده است.
 
 ```
 pub struct Events {
@@ -48,15 +47,15 @@ where F: Fn(Sequential, E) {
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** A callback should be considered parallelizable by default, and the API should reflect that default behavior.
+**شرط طراحی** — به‌طور پیش‌فرض باید بتوان یک callback را به‌صورت موازی اجرا کرد و طراحی API هم باید این پیش‌فرض را نشان دهد.
 """
 prompt.distractors = ["2"]
 prompt.sortAnswers = true
 answer.answer = ["1", "3"]
 context = """
-First, let's imagine what it would look like to register a callback under each design.
+اول ببینیم ثبت کردن یک callback در هر طراحی چه شکلی دارد.
 
 ```rust
 // Option 1
@@ -72,11 +71,9 @@ events.register(|e: OnClick| { /* .. */ });
 events.register(|_: Sequential, e: OnClick| { /* .. */ });
 ```
 
-Of these options, Options 1 and 3 convey that parallel is the default mode as it corresponds to the simplest option.
-Being sequential requires either using a longer method name (`_sequential`) or a marker type (`_: Sequential)`.
+در گزینه‌های ۱ و ۳ ساده‌ترین فراخوانی همان حالت موازی است و همین، پیش‌فرض بودنش را نشان می‌دهد. برای حالت ترتیبی باید نام طولانی‌تر method (با پسوند `_sequential`) یا یک marker type (به شکل `_: Sequential)`) را به کار ببریم.
 
-Option 2 does not clearly mark that parallel should be default because both `Parallel` and `Sequential` must be passed in
-to `register`.
+در گزینهٔ ۲ باید در هر فراخوانی `register` یکی از `Parallel` و `Sequential` را مشخص کرد. از این طراحی معلوم نیست که حالت موازی پیش‌فرض است.
 """
 id = "4a32bad8-fee7-45b5-80ef-775d059aab48"
 
@@ -84,15 +81,15 @@ id = "4a32bad8-fee7-45b5-80ef-775d059aab48"
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** The API should export as few methods as possible.
+**شرط طراحی** — API باید کمترین تعداد ممکن method را در دسترس بگذارد.
 """
 prompt.distractors = ["1"]
 prompt.sortAnswers = true
 answer.answer = ["2", "3"]
 context = """
-Options 2 and 3 only export a single `register` method. Option 1 requires exporting two distinctly-named register methods.
+گزینه‌های ۲ و ۳ فقط یک method به نام `register` در دسترس می‌گذارند. در گزینهٔ ۱ باید دو method با نام‌های متفاوت برای ثبت callback در دسترس باشند.
 """
 id = "eaeafdad-ac3a-4d92-85eb-995991a81c2d"
 
@@ -101,25 +98,23 @@ id = "eaeafdad-ac3a-4d92-85eb-995991a81c2d"
 multipart = "q"
 type = "MultipleChoice"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** The API should lean on the compiler's type inference system as little as possible.
+**شرط طراحی** — API باید تا حد ممکن کمتر به type inference در compiler تکیه کند.
 """
 prompt.distractors = ["3"]
 prompt.sortAnswers = true
 answer.answer = ["1", "2"]
 context = """
-Options 1 and 2 do not require much type inference beyond determining the type of the function `F`.
+در گزینه‌های ۱ و ۲، type inference بیشتر برای تشخیص type مربوط به function یعنی `F` لازم است.
 
-Option 3 uses an overloading trick by creating a `Register` trait parameterized over a "marker" type.
-Remember its two register calls:
+گزینهٔ ۳ با یک الگوی overloading کار می‌کند: trait به نام `Register` یک marker type را به‌عنوان type parameter می‌گیرد. دو فراخوانی ثبت callback را دوباره ببینید:
+
 ```
 events.register(|e: OnClick| { /* .. */ })
 events.register(|_: Sequential, e: OnClick| { /* .. */ })
 ```
 
-These look like they use the same implementation, but they actually refer to different implementations of the same method.
-This implementation relies on the compiler to infer the type of `Marker` when resolving which implementation of `Register` that
-each `.register(..)` call corresponds to. Therefore if our goal is to *not* rely on type inference, then Option 3 is inappropriate.
+این دو فراخوانی در ظاهر شبیه هم هستند، اما به دو implementation متفاوت از یک method می‌رسند. compiler باید type مربوط به `Marker` را از هر فراخوانی `.register(..)` تشخیص دهد تا implementation درست `Register` را انتخاب کند. به همین دلیل، گزینهٔ ۳ با هدف ما برای تکیه نکردن به type inference سازگار نیست.
 """
 id = "e0c4f766-b82a-496a-b669-ea9e0a367af7"

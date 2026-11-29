@@ -3,104 +3,55 @@
 <a id="extensible-concurrency-with-the-sync-and-send-traits"></a>
 <a id="extensible-concurrency-with-the-send-and-sync-traits"></a>
 
-## Extensible Concurrency with `Send` and `Sync`
+## گسترش concurrency با `Send` و `Sync` { #extensible-concurrency-with-send-and-sync }
 
-Interestingly, almost every concurrency feature we’ve talked about so far in
-this chapter has been part of the standard library, not the language. Your
-options for handling concurrency are not limited to the language or the
-standard library; you can write your own concurrency features or use those
-written by others.
+تقریباً همهٔ امکاناتی که تا اینجا برای concurrency دیدیم بخشی از standard library بودند. راه‌های شما فقط به خود زبان و standard library محدود نیست. می‌توانید امکانات تازه‌ای برای concurrency بنویسید یا از کار دیگران استفاده کنید.
 
-However, among the key concurrency concepts that are embedded in the language
-rather than the standard library are the `std::marker` traits `Send` and `Sync`.
+با این حال، دو مفهوم کلیدی concurrency با خود زبان گره خورده‌اند: traitهای `Send` و `Sync` از `std::marker`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="allowing-transference-of-ownership-between-threads-with-send"></a>
 
-### Transferring Ownership Between Threads
+### انتقال ownership بین threadها { #transferring-ownership-between-threads }
 
-The `Send` marker trait indicates that ownership of values of the type
-implementing `Send` can be transferred between threads. Almost every Rust type
-implements `Send`, but there are some exceptions, including `Rc<T>`: This
-cannot implement `Send` because if you cloned an `Rc<T>` value and tried to
-transfer ownership of the clone to another thread, both threads might update
-the reference count at the same time. For this reason, `Rc<T>` is implemented
-for use in single-threaded situations where you don’t want to pay the
-thread-safe performance penalty.
+`Send` یک _marker trait_ است، یعنی با آن ویژگی یک type را مشخص می‌کنیم. هر type که `Send` داشته باشد، می‌توان ownership مقدارش را از یک thread به دیگری داد. تقریباً همهٔ typeهای Rust، `Send` دارند، ولی استثناهایی مثل `Rc<T>` هم هست. اگر یک مقدار `Rc<T>` را clone کنید و مالکیت clone را به thread دیگری بدهید، ممکن است هر دو thread هم‌زمان شمارندهٔ reference را عوض کنند. برای همین `Rc<T>` برای کار تک-thread طراحی شده است، جایی که لازم نیست هزینهٔ thread safety را بپردازید.
 
-Therefore, Rust’s type system and trait bounds ensure that you can never
-accidentally send an `Rc<T>` value across threads unsafely. When we tried to do
-this in Listing 16-14, we got the error `` the trait `Send` is not implemented
-for `Rc<Mutex<i32>>` ``. When we switched to `Arc<T>`, which does implement
-`Send`, the code compiled.
+type system و trait boundهای Rust جلوی فرستادن ناامن `Rc<T>` بین threadها را می‌گیرند. در Listing 16-14 این کار را امتحان کردیم و خطای `` the trait `Send` is not implemented for `Rc<Mutex<i32>>` `` گرفتیم. وقتی آن را با `Arc<T>` که `Send` دارد عوض کردیم، کد compile شد.
 
-Any type composed entirely of `Send` types is automatically marked as `Send` as
-well. Almost all primitive types are `Send`, aside from raw pointers, which
-we’ll discuss in Chapter 20.
+اگر تمام قسمت‌های یک type از نوع `Send` باشند، خود type هم خودکار `Send` است. تقریباً همهٔ primitive typeها `Send` هستند. raw pointer استثناست و در فصل ۲۰ به آن می‌پردازیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="allowing-access-from-multiple-threads-with-sync"></a>
 
-### Accessing from Multiple Threads
+### دسترسی از چند thread { #accessing-from-multiple-threads }
 
-The `Sync` marker trait indicates that it is safe for the type implementing
-`Sync` to be referenced from multiple threads. In other words, any type `T`
-implements `Sync` if `&T` (an immutable reference to `T`) implements `Send`,
-meaning the reference can be sent safely to another thread. Similar to `Send`,
-primitive types all implement `Sync`, and types composed entirely of types that
-implement `Sync` also implement `Sync`.
+marker trait به نام `Sync` نشان می‌دهد که می‌توان از چند thread به مقدار یک type، reference گرفت و با آن به‌طور امن کار کرد. به بیان دیگر، type به نام `T` وقتی `Sync` است که `&T`، یعنی immutable reference به `T`، از نوع `Send` باشد و بتوان آن reference را امن به thread دیگری فرستاد. مثل `Send`، primitive typeهای دارای این ویژگی و typeهایی که همهٔ اجزایشان `Sync` است، خودشان `Sync` هستند.
 
 <!-- BEGIN INTERVENTION: 43081862-aac8-4e18-9c55-1107ea4c7cc1 -->
 
-`Sync` is the most similar concept in Rust to the colloquial meaning of the phrase "thread-safe", i.e. that a particular piece of data can be safely used by multiple concurrent threads. The reason for having separate `Send` and `Sync` traits is that a type can sometimes be one, or both, or neither. For example:
-*  The smart pointer `Rc<T>` is also neither `Send` nor `Sync`, for reasons described above.
-* The `RefCell<T>` type (which we talked about in Chapter 15) and the
-family of related `Cell<T>` types are `Send` (if `T: Send`), but they are not `Sync`. A `RefCell` can be sent across a thread boundary, but not accessed concurrently because the implementation of borrow checking that `RefCell<T>` does at runtime is not thread-safe. 
-* The smart pointer `Mutex<T>` is `Send` and `Sync`, and can be used to share access with multiple threads as you saw in the [“Sharing a `Mutex<T>` Between Multiple Threads”][sharing-a-mutext-between-multiple-threads]<!-- ignore --> section.
-* The type `MutexGuard<'a, T>` that is returned by `Mutex::lock` is `Sync` (if `T: Sync`) but not `Send`. It is specifically not `Send` because [some platforms mandate that mutexes are unlocked by the same thread that locked them][mutex-guards-are-not-send].
+`Sync` در Rust به معنای رایج thread-safe نزدیک است. یعنی چند thread concurrent می‌توانند به‌طور امن از یک داده استفاده کنند. `Send` و `Sync` را جدا داریم چون بعضی typeها یکی را دارند، بعضی هر دو و بعضی هیچ‌کدام را. چند مثال:
+* smart pointer به نام `Rc<T>`، نه `Send` است نه `Sync`. دلیلش را در بخش قبل دیدید.
+* `RefCell<T>` که در فصل ۱۵ دیدید و خانوادهٔ `Cell<T>`، اگر `T: Send` باشد، `Send` هستند، ولی `Sync` نیستند. می‌توان خود `RefCell` را به thread دیگر فرستاد، ولی چند thread نمی‌توانند هم‌زمان به آن دسترسی داشته باشند. borrow checking که `RefCell<T>` در runtime انجام می‌دهد، thread-safe نیست.
+* smart pointer به نام `Mutex<T>`، با شرط مناسب روی type داخلش، هم `Send` است هم `Sync`. می‌شود دسترسی به آن را بین چند thread شریک کرد، همان‌طور که در بخش [«دسترسی مشترک به `Mutex<T>`»][sharing-a-mutext-between-multiple-threads]<!-- ignore --> دیدید.
+* `MutexGuard<'a, T>` که `Mutex::lock` برمی‌گرداند، اگر `T: Sync` باشد، `Sync` است ولی `Send` نیست. دلیلش این است که [بعضی سیستم‌ها می‌خواهند همان thread که lock را گرفته آن را آزاد کند][mutex-guards-are-not-send].
 
 <!-- END INTERVENTION: 43081862-aac8-4e18-9c55-1107ea4c7cc1 -->
 
+### پیاده‌سازی دستی `Send` و `Sync` به unsafe نیاز دارد { #implementing-send-and-sync-manually-is-unsafe }
 
+typeهایی که همهٔ اجزایشان `Send` و `Sync` دارند، این traitها را خودکار می‌گیرند. پس معمولاً خودمان آن‌ها را پیاده‌سازی نمی‌کنیم. marker trait حتی methodی برای پیاده‌سازی ندارد. این traitها کمک می‌کنند قواعد مربوط به concurrency برقرار بمانند.
 
-### Implementing `Send` and `Sync` Manually Is Unsafe
+برای پیاده‌سازی دستی این traitها باید از unsafe Rust استفاده کنیم. در فصل ۲۰ دربارهٔ unsafe بیشتر می‌خوانید. فعلاً کافی است بدانید اگر type تازهٔ concurrent از اجزای `Send` و `Sync` ساخته نشده باشد، باید با دقت بررسی کنیم که تضمین‌های ایمنی رعایت می‌شوند. [The Rustonomicon][nomicon] دربارهٔ این تضمین‌ها و حفظ آن‌ها بیشتر توضیح می‌دهد.
 
-Because types composed entirely of other types that implement the `Send` and
-`Sync` traits also automatically implement `Send` and `Sync`, we don’t have to
-implement those traits manually. As marker traits, they don’t even have any
-methods to implement. They’re just useful for enforcing invariants related to
-concurrency.
+## جمع‌بندی { #summary }
 
-Manually implementing these traits involves implementing unsafe Rust code.
-We’ll talk about using unsafe Rust code in Chapter 20; for now, the important
-information is that building new concurrent types not made up of `Send` and
-`Sync` parts requires careful thought to uphold the safety guarantees. [“The
-Rustonomicon”][nomicon] has more information about these guarantees and how to
-uphold them.
+در این کتاب باز هم سراغ concurrency می‌رویم. فصل بعد روی async programming تمرکز دارد. در پروژهٔ فصل ۲۱ هم مفهوم‌های این فصل را در موقعیتی واقعی‌تر از مثال‌های کوچک اینجا به کار می‌بریم.
 
-## Summary
+همان‌طور که دیدید، بخش کمی از سازوکار concurrency در خود زبان است و خیلی از راه‌حل‌ها به‌شکل crate عرضه می‌شوند. این crateها سریع‌تر از standard library تغییر می‌کنند. پس برای یک پروژهٔ چند thread، راه‌حل‌های به‌روز را هم بررسی کنید.
 
-This isn’t the last you’ll see of concurrency in this book: The next chapter
-focuses on async programming, and the project in Chapter 21 will use the
-concepts in this chapter in a more realistic situation than the smaller
-examples discussed here.
-
-As mentioned earlier, because very little of how Rust handles concurrency is
-part of the language, many concurrency solutions are implemented as crates.
-These evolve more quickly than the standard library, so be sure to search
-online for the current, state-of-the-art crates to use in multithreaded
-situations.
-
-The Rust standard library provides channels for message passing and smart
-pointer types, such as `Mutex<T>` and `Arc<T>`, that are safe to use in
-concurrent contexts. The type system and the borrow checker ensure that the
-code using these solutions won’t end up with data races or invalid references.
-Once you get your code to compile, you can rest assured that it will happily
-run on multiple threads without the kinds of hard-to-track-down bugs common in
-other languages. Concurrent programming is no longer a concept to be afraid of:
-Go forth and make your programs concurrent, fearlessly!
+standard library در Rust برای message passing، channel دارد و smart pointerهایی مثل `Mutex<T>` و `Arc<T>` را برای کار امن در محیط concurrent فراهم می‌کند. type system و borrow checker جلوی data race و reference نامعتبر را می‌گیرند. وقتی کد compile شود، می‌توانید آن را روی چند thread بدون بسیاری از bugهای سخت‌پیدای رایج در زبان‌های دیگر اجرا کنید. حالا می‌توانید با خیال راحت‌تر سراغ concurrent programming بروید.
 
 {{#quiz ../quizzes/ch16-04-extensible-concurrency-send-and-sync.toml}}
 

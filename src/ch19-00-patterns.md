@@ -1,29 +1,15 @@
-# Patterns and Matching
+# pattern و matching { #patterns-and-matching }
 
-Patterns are a special syntax in Rust for matching against the structure of
-types, both complex and simple. Using patterns in conjunction with `match`
-expressions and other constructs gives you more control over a program’s
-control flow. A pattern consists of some combination of the following:
+در Rust با _pattern_ شکل یک مقدار را توصیف می‌کنیم. این شکل هم می‌تواند برای type های ساده باشد و هم برای type های پیچیده. وقتی pattern را با expression هایی مثل `match` به کار می‌بریم، دقیق‌تر مشخص می‌کنیم برنامه در هر حالت چه مسیری را طی کند. هر pattern می‌تواند از یک یا چند مورد زیر ساخته شود.
 
-- Literals
-- Destructured arrays, enums, structs, or tuples
-- Variables
-- Wildcards
-- Placeholders
+- literal، یعنی مقداری که مستقیم در کد می‌نویسیم
+- array، enum، struct یا tuple که بخش‌های آن‌ها را جدا می‌کنیم
+- variable یا متغیر، یعنی نامی که می‌توانیم مقداری را به آن وصل کنیم
+- wildcard که هر مقداری را می‌پذیرد
+- placeholder که جای بخش‌هایی را می‌گیرد که نمی‌خواهیم جداگانه نام ببریم
 
-Some example patterns include `x`, `(a, 3)`, and `Some(Color::Red)`. In the
-contexts in which patterns are valid, these components describe the shape of
-data. Our program then matches values against the patterns to determine whether
-it has the correct shape of data to continue running a particular piece of code.
+`x`، `(a, 3)` و `Some(Color::Red)` نمونه‌هایی از pattern هستند. در جاهایی که استفاده از pattern مجاز است، این اجزا شکل داده را توصیف می‌کنند. سپس برنامه مقدارها را با pattern ها مقایسه می‌کند تا معلوم شود شکل داده برای اجرای بخش مشخصی از کد مناسب است یا نه.
 
-To use a pattern, we compare it to some value. If the pattern matches the
-value, we use the value parts in our code. Recall the `match` expressions in
-Chapter 6 that used patterns, such as the coin-sorting machine example. If the
-value fits the shape of the pattern, we can use the named pieces. If it
-doesn’t, the code associated with the pattern won’t run.
+برای استفاده از pattern، آن را با یک مقدار مقایسه می‌کنیم. اگر مقدار با pattern جور باشد، می‌توانیم بخش‌های آن را در کد به کار ببریم. expression های `match` در فصل ۶ را به یاد بیاورید، مثل مثال دستگاه دسته‌بندی سکه‌ها. اگر شکل مقدار با pattern سازگار باشد، می‌توانیم از بخش‌هایی که برایشان نام گذاشته‌ایم استفاده کنیم. اگر جور نباشد، کد مربوط به آن pattern اجرا نمی‌شود.
 
-This chapter is a reference on all things related to patterns. We’ll cover the
-valid places to use patterns, the difference between refutable and irrefutable
-patterns, and the different kinds of pattern syntax that you might see. By the
-end of the chapter, you’ll know how to use patterns to express many concepts in
-a clear way.
+این فصل مرجعی برای pattern هاست. می‌بینیم کجا می‌توانیم pattern بنویسیم، تفاوت pattern های refutable و irrefutable چیست و چه شکل‌هایی برای نوشتن pattern داریم. در پایان می‌توانید خیلی از حالت‌هایی را که در برنامه پیش می‌آیند، با pattern روشن‌تر بیان کنید.

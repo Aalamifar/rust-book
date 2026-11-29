@@ -2,25 +2,17 @@
 
 <a id="digging-into-the-traits-for-async"></a>
 
-## A Closer Look at the Traits for Async
+## نگاهی دقیق‌تر به traitهای async { #a-closer-look-at-the-traits-for-async }
 
-Throughout the chapter, we’ve used the `Future`, `Stream`, and `StreamExt`
-traits in various ways. So far, though, we’ve avoided getting too far into the
-details of how they work or how they fit together, which is fine most of the
-time for your day-to-day Rust work. Sometimes, though, you’ll encounter
-situations where you’ll need to understand a few more of these traits’ details,
-along with the `Pin` type and the `Unpin` trait. In this section, we’ll dig in
-just enough to help in those scenarios, still leaving the _really_ deep dive
-for other documentation.
+در این فصل از traitهای `Future`، `Stream` و `StreamExt` به روش‌های مختلف استفاده کردیم. تا اینجا وارد جزئیات کار و ارتباط بینشان نشدیم، چون در کار روزمره معمولاً به آن جزئیات نیاز نیست. با این حال، گاهی لازم است این traitها و همچنین type به نام `Pin` و trait به نام `Unpin` را دقیق‌تر بشناسید. در این بخش به اندازهٔ لازم برای آن موقعیت‌ها پیش می‌رویم و جزئیات عمیق‌تر را به مستندات می‌سپاریم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="future"></a>
 
-### The `Future` Trait
+### trait به نام `Future` { #the-future-trait }
 
-Let’s start by taking a closer look at how the `Future` trait works. Here’s how
-Rust defines it:
+اول دقیق‌تر ببینیم trait به نام `Future` چطور کار می‌کند. Rust آن را این‌طور تعریف می‌کند:
 
 ```rust
 use std::pin::Pin;
@@ -33,15 +25,9 @@ pub trait Future {
 }
 ```
 
-That trait definition includes a bunch of new types and also some syntax we
-haven’t seen before, so let’s walk through the definition piece by piece.
+تعریف trait چند type تازه و syntaxی دارد که قبلاً ندیده‌ایم. جزءبه‌جزء بررسی‌اش کنیم.
 
-First, `Future`’s associated type `Output` says what the future resolves to.
-This is analogous to the `Item` associated type for the `Iterator` trait.
-Second, `Future` has the `poll` method, which takes a special `Pin` reference
-for its `self` parameter and a mutable reference to a `Context` type, and
-returns a `Poll<Self::Output>`. We’ll talk more about `Pin` and `Context` in a
-moment. For now, let’s focus on what the method returns, the `Poll` type:
+اول، associated type به نام `Output` در `Future` می‌گوید نتیجهٔ future چه typeی دارد. این شبیه associated type به نام `Item` در trait مربوط به `Iterator` است. دوم، `Future` یک method به نام `poll` دارد. parameter به نام `self` را به صورت reference ویژه‌ای در `Pin` و یک mutable reference به type به نام `Context` می‌گیرد و `Poll<Self::Output>` برمی‌گرداند. کمی جلوتر دربارهٔ `Pin` و `Context` حرف می‌زنیم. فعلاً روی خروجی method یعنی `Poll` تمرکز کنیم:
 
 ```rust
 pub enum Poll<T> {
@@ -50,23 +36,11 @@ pub enum Poll<T> {
 }
 ```
 
-This `Poll` type is similar to an `Option`. It has one variant that has a value,
-`Ready(T)`, and one that does not, `Pending`. `Poll` means something quite
-different from `Option`, though! The `Pending` variant indicates that the future
-still has work to do, so the caller will need to check again later. The `Ready`
-variant indicates that the `Future` has finished its work and the `T` value is
-available.
+`Poll` مثل `Option` یک variant با مقدار دارد، یعنی `Ready(T)`، و یکی بدون مقدار، یعنی `Pending`. اما معنایش با `Option` فرق دارد. `Pending` یعنی future هنوز کار دارد و باید بعداً دوباره بررسی شود. `Ready` یعنی `Future` کارش تمام شده و مقدار `T` آماده است.
 
-> Note: It’s rare to need to call `poll` directly, but if you do need to, keep
-> in mind that with most futures, the caller should not call `poll` again after
-> the future has returned `Ready`. Many futures will panic if polled again after
-> becoming ready. Futures that are safe to poll again will say so explicitly in
-> their documentation. This is similar to how `Iterator::next` behaves.
+> **نکته:** به‌ندرت لازم است `poll` را مستقیم صدا بزنید. اگر لازم شد، بعد از اینکه future مقدار `Ready` را برگرداند، در مورد بیشتر futureها نباید دوباره `poll` را صدا بزنید. بسیاری از futureها با poll دوباره بعد از آماده شدن panic می‌کنند. اگر futureی را بتوان دوباره با خیال راحت poll کرد، در مستنداتش صریحاً ذکر می‌شود. این شبیه رفتار `Iterator::next` است.
 
-When you see code that uses `await`, Rust compiles it under the hood to code
-that calls `poll`. If you look back at Listing 17-4, where we printed out the
-page title for a single URL once it resolved, Rust compiles it into something
-kind of (although not exactly) like this:
+وقتی کدی `await` دارد، Rust پشت صحنه آن را به فراخوانی `poll` تبدیل می‌کند. در نمونهٔ ۱۷-۴ وقتی عنوان یک URL آماده شد آن را چاپ کردیم. Rust آن را به چیزی شبیه به این کد تبدیل می‌کند، هرچند دقیقاً همین نیست:
 
 ```rust,ignore
 match page_title(url).poll() {
@@ -80,9 +54,7 @@ match page_title(url).poll() {
 }
 ```
 
-What should we do when the future is still `Pending`? We need some way to try
-again, and again, and again, until the future is finally ready. In other words,
-we need a loop:
+اگر future هنوز `Pending` بود چه کنیم؟ باید بتوانیم بارها امتحان کنیم تا بالاخره آماده شود. یعنی به یک loop نیاز داریم:
 
 ```rust,ignore
 let mut page_title_fut = page_title(url);
@@ -99,43 +71,22 @@ loop {
 }
 ```
 
-If Rust compiled it to exactly that code, though, every `await` would be
-blocking—exactly the opposite of what we were going for! Instead, Rust ensures
-that the loop can hand off control to something that can pause work on this
-future to work on other futures and then check this one again later. As we’ve
-seen, that something is an async runtime, and this scheduling and coordination
-work is one of its main jobs.
+اگر Rust دقیقاً همین کد را تولید می‌کرد، هر `await`، blocking می‌شد، درست برعکس چیزی که می‌خواهیم. در عوض Rust اجازه می‌دهد loop کنترل را به چیزی واگذار کند که کار روی این future را متوقف کند، سراغ futureهای دیگر برود و بعداً باز آن را بررسی کند. همان‌طور که دیدیم، این کار با async runtime انجام می‌شود. زمان‌بندی و هماهنگ کردن کارها از وظایف اصلی آن است.
 
-In the [“Sending Data Between Two Tasks Using Message
-Passing”][message-passing]<!-- ignore --> section, we described waiting on
-`rx.recv`. The `recv` call returns a future, and awaiting the future polls it.
-We noted that a runtime will pause the future until it’s ready with either
-`Some(message)` or `None` when the channel closes. With our deeper
-understanding of the `Future` trait, and specifically `Future::poll`, we can
-see how that works. The runtime knows the future isn’t ready when it returns
-`Poll::Pending`. Conversely, the runtime knows the future _is_ ready and
-advances it when `poll` returns `Poll::Ready(Some(message))` or
-`Poll::Ready(None)`.
+در بخش [«انتقال داده بین دو task با message passing»][message-passing]<!-- ignore -->دربارهٔ انتظار روی `rx.recv` حرف زدیم. فراخوانی `recv` یک future می‌دهد و await کردن آن، future را poll می‌کند. گفتیم runtime آن را تا آماده شدن `Some(message)` یا `None` هنگام بسته شدن channel موقتاً متوقف می‌کند. حالا با شناخت `Future` و به‌خصوص `Future::poll` می‌توانیم ببینیم چطور این اتفاق می‌افتد. وقتی `Poll::Pending` برمی‌گردد، runtime می‌فهمد future هنوز آماده نیست. وقتی `poll` مقدار `Poll::Ready(Some(message))` یا `Poll::Ready(None)` بدهد، runtime می‌فهمد future آماده است و اجرای آن را جلو می‌برد.
 
-The exact details of how a runtime does that are beyond the scope of this book,
-but the key is to see the basic mechanics of futures: a runtime _polls_ each
-future it is responsible for, putting the future back to sleep when it is not
-yet ready.
+جزئیات نحوهٔ اجرای این سازوکار در runtime از محدودهٔ کتاب بیرون است. نکتهٔ مهم این است که runtime هر futureی را که مسئولش است poll می‌کند و اگر هنوز آماده نباشد، اجرای آن را دوباره به تعویق می‌اندازد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="pinning-and-the-pin-and-unpin-traits"></a>
 <a id="the-pin-and-unpin-traits"></a>
 
-### The `Pin` Type and the `Unpin` Trait
+### type به نام `Pin` و trait به نام `Unpin` { #the-pin-type-and-the-unpin-trait }
 
-Back in Listing 17-13, we used the `trpl::join!` macro to await three
-futures. However, it’s common to have a collection such as a vector containing
-some number futures that won’t be known until runtime. Let’s change Listing
-17-13 to the code in Listing 17-23 that puts the three futures into a vector
-and calls the `trpl::join_all` function instead, which won’t compile yet.
+در نمونهٔ ۱۷-۱۳ با macro به نام `trpl::join!` منتظر سه future ماندیم. اما معمول است که مجموعه‌ای مثل vector داشته باشیم که تعداد futureهایش تا runtime معلوم نباشد. نمونهٔ ۱۷-۱۳ را به شکل کد نمونهٔ ۱۷-۲۳ عوض می‌کنیم که سه future را در vector می‌گذارد و این بار `trpl::join_all` را صدا می‌زند. این کد هنوز compile نمی‌شود.
 
-<Listing number="17-23" caption="Awaiting futures in a collection"  file-name="src/main.rs">
+<Listing number="17-23" caption="منتظر ماندن برای futureهای یک collection"  file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-23/src/main.rs:here}}
@@ -143,22 +94,11 @@ and calls the `trpl::join_all` function instead, which won’t compile yet.
 
 </Listing>
 
-We put each future within a `Box` to make them into _trait objects_, just as
-we did in the “Returning Errors from `run`” section in Chapter 12. (We’ll cover
-trait objects in detail in Chapter 18.) Using trait objects lets us treat each
-of the anonymous futures produced by these types as the same type, because all
-of them implement the `Future` trait.
+هر future را داخل `Box` می‌گذاریم تا به _trait object_ تبدیل شود، مثل کاری که در بخش «برگرداندن خطاها از `run`» در فصل ۱۲ کردیم. در فصل ۱۸ دربارهٔ trait object بیشتر حرف می‌زنیم. چون همهٔ futureهای بی‌نام در این نمونه trait به نام `Future` را پیاده می‌کنند، با trait object می‌توانیم همه را به شکل یک type واحد ببینیم.
 
-This might be surprising. After all, none of the async blocks returns anything,
-so each one produces a `Future<Output = ()>`. Remember that `Future` is a
-trait, though, and that the compiler creates a unique enum for each async
-block, even when they have identical output types. Just as you can’t put two
-different handwritten structs in a `Vec`, you can’t mix compiler-generated
-enums.
+شاید تعجب کنید، چون هیچ‌یک از blockهای async چیزی برنمی‌گرداند و هر کدام یک `Future<Output = ()>` می‌سازند. اما `Future` یک trait است و compiler برای هر block از نوع async یک enum یکتا می‌سازد، حتی اگر type خروجی آن‌ها یکی باشد. همان‌طور که نمی‌شود دو struct متفاوت را که با دست نوشته‌ایم در یک `Vec` گذاشت، نمی‌شود enumهای متفاوت ساخته‌شده توسط compiler را هم در آن ترکیب کرد.
 
-Then we pass the collection of futures to the `trpl::join_all` function and
-await the result. However, this doesn’t compile; here’s the relevant part of
-the error messages.
+بعد مجموعهٔ futureها را به `trpl::join_all` می‌دهیم و منتظر نتیجه می‌مانیم. کد compile نمی‌شود. بخش مرتبط پیام‌های خطا این است:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-23
@@ -186,26 +126,13 @@ note: required by a bound in `futures_util::future::join_all::JoinAll`
    |        ^^^^^^ required by this bound in `JoinAll`
 ```
 
-The note in this error message tells us that we should use the `pin!` macro to
-_pin_ the values, which means putting them inside the `Pin` type that
-guarantees the values won’t be moved in memory. The error message says pinning
-is required because `dyn Future<Output = ()>` needs to implement the `Unpin`
-trait and it currently does not.
+پیام خطا می‌گوید با macro به نام `pin!`، مقدارها را _pin_ کنیم. یعنی آن‌ها را در type به نام `Pin` بگذاریم تا تضمین شود محلشان در حافظه عوض نشود. طبق پیام، pin کردن لازم است، چون انتظار می‌رود `dyn Future<Output = ()>`، trait به نام `Unpin` را پیاده کند، ولی چنین نیست.
 
-The `trpl::join_all` function returns a struct called `JoinAll`. That struct is
-generic over a type `F`, which is constrained to implement the `Future` trait.
-Directly awaiting a future with `await` pins the future implicitly. That’s why
-we don’t need to use `pin!` everywhere we want to await futures.
+`trpl::join_all` یک struct به نام `JoinAll` می‌دهد. این struct روی type به نام `F` از نوع generic است، با این شرط که `F`، trait به نام `Future` را پیاده کند. وقتی مستقیماً با `await` منتظر یک future می‌مانیم، future به صورت ضمنی pin می‌شود. برای همین لازم نیست هر جا از `await` استفاده می‌کنیم، `pin!` هم بنویسیم.
 
-However, we’re not directly awaiting a future here. Instead, we construct a new
-future, JoinAll, by passing a collection of futures to the `join_all` function.
-The signature for `join_all` requires that the types of the items in the
-collection all implement the `Future` trait, and `Box<T>` implements `Future`
-only if the `T` it wraps is a future that implements the `Unpin` trait.
+اما اینجا مستقیم منتظر یک future نیستیم. مجموعه‌ای از futureها را به `join_all` می‌دهیم و future تازه‌ای به نام `JoinAll` می‌سازیم. signature مربوط به `join_all` می‌گوید type همهٔ اعضای مجموعه باید `Future` را پیاده کند. `Box<T>` فقط زمانی `Future` را پیاده می‌کند که `T` داخل آن futureی باشد که `Unpin` را هم پیاده کرده باشد.
 
-That’s a lot to absorb! To really understand it, let’s dive a little further
-into how the `Future` trait actually works, in particular around pinning. Look
-again at the definition of the `Future` trait:
+این نکته‌ها کمی فشرده‌اند. برای بهتر فهمیدن، به شیوهٔ کار `Future`، به‌خصوص دربارهٔ pin کردن، دقیق‌تر نگاه می‌کنیم. دوباره تعریف trait به نام `Future` را ببینید:
 
 ```rust
 use std::pin::Pin;
@@ -219,138 +146,66 @@ pub trait Future {
 }
 ```
 
-The `cx` parameter and its `Context` type are the key to how a runtime actually
-knows when to check any given future while still being lazy. Again, the details
-of how that works are beyond the scope of this chapter, and you generally only
-need to think about this when writing a custom `Future` implementation. We’ll
-focus instead on the type for `self`, as this is the first time we’ve seen a
-method where `self` has a type annotation. A type annotation for `self` works
-like type annotations for other function parameters but with two key
-differences:
+parameter به نام `cx` از type به نام `Context` کمک می‌کند runtime بفهمد چه زمانی کدام future را بررسی کند و همچنان lazy بماند. جزئیات این سازوکار در محدودهٔ این فصل نیست. معمولاً فقط هنگام نوشتن پیاده‌سازی اختصاصی `Future` به آن فکر می‌کنید. در عوض روی type مربوط به `self` تمرکز می‌کنیم. این اولین بار است که methodی می‌بینیم که برای `self`، type annotation می‌نویسد. این annotation مثل بقیهٔ parameterها کار می‌کند، با دو تفاوت مهم:
 
-- It tells Rust what type `self` must be for the method to be called.
-- It can’t be just any type. It’s restricted to the type on which the method is
-  implemented, a reference or smart pointer to that type, or a `Pin` wrapping a
-  reference to that type.
+- به Rust می‌گوید برای فراخوانی method، type مربوط به `self` باید چه باشد.
+- هر typeی پذیرفته نیست. انتخاب‌ها به typeی که method روی آن پیاده شده، reference یا smart pointer به همان type، یا `Pin` دور reference به آن محدود است.
 
-We’ll see more on this syntax in [Chapter 18][ch-18]<!-- ignore -->. For now,
-it’s enough to know that if we want to poll a future to check whether it is
-`Pending` or `Ready(Output)`, we need a `Pin`-wrapped mutable reference to the
-type.
+در [فصل ۱۸][ch-18]<!-- ignore --> جزئیات این syntax را می‌بینیم. فعلاً کافی است بدانید که برای poll کردن future و بررسی `Pending` یا `Ready(Output)` بودن آن، به mutable reference از همان type نیاز داریم که داخل `Pin` قرار گرفته باشد.
 
-`Pin` is a wrapper for pointer-like types such as `&`, `&mut`, `Box`, and `Rc`.
-(Technically, `Pin` works with types that implement the `Deref` or `DerefMut`
-traits, but this is effectively equivalent to working only with references and
-smart pointers.) `Pin` is not a pointer itself and doesn’t have any behavior of
-its own like `Rc` and `Arc` do with reference counting; it’s purely a tool the
-compiler can use to enforce constraints on pointer usage.
+`Pin` دور typeهای شبیه pointer مثل `&`، `&mut`، `Box` و `Rc` قرار می‌گیرد. دقیق‌تر اینکه با typeهایی کار می‌کند که `Deref` یا `DerefMut` را پیاده کنند، که عملاً همان reference و smart pointer هستند. `Pin` خودش pointer نیست و برخلاف `Rc` و `Arc` رفتار مستقلی مانند reference counting ندارد. فقط به compiler کمک می‌کند استفاده از pointer را محدود کند.
 
-Recalling that `await` is implemented in terms of calls to `poll` starts to
-explain the error message we saw earlier, but that was in terms of `Unpin`, not
-`Pin`. So how exactly does `Pin` relate to `Unpin`, and why does `Future` need
-`self` to be in a `Pin` type to call `poll`?
+وقتی بدانیم `await` بر پایهٔ فراخوانی `poll` است، علت خطای قبلی روشن‌تر می‌شود. اما آن خطا از `Unpin` حرف می‌زد، نه `Pin`. این دو دقیقاً چه ارتباطی دارند و چرا برای فراخوانی `poll`، لازم است `self` از type به نام `Pin` باشد؟
 
-Remember from earlier in this chapter that a series of await points in a future
-get compiled into a state machine, and the compiler makes sure that state
-machine follows all of Rust’s normal rules around safety, including borrowing
-and ownership. To make that work, Rust looks at what data is needed between one
-await point and either the next await point or the end of the async block. It
-then creates a corresponding variant in the compiled state machine. Each
-variant gets the access it needs to the data that will be used in that section
-of the source code, whether by taking ownership of that data or by getting a
-mutable or immutable reference to it.
+پیش‌تر گفتیم مجموعهٔ await pointهای future به یک state machine تبدیل می‌شود و compiler مطمئن می‌شود که همهٔ قواعد ایمنی معمول Rust از جمله borrowing و ownership را رعایت کند. برای این کار، Rust دادهٔ لازم بین هر await point و نقطهٔ بعدی یا پایان block را پیدا می‌کند. بعد variant مرتبط را در state machine می‌سازد. هر variant به دادهٔ موردنیاز بخش خودش دسترسی می‌گیرد، چه با گرفتن ownership و چه با گرفتن reference از نوع mutable یا immutable.
 
-So far, so good: if we get anything wrong about the ownership or references in
-a given async block, the borrow checker will tell us. When we want to move
-around the future that corresponds to that block—like moving it into a `Vec` to
-pass to `join_all`—things get trickier.
+اگر ownership یا referenceها را در block از نوع async اشتباه به کار ببریم، borrow checker تا اینجا می‌تواند خبرمان کند. اما وقتی بخواهیم future مربوط به block را جابه‌جا کنیم، مسئله پیچیده‌تر می‌شود. مثلاً بخواهیم آن را داخل `Vec` بگذاریم و به `join_all` بدهیم.
 
-When we move a future—whether by pushing it into a data structure to use as an
-iterator with `join_all` or by returning it from a function—that actually means
-moving the state machine Rust creates for us. And unlike most other types in
-Rust, the futures Rust creates for async blocks can end up with references to
-themselves in the fields of any given variant, as shown in the simplified illustration in Figure 17-4.
+جابجایی یک future، چه با گذاشتن آن در یک ساختار داده برای استفاده با iterator در `join_all` و چه با برگرداندن آن از یک function، به معنای جابه‌جایی state machine ساخته‌شده توسط Rust است. برخلاف اکثر typeهای Rust، future مربوط به یک block از نوع async ممکن است در field هر variant، reference به بخشی از خودش داشته باشد، همان‌طور که در شکل ساده‌شدهٔ ۱۷-۴ می‌بینید.
 
 <figure>
 
-<img alt="A single-column, three-row table representing a future, fut1, which has data values 0 and 1 in the first two rows and an arrow pointing from the third row back to the second row, representing an internal reference within the future." src="img/trpl17-04.svg" class="center" />
+<img alt="جدول تک‌ستونه و سه‌ردیفهٔ future به نام fut1. ردیف اول و دوم به‌ترتیب 0 و 1 دارند. پیکانی از ردیف سوم به دوم می‌رود که یک reference داخلی را نشان می‌دهد." src="img/trpl17-04.svg" class="center" />
 
-<figcaption>Figure 17-4: A self-referential data type</figcaption>
+<figcaption>شکل ۱۷-۴: یک type دادهٔ خودارجاع</figcaption>
 
 </figure>
 
-By default, though, any object that has a reference to itself is unsafe to move,
-because references always point to the actual memory address of whatever they
-refer to (see Figure 17-5). If you move the data structure itself, those
-internal references will be left pointing to the old location. However, that
-memory location is now invalid. For one thing, its value will not be updated
-when you make changes to the data structure. For another—more important—thing,
-the computer is now free to reuse that memory for other purposes! You could end
-up reading completely unrelated data later.
+به طور پیش‌فرض جابه‌جایی دادهٔ دارای reference به خودش ایمن نیست. reference همیشه به آدرس واقعی داده در حافظه اشاره می‌کند (شکل ۱۷-۵). با حرکت ساختار داده، referenceهای داخلی در آدرس قدیم باقی می‌مانند، در حالی که آن محل دیگر معتبر نیست. تغییرهای داده دیگر در آنجا منعکس نمی‌شود. مهم‌تر اینکه رایانه ممکن است آن فضا را برای کار دیگری استفاده کند و دفعهٔ بعد داده‌ای کاملاً نامرتبط بخوانید.
 
 <figure>
 
-<img alt="Two tables, depicting two futures, fut1 and fut2, each of which has one column and three rows, representing the result of having moved a future out of fut1 into fut2. The first, fut1, is grayed out, with a question mark in each index, representing unknown memory. The second, fut2, has 0 and 1 in the first and second rows and an arrow pointing from its third row back to the second row of fut1, representing a pointer that is referencing the old location in memory of the future before it was moved." src="img/trpl17-05.svg" class="center" />
+<img alt="دو جدول تک‌ستونه و سه‌ردیفه برای fut1 و fut2 که نتیجهٔ جابه‌جایی future از fut1 به fut2 را نشان می‌دهند. جدول fut1 خاکستری و خانه‌هایش نامعلوم است. در fut2 دو ردیف اول مقدار 0 و 1 دارند و پیکانی از ردیف سوم به ردیف دوم fut1 می‌رود. این pointer هنوز به نشانی پیشین future اشاره می‌کند." src="img/trpl17-05.svg" class="center" />
 
-<figcaption>Figure 17-5: The unsafe result of moving a self-referential data type</figcaption>
+<figcaption>شکل ۱۷-۵: نتیجهٔ ناایمن جابه‌جایی یک type دادهٔ خودارجاع</figcaption>
 
 </figure>
 
-Theoretically, the Rust compiler could try to update every reference to an
-object whenever it gets moved, but that could add a lot of performance overhead,
-especially if a whole web of references needs updating. If we could instead make
-sure the data structure in question _doesn’t move in memory_, we wouldn’t have
-to update any references. This is exactly what Rust’s borrow checker is for:
-in safe code, it prevents you from moving any item with an active reference to
-it.
+در تئوری، compiler می‌تواند با هر جابه‌جایی، همهٔ referenceها را به‌روز کند. اما اگر مجموعهٔ بزرگی از referenceها نیاز به تغییر داشته باشد، این کار هزینهٔ زیادی دارد. اگر مطمئن شویم ساختار داده _در حافظه جابه‌جا نمی‌شود_، دیگر نیازی به تغییر referenceها نیست. borrow checker در کد safe دقیقاً همین نوع مراقبت را انجام می‌دهد و نمی‌گذارد داده‌ای با reference فعال جابه‌جا شود.
 
-`Pin` builds on that to give us the exact guarantee we need. When we _pin_ a
-value by wrapping a pointer to that value in `Pin`, it can no longer move. Thus,
-if you have `Pin<Box<SomeType>>`, you actually pin the `SomeType` value, _not_
-the `Box` pointer. Figure 17-6 illustrates this process.
+`Pin` از همین اصل برای تضمین موردنیاز استفاده می‌کند. وقتی pointer به یک مقدار را در `Pin` می‌گذاریم، خود مقدار دیگر نمی‌تواند جابه‌جا شود. بنابراین با `Pin<Box<SomeType>>` مقدار `SomeType` را ثابت می‌کنیم، نه pointer به نام `Box`. شکل ۱۷-۶ این فرایند را نشان می‌دهد.
 
 <figure>
 
-<img alt="Three boxes laid out side by side. The first is labeled “Pin”, the second “b1”, and the third “pinned”. Within “pinned” is a table labeled “fut”, with a single column; it represents a future with cells for each part of the data structure. Its first cell has the value “0”, its second cell has an arrow coming out of it and pointing to the fourth and final cell, which has the value “1” in it, and the third cell has dashed lines and an ellipsis to indicate there may be other parts to the data structure. All together, the “fut” table represents a future which is self-referential. An arrow leaves the box labeled “Pin”, goes through the box labeled “b1” and terminates inside the “pinned” box at the “fut” table." src="img/trpl17-06.svg" class="center" />
+<img alt="سه کادر Pin، b1 و pinned در کنار هم. در کادر pinned، جدول تک‌ستونهٔ fut بخش‌های future را نشان می‌دهد. مقدار خانهٔ اول 0 است. از خانهٔ دوم پیکانی به خانهٔ آخر با مقدار 1 می‌رود. نقطه‌چین و سه‌نقطه در خانهٔ سوم نشان می‌دهند بخش‌های دیگری هم ممکن است وجود داشته باشد. جدول fut یک future خودارجاع است. پیکان از Pin به b1 و از آنجا به fut می‌رود." src="img/trpl17-06.svg" class="center" />
 
-<figcaption>Figure 17-6: Pinning a `Box` that points to a self-referential future type</figcaption>
+<figcaption>شکل ۱۷-۶: pin کردن Boxی که به یک future خودارجاع اشاره می‌کند</figcaption>
 
 </figure>
 
-In fact, the `Box` pointer can still move around freely. Remember: we care about
-making sure the data ultimately being referenced stays in place. If a pointer
-moves around, _but the data it points to_ is in the same place, as in Figure
-17-7, there’s no potential problem. (As an independent exercise, look at the docs
-for the types as well as the `std::pin` module and try to work out how you’d do
-this with a `Pin` wrapping a `Box`.) The key is that the self-referential type
-itself cannot move, because it is still pinned.
+pointer به نام `Box` همچنان می‌تواند آزادانه جابه‌جا شود. برای ما مهم است که دادهٔ پشت pointer جایش ثابت بماند. اگر pointer حرکت کند ولی _دادهٔ مورد اشاره_ همان‌جا بماند، مثل شکل ۱۷-۷، مشکلی پیش نمی‌آید. برای تمرین می‌توانید مستندات typeها و module به نام `std::pin` را بخوانید و ببینید چطور همین کار را با `Pin` دور یک `Box` انجام می‌دهید. نکته این است که type خودارجاع هنوز pinned است و نمی‌تواند حرکت کند.
 
 <figure>
 
-<img alt="Four boxes laid out in three rough columns, identical to the previous diagram with a change to the second column. Now there are two boxes in the second column, labeled “b1” and “b2”, “b1” is grayed out, and the arrow from “Pin” goes through “b2” instead of “b1”, indicating that the pointer has moved from “b1” to “b2”, but the data in “pinned” has not moved." src="img/trpl17-07.svg" class="center" />
+<img alt="همان نمودار قبلی، اما حالا ستون وسط دو کادر b1 و b2 دارد. b1 خاکستری است و پیکان Pin این بار از b2 عبور می‌کند. pointer از b1 به b2 منتقل شده، اما دادهٔ داخل pinned سر جایش مانده است." src="img/trpl17-07.svg" class="center" />
 
-<figcaption>Figure 17-7: Moving a `Box` which points to a self-referential future type</figcaption>
+<figcaption>شکل ۱۷-۷: جابه‌جایی Boxی که به یک future خودارجاع اشاره می‌کند</figcaption>
 
 </figure>
 
-However, most types are perfectly safe to move around, even if they happen to be
-behind a `Pin` pointer. We only need to think about pinning when items have
-internal references. Primitive values such as numbers and Booleans are safe
-because they obviously don’t have any internal references.
-Neither do most types you normally work with in Rust. You can move around
-a `Vec`, for example, without worrying. Given what we have seen so far, if
-you have a `Pin<Vec<String>>`, you’d have to do everything via the safe but
-restrictive APIs provided by `Pin`, even though a `Vec<String>` is always safe
-to move if there are no other references to it. We need a way to tell the
-compiler that it’s fine to move items around in cases like this—and that’s
-where `Unpin` comes into play.
+با این حال، جابه‌جایی بیشتر typeها مشکلی ندارد، حتی اگر پشت pointer دارای `Pin` باشند. فقط وقتی داده reference داخلی دارد باید نگران pin کردن باشیم. مقدارهای primitive مثل عدد و Boolean چنین referenceی ندارند. بیشتر typeهای عادی Rust هم ندارند. مثلاً می‌توانید یک `Vec` را جابه‌جا کنید. با این اطلاعات اگر `Pin<Vec<String>>` داشتید، به ظاهر مجبور بودید همه‌چیز را با APIهای safe اما محدودکنندهٔ `Pin` انجام دهید، با اینکه جابه‌جایی `Vec<String>` در نبود reference دیگر ایمن است. برای گفتن این موضوع به compiler از `Unpin` استفاده می‌کنیم.
 
-`Unpin` is a marker trait, similar to the `Send` and `Sync` traits we saw in
-Chapter 16, and thus has no functionality of its own. Marker traits exist only
-to tell the compiler it’s safe to use the type implementing a given trait in a
-particular context. `Unpin` informs the compiler that a given type does _not_
-need to uphold any guarantees about whether the value in question can be safely
-moved.
+`Unpin` مثل `Send` و `Sync` در فصل ۱۶ یک marker trait است و خودش قابلیت مستقلی ندارد. marker trait فقط به compiler می‌گوید استفاده از type پیاده‌کنندهٔ آن در موقعیتی خاص ایمن است. `Unpin` اطلاع می‌دهد که آن type به تضمین خاصی دربارهٔ ثابت ماندن محل مقدار در حافظه نیاز ندارد.
 
 <!--
   The inline `<code>` in the next block is to allow the inline `<em>` inside it,
@@ -358,56 +213,33 @@ moved.
   that it is something distinct from a normal type.
 -->
 
-Just as with `Send` and `Sync`, the compiler implements `Unpin` automatically
-for all types where it can prove it is safe. A special case, again similar to
-`Send` and `Sync`, is where `Unpin` is _not_ implemented for a type. The
-notation for this is <code>impl !Unpin for <em>SomeType</em></code>, where
-<code><em>SomeType</em></code> is the name of a type that _does_ need to uphold
-those guarantees to be safe whenever a pointer to that type is used in a `Pin`.
+compiler مثل `Send` و `Sync`، هر جا بتواند ایمن بودن را ثابت کند، `Unpin` را برای type به صورت خودکار پیاده می‌کند. حالت خاص typeی است که `Unpin` را پیاده نمی‌کند. نمایش این حالت <code>impl !Unpin for <em>SomeType</em></code> است. <code><em>SomeType</em></code> نام typeی است که وقتی pointer به آن را در `Pin` می‌گذاریم، برای حفظ ایمنی باید آن تضمین‌ها را رعایت کند.
 
-In other words, there are two things to keep in mind about the relationship
-between `Pin` and `Unpin`. First, `Unpin` is the “normal” case, and `!Unpin` is
-the special case. Second, whether a type implements `Unpin` or `!Unpin` _only_
-matters when you’re using a pinned pointer to that type like <code>Pin<&mut
-<em>SomeType</em>></code>.
+پس دربارهٔ رابطهٔ `Pin` و `Unpin` دو نکته به خاطر بسپارید. اول اینکه `Unpin` حالت معمول است و `!Unpin` حالت خاص. دوم اینکه این فرق _فقط_ زمانی مهم است که از pointer ثابت‌شده‌ای به آن type استفاده می‌کنیم، مثل <code>Pin<&mut <em>SomeType</em>></code>.
 
-To make that concrete, think about a `String`: it has a length and the Unicode
-characters that make it up. We can wrap a `String` in `Pin`, as seen in Figure
-17-8. However, `String` automatically implements `Unpin`, as do most other types
-in Rust.
+برای مثال `String` را در نظر بگیرید. طول دارد و از characterهای Unicode ساخته شده است. مثل شکل ۱۷-۸ می‌توانیم `String` را در `Pin` قرار دهیم. با این حال، `String` مثل بیشتر typeهای Rust خودکار `Unpin` را پیاده می‌کند.
 
 <figure>
 
-<img alt="A box labeled “Pin” on the left with an arrow going from it to a box labeled “String” on the right. The “String” box contains the data 5usize, representing the length of the string, and the letters “h”, “e”, “l”, “l”, and “o” representing the characters of the string “hello” stored in this String instance. A dotted rectangle surrounds the “String” box and its label, but not the “Pin” box." src="img/trpl17-08.svg" class="center" />
+<img alt="کادر Pin با پیکانی به کادر String. کادر String طول 5usize و حرف‌های h، e، l، l و o را نگه می‌دارد. یک مستطیل نقطه‌چین دور String و برچسبش است که کادر Pin را در بر نمی‌گیرد." src="img/trpl17-08.svg" class="center" />
 
-<figcaption>Figure 17-8: Pinning a `String`; the dotted line indicates that the `String` implements the `Unpin` trait and thus is not pinned</figcaption>
+<figcaption>شکل ۱۷-۸: قرار دادن یک String در Pin. نقطه‌چین نشان می‌دهد String، trait به نام Unpin را پیاده می‌کند و بنابراین pinned نیست.</figcaption>
 
 </figure>
 
-As a result, we can do things that would be illegal if `String` implemented
-`!Unpin` instead, such as replacing one string with another at the exact same
-location in memory as in Figure 17-9. This doesn’t violate the `Pin` contract,
-because `String` has no internal references that make it unsafe to move around.
-That is precisely why it implements `Unpin` rather than `!Unpin`.
+به همین دلیل می‌توانیم کاری کنیم که اگر `String` به جای آن `!Unpin` بود، مجاز نبود. مثلاً در همان نقطهٔ حافظه یک string دیگر را جایگزین کنیم، مثل شکل ۱۷-۹. این کار قرارداد `Pin` را نقض نمی‌کند، چون `String` هیچ reference داخلی ندارد که جابه‌جایی آن را ناایمن کند. دلیل انتخاب `Unpin` به جای `!Unpin` هم همین است.
 
 <figure>
 
-<img alt="The same “hello” string data from the previous example, now labeled “s1” and grayed out. The “Pin” box from the previous example now points to a different String instance, one that is labeled “s2”, is valid, has a length of 7usize, and contains the characters of the string “goodbye”. s2 is surrounded by a dotted rectangle because it, too, implements the Unpin trait." src="img/trpl17-09.svg" class="center" />
+<img alt="دادهٔ hello از شکل قبل با برچسب s1 خاکستری است. Pin حالا به یک String معتبر با برچسب s2، طول 7usize و حرف‌های goodbye اشاره می‌کند. دور s2 نقطه‌چین است، چون آن هم Unpin را پیاده می‌کند." src="img/trpl17-09.svg" class="center" />
 
-<figcaption>Figure 17-9: Replacing the `String` with an entirely different `String` in memory</figcaption>
+<figcaption>شکل ۱۷-۹: جایگزینی String با یک String کاملاً متفاوت در همان محل حافظه</figcaption>
 
 </figure>
 
-Now we know enough to understand the errors reported for that `join_all` call
-from back in Listing 17-23. We originally tried to move the futures produced by
-async blocks into a `Vec<Box<dyn Future<Output = ()>>>`, but as we’ve seen,
-those futures may have internal references, so they don’t automatically
-implement `Unpin`. Once we pin them, we can pass the resulting `Pin` type into
-the `Vec`, confident that the underlying data in the futures will _not_ be
-moved. Listing 17-24 shows how to fix the code by calling the `pin!` macro
-where each of the three futures are defined and adjusting the trait object type.
+اکنون می‌توانیم خطای فراخوانی `join_all` در نمونهٔ ۱۷-۲۳ را بفهمیم. سعی کردیم futureهای حاصل از blockهای async را به `Vec<Box<dyn Future<Output = ()>>>` منتقل کنیم. اما این futureها شاید reference داخلی داشته باشند، پس خودکار `Unpin` را پیاده نمی‌کنند. وقتی آن‌ها را pin کنیم می‌توانیم type به صورت `Pin` را به `Vec` بدهیم و مطمئن باشیم دادهٔ زیرین futureها _جابه‌جا نمی‌شود_. نمونهٔ ۱۷-۲۴ با فراخوانی macro به نام `pin!` در محل تعریف هر یک از سه future و اصلاح type مربوط به trait object، کد را درست می‌کند.
 
-<Listing number="17-24" caption="Pinning the futures to enable moving them into the vector">
+<Listing number="17-24" caption="pin کردن futureها تا بتوان آن‌ها را در vector گذاشت">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-24/src/main.rs:here}}
@@ -415,45 +247,21 @@ where each of the three futures are defined and adjusting the trait object type.
 
 </Listing>
 
-This example now compiles and runs, and we could add or remove futures from the
-vector at runtime and join them all.
+این بار کد compile و اجرا می‌شود. در runtime هم می‌شود futureها را از vector کم یا به آن اضافه کرد و منتظر همه ماند.
 
-`Pin` and `Unpin` are mostly important for building lower-level libraries, or
-when you’re building a runtime itself, rather than for day-to-day Rust code.
-When you see these traits in error messages, though, now you’ll have a better
-idea of how to fix your code!
+`Pin` و `Unpin` بیشتر هنگام ساخت libraryهای سطح‌پایین یا خود runtime اهمیت دارند و کمتر در کد روزمرهٔ Rust دیده می‌شوند. اما حالا اگر نامشان در پیام خطا آمد، سرنخ بهتری برای اصلاح کد دارید.
 
-> Note: This combination of `Pin` and `Unpin` makes it possible to safely
-> implement a whole class of complex types in Rust that would otherwise prove
-> challenging because they’re self-referential. Types that require `Pin` show up
-> most commonly in async Rust today, but every once in a while, you might see
-> them in other contexts, too.
+> **نکته:** کنار هم گذاشتن `Pin` و `Unpin` اجازه می‌دهد دسته‌ای از typeهای پیچیده و خودارجاع را به صورت safe در Rust پیاده کنیم. این کار در غیر این صورت سخت بود. typeهای نیازمند `Pin` در حال حاضر بیشتر در async Rust دیده می‌شوند، اما ممکن است جای دیگری هم به کار بروند.
 >
-> The specifics of how `Pin` and `Unpin` work, and the rules they’re required
-> to uphold, are covered extensively in the API documentation for `std::pin`, so
-> if you’re interested in learning more, that’s a great place to start.
+> اگر می‌خواهید دربارهٔ جزئیات و قواعد `Pin` و `Unpin` بیشتر بخوانید، مستندات API مربوط به `std::pin` جای خوبی برای شروع است.
 >
-> If you want to understand how things work under the hood in even more detail,
-> see Chapters [2][under-the-hood]<!-- ignore --> and
-> [4][pinning]<!-- ignore --> of
-> [_Asynchronous Programming in Rust_][async-book].
+> برای آشنایی بیشتر با سازوکار پشت صحنه، فصل‌های [۲][under-the-hood]<!-- ignore --> و > [۴][pinning]<!-- ignore --> از > [_Asynchronous Programming in Rust_][async-book] را ببینید.
 
-### The `Stream` Trait
+### trait به نام `Stream` { #the-stream-trait }
 
-Now that you have a deeper grasp on the `Future`, `Pin`, and `Unpin` traits, we
-can turn our attention to the `Stream` trait. As you learned earlier in the
-chapter, streams are similar to asynchronous iterators. Unlike `Iterator` and
-`Future`, however, `Stream` has no definition in the standard library as of
-this writing, but there _is_ a very common definition from the `futures` crate
-used throughout the ecosystem.
+حالا که `Future`، `Pin` و `Unpin` را بهتر می‌شناسیم، سراغ trait به نام `Stream` می‌رویم. پیش‌تر دیدید که stream شبیه iterator غیرهمگام است. در زمان نوشتن این متن، برخلاف `Iterator` و `Future`، تعریفی از `Stream` در standard library نیست. با این حال تعریف crate به نام `futures` در اکوسیستم بسیار رایج است.
 
-Let’s review the definitions of the `Iterator` and `Future` traits before
-looking at how a `Stream` trait might merge them together. From `Iterator`, we
-have the idea of a sequence: its `next` method provides an
-`Option<Self::Item>`. From `Future`, we have the idea of readiness over time:
-its `poll` method provides a `Poll<Self::Output>`. To represent a sequence of
-items that become ready over time, we define a `Stream` trait that puts those
-features together:
+قبل از دیدن ترکیب آن‌ها در `Stream`، تعریف `Iterator` و `Future` را مرور می‌کنیم. `Iterator` مفهوم دنباله را می‌دهد و method به نام `next`، مقدار `Option<Self::Item>` را برمی‌گرداند. `Future` مفهوم آماده شدن در طول زمان را می‌دهد و method به نام `poll`، مقدار `Poll<Self::Output>` می‌دهد. برای بیان دنباله‌ای از آیتم‌ها که به مرور آماده می‌شوند، trait به نام `Stream` هر دو قابلیت را کنار هم می‌گذارد:
 
 ```rust
 use std::pin::Pin;
@@ -469,30 +277,14 @@ trait Stream {
 }
 ```
 
-The `Stream` trait defines an associated type called `Item` for the type of the
-items produced by the stream. This is similar to `Iterator`, where there may be
-zero to many items, and unlike `Future`, where there is always a single
-`Output`, even if it’s the unit type `()`.
+`Stream` برای type آیتم‌های تولیدشده، associated type به نام `Item` دارد. این شبیه `Iterator` است که صفر تا چند آیتم می‌دهد و با `Future` فرق دارد که همیشه یک `Output` دارد، حتی اگر آن فقط unit یعنی `()` باشد.
 
-`Stream` also defines a method to get those items. We call it `poll_next`, to
-make it clear that it polls in the same way `Future::poll` does and produces a
-sequence of items in the same way `Iterator::next` does. Its return type
-combines `Poll` with `Option`. The outer type is `Poll`, because it has to be
-checked for readiness, just as a future does. The inner type is `Option`,
-because it needs to signal whether there are more messages, just as an iterator
-does.
+`Stream` methodی هم برای گرفتن آیتم‌ها دارد. نام آن `poll_next` است تا روشن باشد مانند `Future::poll` بررسی می‌کند و مانند `Iterator::next` دنباله‌ای از آیتم‌ها تولید می‌کند. type خروجی ترکیبی از `Poll` و `Option` است. لایهٔ بیرونی `Poll` است تا مثل future معلوم شود مقداری آماده است یا نه. لایهٔ درونی `Option` است تا مثل iterator نشان دهد که آیتم دیگری وجود دارد یا نه.
 
-Something very similar to this definition will likely end up as part of Rust’s
-standard library. In the meantime, it’s part of the toolkit of most runtimes,
-so you can rely on it, and everything we cover next should generally apply!
+به احتمال زیاد تعریفی بسیار شبیه به این در آینده به standard library اضافه می‌شود. تا آن موقع، runtimeهای زیادی آن را در مجموعهٔ ابزارهایشان دارند و معمولاً توضیح‌های بعدی دربارهٔ آن‌ها هم صدق می‌کند.
 
-In the examples we saw in the [“Streams: Futures in Sequence”][streams]<!--
-ignore --> section, though, we didn’t use `poll_next` _or_ `Stream`, but
-instead used `next` and `StreamExt`. We _could_ work directly in terms of the
-`poll_next` API by hand-writing our own `Stream` state machines, of course,
-just as we _could_ work with futures directly via their `poll` method. Using
-`await` is much nicer, though, and the `StreamExt` trait supplies the `next`
-method so we can do just that:
+در مثال‌های بخش [«Stream: دنباله‌ای از futureها»][streams]<!--
+ignore -->، از `poll_next` یا `Stream` مستقیم استفاده نکردیم. به جایش `next` و `StreamExt` را به کار بردیم. همان‌طور که می‌شد با method به نام `poll` مستقیم با future کار کرد، اینجا هم می‌توانیم state machine مربوط به `Stream` را دستی بنویسیم و مستقیم سراغ API مربوط به `poll_next` برویم. اما `await` بسیار راحت‌تر است و `StreamExt` با دادن method به نام `next` همین کار را ممکن می‌کند:
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/no-listing-stream-ext/src/lib.rs:here}}
@@ -503,34 +295,19 @@ TODO: update this if/when tokio/etc. update their MSRV and switch to using async
 in traits, since the lack thereof is the reason they do not yet have this.
 -->
 
-> Note: The actual definition we used earlier in the chapter looks slightly
-> different than this, because it supports versions of Rust that did not yet
-> support using async functions in traits. As a result, it looks like this:
+> **نکته:** تعریف واقعی مورد استفادهٔ قبلی کمی با این کد فرق دارد، چون باید نسخه‌هایی از Rust را پشتیبانی کند که هنوز functionهای async داخل trait نداشتند. بنابراین به این صورت نوشته شده است:
 >
 > ```rust,ignore
 > fn next(&mut self) -> Next<'_, Self> where Self: Unpin;
 > ```
 >
-> That `Next` type is a `struct` that implements `Future` and allows us to name
-> the lifetime of the reference to `self` with `Next<'_, Self>`, so that `await`
-> can work with this method.
+> آن type به نام `Next` یک `struct` است که `Future` را پیاده می‌کند و اجازه می‌دهد lifetime مربوط به reference به `self` را با `Next<'_, Self>` مشخص کنیم تا `await` با method کار کند.
 
-The `StreamExt` trait is also the home of all the interesting methods available
-to use with streams. `StreamExt` is automatically implemented for every type
-that implements `Stream`, but these traits are defined separately to enable the
-community to iterate on convenience APIs without affecting the foundational
-trait.
+methodهای کاربردی برای stream هم در `StreamExt` قرار دارند. هر type که `Stream` را پیاده کند به صورت خودکار `StreamExt` را هم دارد. با تعریف جداگانهٔ این دو، جامعهٔ Rust می‌تواند APIهای کمکی را بدون دست زدن به trait پایه بهتر کند.
 
-In the version of `StreamExt` used in the `trpl` crate, the trait not only
-defines the `next` method but also supplies a default implementation of `next`
-that correctly handles the details of calling `Stream::poll_next`. This means
-that even when you need to write your own streaming data type, you _only_ have
-to implement `Stream`, and then anyone who uses your data type can use
-`StreamExt` and its methods with it automatically.
+در نسخهٔ `StreamExt` که crate به نام `trpl` به کار می‌گیرد، trait علاوه بر تعریف method به نام `next`، یک پیاده‌سازی پیش‌فرض هم برای آن می‌دهد که جزئیات فراخوانی `Stream::poll_next` را درست مدیریت می‌کند. پس حتی اگر بخواهید type دادهٔ stream خودتان را بنویسید، فقط باید `Stream` را پیاده کنید. هر کسی که از type شما استفاده کند، `StreamExt` و methodهایش را خودکار در اختیار خواهد داشت.
 
-That’s all we’re going to cover for the lower-level details on these traits. To
-wrap up, let’s consider how futures (including streams), tasks, and threads all
-fit together!
+بررسی سطح‌پایین این traitها را همین‌جا تمام می‌کنیم. برای جمع‌بندی، می‌بینیم futureها (از جمله streamها)، taskها و threadها چطور کنار هم قرار می‌گیرند.
 
 {{#quiz ../quizzes/async-05-traits-for-async.toml}}
 

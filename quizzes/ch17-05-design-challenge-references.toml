@@ -1,12 +1,12 @@
 [multipart]
 q = """
-**Context:** You are designing a simple asset manager for a game engine.
+**زمینهٔ مسئله** — دارید یک asset manager ساده برای یک موتور بازی طراحی می‌کنید.
 
-**Functionality:** An API client will provide paths of assets to load, and gets back access to the loaded assets.
+**رفتار مورد انتظار** — کلاینت API مسیر asset هایی را که باید load شوند می‌دهد و در مقابل به asset های load شده دسترسی پیدا می‌کند.
 
-**Assumptions:** You may assume that loads happen synchronously and instantaneously.
+**فرض مسئله** — هر بار load کردن به‌شکل synchronous و درجا انجام می‌شود.
 
-**Designs:** Below are several proposed designs to implement the functionality.
+**طرح‌ها** — چند راه برای پیاده‌سازی این رفتار در ادامه آمده است.
 
 ```
 pub struct AssetManager {
@@ -43,17 +43,15 @@ impl AssetManager {
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** Once loaded, an asset should be permanently immutable.
+**شرط طراحی** — asset بعد از load شدن باید همیشه immutable بماند.
 """
 prompt.distractors = ["2"]
 prompt.sortAnswers = true
 answer.answer = ["1", "3", "4"]
 context = """
-The immutability of assets is enforced by types that don't permit mutating operations. Both an immutable borrow `&Asset`
-and an immutable smart-pointer like `Rc` don't permit mutating operations. Therefore Options 1, 3, and 4 DO satisfy this requirement.
-Option 2 returns a mutable borrow, which does NOT satisfy the requirement.
+اگر type مربوط به asset راهی برای تغییر دادن آن ندهد، immutable بودن asset حفظ می‌شود. هم یک immutable borrow مثل `&Asset` و هم یک smart pointer از نوع immutable مثل `Rc` جلوی تغییر را می‌گیرند. پس گزینه‌های ۱، ۳ و ۴ این شرط را برآورده می‌کنند. گزینهٔ ۲ یک mutable borrow برمی‌گرداند و این شرط را برآورده نمی‌کند.
 """
 id = "10ae140e-72a6-4594-802a-d656f33cd836"
 
@@ -62,15 +60,15 @@ id = "10ae140e-72a6-4594-802a-d656f33cd836"
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:**  Clients of the asset manager need to retain access to assets across several short-term borrows of the asset manager.
+**شرط طراحی** — کلاینت‌های asset manager باید بتوانند در چند borrow کوتاه‌مدت از manager، همچنان به asset های قبلی دسترسی داشته باشند.
 """
 prompt.distractors = ["1", "2"]
 prompt.sortAnswers = true
 answer.answer = ["3", "4"]
 context = """
-"Retaining access across borrows" means the client wants to write a program like this:
+یعنی کلاینت باید بتواند چنین برنامه‌ای بنویسد:
 
 ```
 let asset = {
@@ -84,12 +82,9 @@ let another_asset = {
 };
 ```
 
-In this case, the lifetime of the value returned by `load` must not be tied to the lifetime of the `AssetManager`. Options 1 and 2
-require that the `&Asset` and `&mut Asset` only live as long as the `&mut self`. Therefore the borrow checker
-would reject programs like the one above where an asset outlives the manager reference. Options 1 and 2 do NOT satisfy the requirement.
+برای این کار، lifetime مقداری که `load` برمی‌گرداند نباید به lifetime مربوط به borrow از `AssetManager` وابسته باشد. در گزینه‌های ۱ و ۲، reference های `&Asset` و `&mut Asset` فقط تا وقتی معتبرند که `&mut self` معتبر باشد. اگر مثل نمونهٔ بالا دسترسی به asset بیشتر از borrow مربوط به manager طول بکشد، borrow checker برنامه را رد می‌کند. پس گزینه‌های ۱ و ۲ این شرط را برآورده نمی‌کنند.
 
-Options 3 and 4 DO satisfy the requirement. The lifetime of `Rc<Asset>` is not tied to the lifetime of `&mut self`. Similarly, the lifetime
-of `AssetHandle` is not tied to the lifetime of `&mut self`.
+گزینه‌های ۳ و ۴ این شرط را برآورده می‌کنند. lifetime مربوط به `Rc<Asset>` به lifetime مربوط به `&mut self` وابسته نیست. همین نکته دربارهٔ `AssetHandle` هم برقرار است.
 """
 id = "b69cde98-8ccd-4a89-aeeb-80a3338f9e68"
 
@@ -98,22 +93,18 @@ id = "b69cde98-8ccd-4a89-aeeb-80a3338f9e68"
 multipart = "q"
 type = "MultipleChoice"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** It is important that all assets be deallocated at a single, predictable time.
+**شرط طراحی** — مهم است که حافظهٔ همهٔ asset ها یکجا و در زمان مشخصی آزاد شود.
 """
 prompt.distractors = ["3"]
 prompt.sortAnswers = true
 answer.answer = ["1", "2", "4"]
 context = """
-To deallocate all assets at a single time, the `AssetManager` must retain exclusive ownership over them.
-Therefore when the `AssetManager` is dropped (or otherwise instructed to deallocate assets), 
-it is guaranteed that all of the assets can be safely dropped.
-Options 1, 2, and 4 DO satisfy this requirement. Option 4 would require that `AssetManager::get` panics if
-the client calls `manager.get(handle)` after an asset has been deallocated. If there is a real chance a client may do this,
-another alternative would be for `get` to return `Option<&Asset>`.
+برای اینکه بتوان حافظهٔ همهٔ asset ها را یکجا آزاد کرد، `AssetManager` باید مالک انحصاری آن‌ها بماند. آن‌وقت با drop شدن `AssetManager` یا با درخواست مستقیم برای آزادسازی حافظه، می‌توان مطمئن بود که همهٔ asset ها را می‌شود با خیال راحت drop کرد.
 
-Option 3 does NOT satisfy this requirement. Reference-counted pointers are jointly owned by every owner of an `Rc<Asset>`.
-The `AssetManager` has no good way to ensure that all assets have no other owners at deallocation time.
+گزینه‌های ۱، ۲ و ۴ این شرط را برآورده می‌کنند. در گزینهٔ ۴ اگر کلاینت بعد از آزاد شدن حافظهٔ یک asset، `manager.get(handle)` را صدا بزند، `AssetManager::get` باید panic کند. اگر ممکن است کلاینت واقعاً این کار را بکند، راه دیگر این است که `get` نوع `Option<&Asset>` را برگرداند.
+
+گزینهٔ ۳ این شرط را برآورده نمی‌کند. هر دارندهٔ یک `Rc<Asset>` در ownership آن asset شریک است. برای `AssetManager` راه مطمئنی وجود ندارد که هنگام آزاد کردن حافظه بداند همهٔ asset ها هیچ مالک دیگری ندارند.
 """
 id = "48527488-ecfc-4f16-9824-76a3ac7183f4"

@@ -1,5 +1,5 @@
-## Ownership Inventory #3
+## تمرین‌های ownership، بخش ۳ { #ownership-inventory-3 }
 
-The Ownership Inventory is a series of quizzes that test your understanding of ownership in real-world scenarios. These scenarios are inspired by common StackOverflow questions about Rust.
+این بخش چند آزمون دارد تا ببینید مفاهیم ownership را در موقعیت‌های واقعی چقدر خوب می‌شناسید. موقعیت‌ها از سؤال‌های رایج دربارهٔ Rust در Stack Overflow الهام گرفته‌اند.
 
 {{#quiz ../quizzes/ch10-04-inventory.toml}}

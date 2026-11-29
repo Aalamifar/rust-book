@@ -1,45 +1,24 @@
-# An I/O Project: Building a Command Line Program
+# پروژهٔ I/O: ساخت یک برنامهٔ command line { #an-io-project-building-a-command-line-program }
 
-This chapter is a recap of the many skills you’ve learned so far and an
-exploration of a few more standard library features. We’ll build a command line
-tool that interacts with file and command line input/output to practice some of
-the Rust concepts you now have under your belt.
+در این فصل مهارت‌هایی را که تا اینجا یاد گرفتید مرور می‌کنیم و با چند قابلیت دیگر standard library آشنا می‌شویم. یک ابزار command line می‌سازیم که با فایل و ورودی و خروجی command line کار می‌کند. I/O همان ورودی و خروجی است. در این پروژه چند مفهوم Rust را که تا اینجا یاد گرفته‌اید به کار می‌برید.
 
-> **Note:** there are no quizzes in this chapter, since it is just supposed to be a hands-on walkthrough.
+> **نکته:** این فصل quiz ندارد. هدف این است که یک پروژه را قدم‌به‌قدم خودتان پیاده کنید.
 
-Rust’s speed, safety, single binary output, and cross-platform support make it
-an ideal language for creating command line tools, so for our project, we’ll
-make our own version of the classic command line search tool `grep`
-(**g**lobally search a **r**egular **e**xpression and **p**rint). In the
-simplest use case, `grep` searches a specified file for a specified string. To
-do so, `grep` takes as its arguments a file path and a string. Then, it reads
-the file, finds lines in that file that contain the string argument, and prints
-those lines.
+سرعت، safety، ساخت یک فایل binary و امکان اجرا روی چند platform، Rust را برای ساخت ابزار command line مناسب می‌کنند. پروژهٔ ما نسخه‌ای ساده از ابزار جست‌وجوی `grep` است. نامش از عبارت **g**lobally search a **r**egular **e**xpression and **p**rint می‌آید. در ساده‌ترین حالت، `grep` دنبال یک string مشخص در یک فایل می‌گردد. path فایل و string را به‌عنوان argument می‌گیرد، فایل را می‌خواند و خط‌هایی را که آن string در آن‌ها هست چاپ می‌کند.
 
-Along the way, we’ll show how to make our command line tool use the terminal
-features that many other command line tools use. We’ll read the value of an
-environment variable to allow the user to configure the behavior of our tool.
-We’ll also print error messages to the standard error console stream (`stderr`)
-instead of standard output (`stdout`) so that, for example, the user can
-redirect successful output to a file while still seeing error messages onscreen.
+در طول کار می‌بینیم چطور ابزارمان از امکاناتی استفاده کند که در بسیاری از برنامه‌های command line رایج‌اند. مقدار یک environment variable را می‌خوانیم تا کاربر بتواند رفتار ابزار را تنظیم کند. پیام‌های خطا را به stream مربوط به standard error، یعنی `stderr`، می‌فرستیم تا از standard output یا `stdout` جدا باشند. به این ترتیب کاربر می‌تواند خروجی موفق را در فایل ذخیره کند و همچنان خطاها را روی صفحه ببیند.
 
-One Rust community member, Andrew Gallant, has already created a fully
-featured, very fast version of `grep`, called `ripgrep`. By comparison, our
-version will be fairly simple, but this chapter will give you some of the
-background knowledge you need to understand a real-world project such as
-`ripgrep`.
+Andrew Gallant، یکی از اعضای جامعهٔ Rust، نسخه‌ای سریع و پرامکانات از `grep` به نام `ripgrep` ساخته است. نسخهٔ ما ساده‌تر است، اما این فصل بخشی از دانش لازم برای درک پروژه‌ای واقعی مثل `ripgrep` را به شما می‌دهد.
 
-Our `grep` project will combine a number of concepts you’ve learned so far:
+در پروژهٔ `grep` چند مفهوم از فصل‌های قبل را کنار هم می‌گذاریم:
 
-- Organizing code ([Chapter 7][ch7]<!-- ignore -->)
-- Using vectors and strings ([Chapter 8][ch8]<!-- ignore -->)
-- Handling errors ([Chapter 9][ch9]<!-- ignore -->)
-- Using traits and lifetimes where appropriate ([Chapter 10][ch10]<!-- ignore -->)
-- Writing tests ([Chapter 11][ch11]<!-- ignore -->)
+- سازمان‌دهی کد ([فصل ۷][ch7]<!-- ignore -->)
+- استفاده از vector و string ([فصل ۸][ch8]<!-- ignore -->)
+- مدیریت خطا ([فصل ۹][ch9]<!-- ignore -->)
+- استفاده از trait و lifetime در جاهایی که لازم است ([فصل ۱۰][ch10]<!-- ignore -->)
+- نوشتن test ([فصل ۱۱][ch11]<!-- ignore -->)
 
-We’ll also briefly introduce closures, iterators, and trait objects, which
-[Chapter 13][ch13]<!-- ignore --> and [Chapter 18][ch18]<!-- ignore --> will
-cover in detail.
+همچنین آشنایی کوتاهی با closure، iterator و trait object پیدا می‌کنیم. در [فصل ۱۳][ch13]<!-- ignore --> و [فصل ۱۸][ch18]<!-- ignore --> مفصل‌تر به آن‌ها می‌پردازیم.
 
 [ch7]: ch07-00-managing-growing-projects-with-packages-crates-and-modules.html
 [ch8]: ch08-00-common-collections.html

@@ -1,22 +1,7 @@
 [[questions]]
 id = "e3a093e2-4809-4aa1-95b4-427833d8d23d"
 type = "Tracing"
-prompt.program = """
-use std::rc::Rc;
-fn main() {
-    let r1 = Rc::new(0);
-    let r4 = {
-        let r2 = Rc::clone(&r1);
-        Rc::downgrade(&r2)
-    };
-    let r5 = Rc::clone(&r1);
-    let r6 = r4.upgrade();
-    println!("{} {}", Rc::strong_count(&r1), Rc::weak_count(&r1));
-}
-"""
+prompt.program = "use std::rc::Rc;\nfn main() {\n    let r1 = Rc::new(0);\n    let r4 = {\n        let r2 = Rc::clone(&r1);\n        Rc::downgrade(&r2)\n    };\n    let r5 = Rc::clone(&r1);\n    let r6 = r4.upgrade();\n    println!(\"{} {}\", Rc::strong_count(&r1), Rc::weak_count(&r1));\n}\n"
 answer.doesCompile = true
 answer.stdout = "3 1"
-context = """
-The three strong refs are `r1`, `r5`, and `r6`. The one weak ref is `r4`, which is dropped at the end of `main`.
-`r2` is dropped at the end of its scope.
-"""
+context = "سه strong reference به نام `r1`، `r5` و `r6` داریم. تنها weak reference همان `r4` است که در پایان `main`، drop می‌شود. `r2` در پایان scope خودش drop می‌شود."

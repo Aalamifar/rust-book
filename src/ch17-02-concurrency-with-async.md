@@ -2,33 +2,21 @@
 
 <a id="concurrency-with-async"></a>
 
-## Applying Concurrency with Async
+## کار با concurrency به کمک async { #applying-concurrency-with-async }
 
-In this section, we’ll apply async to some of the same concurrency challenges
-we tackled with threads in Chapter 16. Because we already talked about a lot of
-the key ideas there, in this section we’ll focus on what’s different between
-threads and futures.
+در این بخش، بعضی از مسئله‌های concurrency فصل ۱۶ را این بار با async حل می‌کنیم. چون ایده‌های اصلی را آنجا توضیح دادیم، تمرکزمان روی فرق thread و future است.
 
-In many cases, the APIs for working with concurrency using async are very
-similar to those for using threads. In other cases, they end up being quite
-different. Even when the APIs _look_ similar between threads and async, they
-often have different behavior—and they nearly always have different performance
-characteristics.
+در بسیاری از موارد، APIهای مربوط به concurrency در async به APIهای thread شباهت دارند. گاهی هم کاملاً متفاوت‌اند. حتی وقتی از بیرون شبیه به نظر برسند، اغلب رفتار متفاوتی دارند و تقریباً همیشه عملکردشان فرق دارد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="counting"></a>
 
-### Creating a New Task with `spawn_task`
+### ساختن task تازه با `spawn_task` { #creating-a-new-task-with-spawn_task }
 
-The first operation we tackled in the [“Creating a New Thread with
-`spawn`”][thread-spawn]<!-- ignore --> section in Chapter 16 was counting up on
-two separate threads. Let’s do the same using async. The `trpl` crate supplies
-a `spawn_task` function that looks very similar to the `thread::spawn` API, and
-a `sleep` function that is an async version of the `thread::sleep` API. We can
-use these together to implement the counting example, as shown in Listing 17-6.
+اولین کاری که در بخش [«ساختن thread تازه با `spawn`»][thread-spawn]<!-- ignore --> فصل ۱۶ انجام دادیم، شمارش روی دو thread جدا بود. حالا همین کار را با async انجام می‌دهیم. crate به نام `trpl` دارای function به نام `spawn_task` است که شبیه API مربوط به `thread::spawn` است. function به نام `sleep` هم نسخهٔ async از `thread::sleep` است. این دو را در نمونهٔ ۱۷-۶ کنار هم می‌گذاریم تا مثال شمارش را بسازیم.
 
-<Listing number="17-6" caption="Creating a new task to print one thing while the main task prints something else" file-name="src/main.rs">
+<Listing number="17-6" caption="ساخت یک task تازه تا هم‌زمان با task اصلی پیام متفاوتی چاپ کند" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-06/src/main.rs:all}}
@@ -36,21 +24,13 @@ use these together to implement the counting example, as shown in Listing 17-6.
 
 </Listing>
 
-As our starting point, we set up our `main` function with `trpl::block_on` so
-that our top-level function can be async.
+اول `trpl::block_on` را در `main` می‌گذاریم تا کد سطح بالای برنامه بتواند async باشد.
 
-> Note: From this point forward in the chapter, every example will include this
-> exact same wrapping code with `trpl::block_on` in `main`, so we’ll often skip it
-> just as we do with `main`. Remember to include it in your code!
+> **نکته:** از اینجا به بعد، همهٔ مثال‌های فصل همین کد فراخوانی `trpl::block_on` در `main` را دارند. معمولاً آن را مثل خود `main` حذف می‌کنیم تا نمونه‌ها کوتاه‌تر شوند. یادتان باشد در کد خودتان آن را بنویسید.
 
-Then we write two loops within that block, each containing a `trpl::sleep`
-call, which waits for half a second (500 milliseconds) before sending the next
-message. We put one loop in the body of a `trpl::spawn_task` and the other in a
-top-level `for` loop. We also add an `await` after the `sleep` calls.
+داخل block دو loop می‌نویسیم. هر کدام یک فراخوانی `trpl::sleep` دارد که پیش از پیام بعدی نیم ثانیه (۵۰۰ میلی‌ثانیه) صبر می‌کند. یکی از loopها را در بدنهٔ `trpl::spawn_task` می‌گذاریم و دیگری را به صورت یک `for` در سطح اصلی می‌نویسیم. بعد از فراخوانی‌های `sleep` هم `await` می‌آوریم.
 
-This code behaves similarly to the thread-based implementation—including the
-fact that you may see the messages appear in a different order in your own
-terminal when you run it:
+رفتار کد شبیه پیاده‌سازی با thread است. از جمله ممکن است پیام‌ها در terminal شما به ترتیب دیگری ظاهر شوند:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -68,16 +48,9 @@ hi number 4 from the second task!
 hi number 5 from the first task!
 ```
 
-This version stops as soon as the `for` loop in the body of the main async
-block finishes, because the task spawned by `spawn_task` is shut down when the
-`main` function ends. If you want it to run all the way to the task’s
-completion, you will need to use a join handle to wait for the first task to
-complete. With threads, we used the `join` method to “block” until the thread
-was done running. In Listing 17-7, we can use `await` to do the same thing,
-because the task handle itself is a future. Its `Output` type is a `Result`, so
-we also unwrap it after awaiting it.
+این نسخه به محض اتمام `for` در بدنهٔ block اصلی async پایان می‌یابد، چون task ساخته‌شده با `spawn_task` هنگام پایان `main` متوقف می‌شود. اگر می‌خواهید task اول کارش را تمام کند، باید با یک join handle منتظرش بمانید. در threadها از method به نام `join` استفاده می‌کردیم تا اجرای کد تا پایان thread مسدود بماند. در نمونهٔ ۱۷-۷ می‌توانیم همین کار را با `await` بکنیم، چون task handle خودش یک future است. type مربوط به `Output` هم `Result` است، پس بعد از `await` آن را unwrap می‌کنیم.
 
-<Listing number="17-7" caption="Using `await` with a join handle to run a task to completion" file-name="src/main.rs">
+<Listing number="17-7" caption="به‌کارگیری `await` با یک join handle تا task به پایان برسد" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-07/src/main.rs:handle}}
@@ -85,7 +58,7 @@ we also unwrap it after awaiting it.
 
 </Listing>
 
-This updated version runs until _both_ loops finish:
+این نسخه تا اتمام _هر دو_ loop اجرا می‌شود:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -107,27 +80,14 @@ hi number 8 from the first task!
 hi number 9 from the first task!
 ```
 
-So far, it looks like async and threads give us similar outcomes, just with
-different syntax: using `await` instead of calling `join` on the join handle,
-and awaiting the `sleep` calls.
+تا اینجا async و thread نتیجه‌ای مشابه می‌دهند. فقط syntax فرق دارد. به جای فراخوانی `join` روی join handle از `await` استفاده کردیم و بعد از فراخوانی `sleep` هم `await` گذاشتیم.
 
-The bigger difference is that we didn’t need to spawn another operating system
-thread to do this. In fact, we don’t even need to spawn a task here. Because
-async blocks compile to anonymous futures, we can put each loop in an async
-block and have the runtime run them both to completion using the `trpl::join`
-function.
+تفاوت مهم‌تر این است که نیازی به ساخت thread دیگری در سیستم‌عامل نداشتیم. حتی لازم نیست task جدا بسازیم. چون blockهای async به futureهای بی‌نام تبدیل می‌شوند، می‌توانیم هر loop را در یک block بگذاریم و با `trpl::join` از runtime بخواهیم هر دو را تا پایان اجرا کند.
 
-In the [“Waiting for All Threads to Finish”][join-handles]<!-- ignore -->
-section in Chapter 16, we showed how to use the `join` method on the
-`JoinHandle` type returned when you call `std::thread::spawn`. The `trpl::join`
-function is similar, but for futures. When you give it two futures, it produces
-a single new future whose output is a tuple containing the output of each
-future you passed in once they _both_ complete. Thus, in Listing 17-8, we use
-`trpl::join` to wait for both `fut1` and `fut2` to finish. We do _not_ await
-`fut1` and `fut2` but instead the new future produced by `trpl::join`. We
-ignore the output, because it’s just a tuple containing two unit values.
+در بخش [«منتظر ماندن برای اتمام همهٔ threadها»][join-handles]<!-- ignore -->
+در فصل ۱۶ دیدیم چطور method به نام `join` را روی `JoinHandle` برگشتی از `std::thread::spawn` صدا بزنیم. function به نام `trpl::join` مشابه آن است، ولی با future کار می‌کند. دو future می‌گیرد و یک future تازه می‌سازد که بعد از پایان _هر دو_، خروجی آن‌ها را در قالب یک tuple می‌دهد. در نمونهٔ ۱۷-۸ با `trpl::join` منتظر می‌مانیم `fut1` و `fut2` هر دو تمام شوند. `await` را روی هر کدام جدا نمی‌گذاریم، بلکه روی future تازهٔ برگشتی از `trpl::join` می‌گذاریم. به خروجی هم کاری نداریم، چون فقط tupleی با دو مقدار unit است.
 
-<Listing number="17-8" caption="Using `trpl::join` to await two anonymous futures" file-name="src/main.rs">
+<Listing number="17-8" caption="به‌کارگیری `trpl::join` برای انتظار دو future بی‌نام" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-08/src/main.rs:join}}
@@ -135,7 +95,7 @@ ignore the output, because it’s just a tuple containing two unit values.
 
 </Listing>
 
-When we run this, we see both futures run to completion:
+با اجرای این کد می‌بینیم که هر دو future تا پایان اجرا می‌شوند:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -157,45 +117,26 @@ hi number 8 from the first task!
 hi number 9 from the first task!
 ```
 
-Now, you’ll see the exact same order every time, which is very different from
-what we saw with threads and with `trpl::spawn_task` in Listing 17-7. That is
-because the `trpl::join` function is _fair_, meaning it checks each future
-equally often, alternating between them, and never lets one race ahead if the
-other is ready. With threads, the operating system decides which thread to
-check and how long to let it run. With async Rust, the runtime decides which
-task to check. (In practice, the details get complicated because an async
-runtime might use operating system threads under the hood as part of how it
-manages concurrency, so guaranteeing fairness can be more work for a
-runtime—but it’s still possible!) Runtimes don’t have to guarantee fairness for
-any given operation, and they often offer different APIs to let you choose
-whether or not you want fairness.
+این بار ترتیب پیام‌ها همیشه یکسان است و با چیزی که در threadها و `trpl::spawn_task` در نمونهٔ ۱۷-۷ دیدیم فرق دارد. دلیلش این است که `trpl::join` رفتاری _fair_ دارد. به نوبت هر future را به تعداد برابر بررسی می‌کند و اجازه نمی‌دهد یکی از دیگری جلو بزند وقتی دیگری آماده است. برای thread، سیستم‌عامل تصمیم می‌گیرد کدام thread بررسی شود و تا چه مدت اجرا شود. در async Rust، runtime تصمیم می‌گیرد کدام task بررسی شود. البته در عمل، runtime شاید برای مدیریت concurrency از threadهای سیستم‌عامل استفاده کند. تضمین fairness در آن شرایط دشوارتر است، اما هنوز ممکن است. runtimeها موظف نیستند برای هر کاری fairness را تضمین کنند و بیشترشان APIهای مختلف می‌دهند تا بتوانید در این مورد انتخاب کنید.
 
-Try some of these variations on awaiting the futures and see what they do:
+برای انتظار futureها، چند مورد از این تغییرها را امتحان کنید و نتیجه را ببینید:
 
-- Remove the async block from around either or both of the loops.
-- Await each async block immediately after defining it.
-- Wrap only the first loop in an async block, and await the resulting future
-  after the body of second loop.
+- block از نوع async را از دور یکی یا هر دو loop بردارید.
+- با `await` بلافاصله بعد از ساخت هر block، منتظر نتیجه‌اش بمانید.
+- فقط loop اول را داخل block از نوع async بگذارید و بعد از بدنهٔ loop دوم، با `await` منتظر future آن بمانید.
 
-For an extra challenge, see if you can figure out what the output will be in
-each case _before_ running the code!
+برای تمرین بیشتر، سعی کنید _پیش از اجرای کد_ خروجی هر حالت را حدس بزنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="message-passing"></a>
 <a id="counting-up-on-two-tasks-using-message-passing"></a>
 
-### Sending Data Between Two Tasks Using Message Passing
+### انتقال داده بین دو task با message passing { #sending-data-between-two-tasks-using-message-passing }
 
-Sharing data between futures will also be familiar: we’ll use message passing
-again, but this time with async versions of the types and functions. We’ll take
-a slightly different path than we did in the [“Transfer Data Between Threads
-with Message Passing”][message-passing-threads]<!-- ignore --> section in
-Chapter 16 to illustrate some of the key differences between thread-based and
-futures-based concurrency. In Listing 17-9, we’ll begin with just a single
-async block—_not_ spawning a separate task as we spawned a separate thread.
+روش به‌اشتراک گذاشتن داده بین futureها هم آشناست. دوباره از message passing استفاده می‌کنیم، این بار با نسخهٔ async از typeها و functionها. اینجا مسیری کمی متفاوت از بخش [«انتقال داده بین threadها با message passing»][message-passing-threads]<!-- ignore --> در فصل ۱۶ می‌رویم تا تفاوت‌های مهم concurrency با thread و با future روشن شود. در نمونهٔ ۱۷-۹ کار را فقط با یک block از نوع async شروع می‌کنیم و به جای ساخت thread، حتی task جدا هم نمی‌سازیم.
 
-<Listing number="17-9" caption="Creating an async channel and assigning the two halves to `tx` and `rx`" file-name="src/main.rs">
+<Listing number="17-9" caption="ساخت یک channel از نوع async و دادن دو سر آن به `tx` و `rx`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-09/src/main.rs:channel}}
@@ -203,40 +144,19 @@ async block—_not_ spawning a separate task as we spawned a separate thread.
 
 </Listing>
 
-Here, we use `trpl::channel`, an async version of the multiple-producer,
-single-consumer channel API we used with threads back in Chapter 16. The async
-version of the API is only a little different from the thread-based version: it
-uses a mutable rather than an immutable receiver `rx`, and its `recv` method
-produces a future we need to await rather than producing the value directly.
-Now we can send messages from the sender to the receiver. Notice that we don’t
-have to spawn a separate thread or even a task; we merely need to await the
-`rx.recv` call.
+از `trpl::channel` استفاده می‌کنیم، نسخهٔ async از channel با چند producer و یک consumer که در فصل ۱۶ با thread به کار بردیم. API آن فقط کمی با نسخهٔ مبتنی بر thread فرق دارد. این بار receiver یعنی `rx` mutable است و method به نام `recv` به جای مقدار مستقیم، یک future می‌سازد که باید با `await` منتظرش بمانیم. حالا فرستنده می‌تواند برای گیرنده پیام بفرستد. نیازی نیست thread یا حتی task دیگری بسازیم. کافی است بعد از فراخوانی `rx.recv` از `await` استفاده کنیم.
 
-The synchronous `Receiver::recv` method in `std::mpsc::channel` blocks until it
-receives a message. The `trpl::Receiver::recv` method does not, because it is
-async. Instead of blocking, it hands control back to the runtime until either a
-message is received or the send side of the channel closes. By contrast, we
-don’t await the `send` call, because it doesn’t block. It doesn’t need to,
-because the channel we’re sending it into is unbounded.
+method معمولی `Receiver::recv` در `std::mpsc::channel` تا دریافت پیام، blocking است. method به نام `trpl::Receiver::recv` چون async است، حین انتظار کنترل را به runtime می‌دهد. این انتظار تا رسیدن پیام یا بسته شدن سمت فرستنده ادامه دارد. برای فراخوانی `send`، بر عکس، از `await` استفاده نمی‌کنیم. ارسال روی channel بدون محدودیت ظرفیت است و لازم نیست مسدود شود.
 
-> Note: Because all of this async code runs in an async block in a
-> `trpl::block_on` call, everything within it can avoid blocking. However, the
-> code _outside_ it will block on the `block_on` function returning. That’s the
-> whole point of the `trpl::block_on` function: it lets you _choose_ where to
-> block on some set of async code, and thus where to transition between sync
-> and async code.
+> **نکته:** همهٔ این کد async در block داخل فراخوانی `trpl::block_on` است، پس داخل آن می‌توان از blocking دوری کرد. با این حال، کد _بیرون_ آن تا برگشتن `block_on` منتظر می‌ماند. هدف `trpl::block_on` همین است. به شما اجازه می‌دهد انتخاب کنید کجا منتظر یک مجموعه کد async بمانید و مرز کد sync و async را کجا بگذارید.
 
-Notice two things about this example. First, the message will arrive right
-away. Second, although we use a future here, there’s no concurrency yet.
-Everything in the listing happens in sequence, just as it would if there were
-no futures involved.
+به دو نکته دقت کنید. اول اینکه پیام بلافاصله می‌رسد. دوم اینکه با وجود استفاده از future، هنوز concurrency نداریم. همه‌چیز در این نمونه به‌ترتیب رخ می‌دهد، درست مثل وقتی که اصلاً future نداشتیم.
 
-Let’s address the first part by sending a series of messages and sleeping in
-between them, as shown in Listing 17-10.
+برای تغییر بخش اول، چند پیام پشت سر هم می‌فرستیم و بینشان صبر می‌کنیم، مثل نمونهٔ ۱۷-۱۰.
 
 <!-- We cannot test this one because it never stops! -->
 
-<Listing number="17-10" caption="Sending and receiving multiple messages over the async channel and sleeping with an `await` between each message" file-name="src/main.rs">
+<Listing number="17-10" caption="فرستادن و گرفتن چند پیام از channel غیرهمگام با مکث `await` بین پیام‌ها" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-10/src/main.rs:many-messages}}
@@ -244,65 +164,27 @@ between them, as shown in Listing 17-10.
 
 </Listing>
 
-In addition to sending the messages, we need to receive them. In this case,
-because we know how many messages are coming in, we could do that manually by
-calling `rx.recv().await` four times. In the real world, though, we’ll generally
-be waiting on some _unknown_ number of messages, so we need to keep waiting
-until we determine that there are no more messages.
+در کنار ارسال پیام‌ها باید آن‌ها را دریافت کنیم. اینجا تعداد پیام‌ها را می‌دانیم و می‌توانیم چهار بار `rx.recv().await` را دستی صدا بزنیم. اما معمولاً از قبل نمی‌دانیم چند پیام در راه است و باید تا وقتی منتظر بمانیم که معلوم شود پیام دیگری نمی‌آید.
 
-In Listing 16-10, we used a `for` loop to process all the items received from a
-synchronous channel. Rust doesn’t yet have a way to use a `for` loop with an
-_asynchronously produced_ series of items, however, so we need to use a loop we
-haven’t seen before: the `while let` conditional loop. This is the loop version
-of the `if let` construct we saw back in the [“Concise Control Flow with `if
-let` and `let...else`”][if-let]<!-- ignore --> section in Chapter 6. The loop
-will continue executing as long as the pattern it specifies continues to match
-the value.
+در نمونهٔ ۱۶-۱۰ با یک loop به صورت `for` همهٔ آیتم‌های یک channel معمولی را پردازش کردیم. در Rust هنوز نمی‌توان برای دنبالهٔ آیتم‌هایی که به صورت _async_ تولید می‌شوند `for` نوشت. پس سراغ loop شرطی `while let` می‌رویم که تا حالا ندیده‌ایم. این نسخهٔ loop از ساختار `if let` است که در بخش [«control flow کوتاه با `if let` و `let...else`»][if-let]<!-- ignore --> در فصل ۶ دیدیم. loop تا وقتی pattern مشخص‌شده با مقدار جور باشد ادامه پیدا می‌کند.
 
-The `rx.recv` call produces a future, which we await. The runtime will pause
-the future until it is ready. Once a message arrives, the future will resolve
-to `Some(message)` as many times as a message arrives. When the channel closes,
-regardless of whether _any_ messages have arrived, the future will instead
-resolve to `None` to indicate that there are no more values and thus we should
-stop polling—that is, stop awaiting.
+فراخوانی `rx.recv` یک future می‌دهد و ما با `await` منتظر آن می‌مانیم. runtime اجرای آن را تا زمان آمادگی موقتاً متوقف می‌کند. هر بار پیامی برسد، future به `Some(message)` می‌رسد. وقتی channel بسته شود، چه پیامی دریافت شده باشد چه نه، خروجی `None` می‌شود تا بفهمیم مقدار دیگری نیست و باید polling، یعنی await کردن، را متوقف کنیم.
 
-The `while let` loop pulls all of this together. If the result of calling
-`rx.recv().await` is `Some(message)`, we get access to the message and we can
-use it in the loop body, just as we could with `if let`. If the result is
-`None`, the loop ends. Every time the loop completes, it hits the await point
-again, so the runtime pauses it again until another message arrives.
+loop با `while let` این بخش‌ها را کنار هم می‌گذارد. اگر نتیجهٔ `rx.recv().await` برابر `Some(message)` باشد، همان‌طور که در `if let` دیدیم، می‌توانیم در بدنهٔ loop به پیام دسترسی داشته باشیم. اگر `None` باشد، loop تمام می‌شود. در پایان هر دور، دوباره به نقطهٔ await می‌رسیم و runtime تا پیام بعدی اجرای آن را متوقف می‌کند.
 
-The code now successfully sends and receives all of the messages.
-Unfortunately, there are still a couple of problems. For one thing, the
-messages do not arrive at half-second intervals. They arrive all at once, 2
-seconds (2,000 milliseconds) after we start the program. For another, this
-program also never exits! Instead, it waits forever for new messages. You will
-need to shut it down using <kbd>ctrl</kbd>-<kbd>C</kbd>.
+حالا برنامه همهٔ پیام‌ها را می‌فرستد و می‌گیرد، اما دو مشکل مانده است. اول اینکه پیام‌ها با فاصلهٔ نیم ثانیه نمی‌آیند. همه یکجا و دو ثانیه (۲۰۰۰ میلی‌ثانیه) بعد می‌آیند. دوم اینکه برنامه هیچ وقت خارج نمی‌شود و برای پیام تازه تا ابد منتظر می‌ماند. باید آن را با <kbd>ctrl</kbd>-<kbd>C</kbd> متوقف کنید.
 
-#### Code Within One Async Block Executes Linearly
+#### کد داخل یک block از نوع async به‌ترتیب اجرا می‌شود { #code-within-one-async-block-executes-linearly }
 
-Let’s start by examining why the messages come in all at once after the full
-delay, rather than coming in with delays between each one. Within a given async
-block, the order in which `await` keywords appear in the code is also the order
-in which they’re executed when the program runs.
+اول ببینیم چرا همهٔ پیام‌ها بعد از طی کل زمان انتظار یک‌جا می‌رسند. داخل یک block از نوع async، ترتیب اجرای `await`ها همان ترتیبی است که در کد آمده‌اند.
 
-There’s only one async block in Listing 17-10, so everything in it runs
-linearly. There’s still no concurrency. All the `tx.send` calls happen,
-interspersed with all of the `trpl::sleep` calls and their associated await
-points. Only then does the `while let` loop get to go through any of the
-`await` points on the `recv` calls.
+نمونهٔ ۱۷-۱۰ فقط یک block از نوع async دارد، پس کارها در آن به‌ترتیب اجرا می‌شوند و هنوز concurrency نداریم. همهٔ فراخوانی‌های `tx.send` با فراخوانی‌های `trpl::sleep` و نقاط await مربوط به آن‌ها انجام می‌شوند. تازه بعد از آن، loop با `while let` به `await`های مربوط به `recv` می‌رسد.
 
-To get the behavior we want, where the sleep delay happens between each
-message, we need to put the `tx` and `rx` operations in their own async blocks,
-as shown in Listing 17-11. Then the runtime can execute each of them separately
-using `trpl::join`, just as in Listing 17-8. Once again, we await the result of
-calling `trpl::join`, not the individual futures. If we awaited the individual
-futures in sequence, we would just end up back in a sequential flow—exactly
-what we’re trying _not_ to do.
+برای اینکه مکث‌ها بین دریافت تک‌تک پیام‌ها باشند، عملیات `tx` و `rx` را در دو block جدا از نوع async می‌گذاریم، مثل نمونهٔ ۱۷-۱۱. آن‌وقت runtime می‌تواند به کمک `trpl::join` هر کدام را جداگانه اجرا کند، درست مثل نمونهٔ ۱۷-۸. باز هم با `await` منتظر نتیجهٔ `trpl::join` می‌مانیم. اگر futureهای جدا را به‌ترتیب await کنیم، دوباره همان اجرای خطی را خواهیم داشت که می‌خواهیم از آن دور شویم.
 
 <!-- We cannot test this one because it never stops! -->
 
-<Listing number="17-11" caption="Separating `send` and `recv` into their own `async` blocks and awaiting the futures for those blocks" file-name="src/main.rs">
+<Listing number="17-11" caption="جدا کردن `send` و `recv` در دو block از نوع `async` و انتظار برای futureهای مربوط به آن‌ها" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-11/src/main.rs:futures}}
@@ -310,44 +192,27 @@ what we’re trying _not_ to do.
 
 </Listing>
 
-With the updated code in Listing 17-11, the messages get printed at
-500-millisecond intervals, rather than all in a rush after 2 seconds.
+با کد تازه در نمونهٔ ۱۷-۱۱، پیام‌ها هر ۵۰۰ میلی‌ثانیه چاپ می‌شوند و بعد از دو ثانیه همه یک‌جا نمی‌آیند.
 
-#### Moving Ownership Into an Async Block
+#### انتقال ownership به داخل block از نوع async { #moving-ownership-into-an-async-block }
 
-The program still never exits, though, because of the way the `while let` loop
-interacts with `trpl::join`:
+برنامه هنوز بیرون نمی‌آید. دلیل آن به ارتباط loop با `while let` و `trpl::join` برمی‌گردد:
 
-- The future returned from `trpl::join` completes only once _both_ futures
-  passed to it have completed.
-- The `tx_fut` future completes once it finishes sleeping after sending the last
-  message in `vals`.
-- The `rx_fut` future won’t complete until the `while let` loop ends.
-- The `while let` loop won’t end until awaiting `rx.recv` produces `None`.
-- Awaiting `rx.recv` will return `None` only once the other end of the channel
-  is closed.
-- The channel will close only if we call `rx.close` or when the sender side,
-  `tx`, is dropped.
-- We don’t call `rx.close` anywhere, and `tx` won’t be dropped until the
-  outermost async block passed to `trpl::block_on` ends.
-- The block can’t end because it is blocked on `trpl::join` completing, which
-  takes us back to the top of this list.
+- future برگشتی از `trpl::join` فقط وقتی تمام می‌شود که _هر دو_ future ورودی تمام شوند.
+- `tx_fut` بعد از فرستادن آخرین پیام `vals` و اتمام آخرین مکثش تمام می‌شود.
+- `rx_fut` تا پایان loop با `while let` تمام نمی‌شود.
+- loop تا وقتی `rx.recv` بعد از `await` مقدار `None` ندهد، پایان نمی‌یابد.
+- `rx.recv` فقط وقتی `None` می‌دهد که سر دیگر channel بسته شود.
+- channel فقط وقتی بسته می‌شود که `rx.close` را صدا بزنیم یا سمت فرستنده، یعنی `tx`، آزاد شود.
+- هیچ‌جا `rx.close` را صدا نمی‌زنیم. `tx` هم تا پایان بیرونی‌ترین block از نوع async که به `trpl::block_on` داده‌ایم آزاد نمی‌شود.
+- block نمی‌تواند تمام شود، چون هنوز منتظر تمام شدن `trpl::join` است. پس دوباره به اول فهرست برمی‌گردیم.
 
-Right now, the async block where we send the messages only _borrows_ `tx`
-because sending a message doesn’t require ownership, but if we could _move_
-`tx` into that async block, it would be dropped once that block ends. In the
-[“Capturing References or Moving Ownership”][capture-or-move]<!-- ignore -->
-section in Chapter 13, you learned how to use the `move` keyword with closures,
-and, as discussed in the [“Using `move` Closures with
-Threads”][move-threads]<!-- ignore --> section in Chapter 16, we often need to
-move data into closures when working with threads. The same basic dynamics
-apply to async blocks, so the `move` keyword works with async blocks just as it
-does with closures.
+حالا block ارسال پیام فقط از `tx` یک borrow می‌گیرد، چون ارسال به ownership نیاز ندارد. اگر `tx` را به داخل همان block _move_ کنیم، با پایان block آزاد خواهد شد. در بخش [«گرفتن reference یا انتقال ownership»][capture-or-move]<!-- ignore -->
+در فصل ۱۳ با keyword به نام `move` برای closure آشنا شدید. همان‌طور که در بخش [«به‌کارگیری closure به صورت `move` با thread»][move-threads]<!-- ignore --> در فصل ۱۶ گفتیم، در کار با thread اغلب لازم است داده را به داخل closure منتقل کنیم. همین منطق برای blockهای async هم برقرار است و `move` همان کاربرد را دارد.
 
-In Listing 17-12, we change the block used to send messages from `async` to
-`async move`.
+در نمونهٔ ۱۷-۱۲، block فرستادن پیام را از `async` به `async move` تغییر می‌دهیم.
 
-<Listing number="17-12" caption="A revision of the code from Listing 17-11 that correctly shuts down when complete" file-name="src/main.rs">
+<Listing number="17-12" caption="نسخهٔ اصلاح‌شدهٔ کد نمونهٔ ۱۷-۱۱ که بعد از اتمام درست پایان می‌یابد" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-12/src/main.rs:with-move}}
@@ -355,17 +220,13 @@ In Listing 17-12, we change the block used to send messages from `async` to
 
 </Listing>
 
-When we run _this_ version of the code, it shuts down gracefully after the last
-message is sent and received. Next, let’s see what would need to change to send
-data from more than one future.
+این نسخه بعد از ارسال و دریافت آخرین پیام به‌درستی خارج می‌شود. حالا ببینیم برای فرستادن داده از چند future باید چه چیزی عوض شود.
 
-#### Joining a Number of Futures with the `join!` Macro
+#### منتظر چند future ماندن با macro به نام `join!` { #joining-a-number-of-futures-with-the-join-macro }
 
-This async channel is also a multiple-producer channel, so we can call `clone`
-on `tx` if we want to send messages from multiple futures, as shown in Listing
-17-13.
+این channel از چند producer پشتیبانی می‌کند. پس اگر بخواهیم از چند future پیام بفرستیم، می‌توانیم `clone` را روی `tx` صدا بزنیم، مثل نمونهٔ ۱۷-۱۳.
 
-<Listing number="17-13" caption="Using multiple producers with async blocks" file-name="src/main.rs">
+<Listing number="17-13" caption="به‌کارگیری چند producer با blockهای async" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-13/src/main.rs:here}}
@@ -373,25 +234,13 @@ on `tx` if we want to send messages from multiple futures, as shown in Listing
 
 </Listing>
 
-First, we clone `tx`, creating `tx1` outside the first async block. We move
-`tx1` into that block just as we did before with `tx`. Then, later, we move the
-original `tx` into a _new_ async block, where we send more messages on a
-slightly slower delay. We happen to put this new async block after the async
-block for receiving messages, but it could go before it just as well. The key is
-the order in which the futures are awaited, not in which they’re created.
+اول از `tx` یک clone می‌گیریم و `tx1` را بیرون اولین block می‌سازیم. مثل کاری که قبلاً با `tx` کردیم، `tx1` را به داخل همان block می‌بریم. بعد `tx` اصلی را به block _تازه‌ای_ می‌دهیم که چند پیام دیگر با فاصلهٔ کمی بیشتر می‌فرستد. این block را بعد از block دریافت پیام گذاشته‌ایم، ولی می‌توانست قبل از آن هم باشد. مهم ترتیب await کردن futureهاست، نه ترتیب ساختنشان.
 
-Both of the async blocks for sending messages need to be `async move` blocks so
-that both `tx` and `tx1` get dropped when those blocks finish. Otherwise, we’ll
-end up back in the same infinite loop we started out in.
+هر دو block ارسال باید `async move` باشند تا `tx` و `tx1` با پایان blockهایشان آزاد شوند. وگرنه دوباره همان loop بی‌پایان را خواهیم داشت.
 
-Finally, we switch from `trpl::join` to `trpl::join!` to handle the additional
-future: the `join!` macro awaits an arbitrary number of futures where we know
-the number of futures at compile time. We’ll discuss awaiting a collection of
-an unknown number of futures later in this chapter.
+برای اضافه شدن future سوم، `trpl::join` را با `trpl::join!` عوض می‌کنیم. macro به نام `join!` می‌تواند منتظر هر تعداد future بماند، به شرط اینکه تعدادشان در compile time معلوم باشد. جلوتر بررسی می‌کنیم چطور منتظر مجموعه‌ای از futureها بمانیم که تعدادشان از قبل معلوم نیست.
 
-Now we see all the messages from both sending futures, and because the sending
-futures use slightly different delays after sending, the messages are also
-received at those different intervals:
+حالا پیام‌های هر دو future ارسال را می‌بینیم. چون فرستنده‌ها بعد از هر ارسال با فاصله‌های کمی متفاوتی مکث می‌کنند، پیام‌ها هم با همان فاصله‌ها می‌رسند:
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -408,10 +257,7 @@ received 'for'
 received 'you'
 ```
 
-We’ve explored how to use message passing to send data between futures, how
-code within an async block runs sequentially, how to move ownership into an
-async block, and how to join multiple futures. Next, let’s discuss how and why
-to tell the runtime it can switch to another task.
+دیدیم چطور با message passing بین futureها داده ردوبدل کنیم، کد داخل block غیرهمگام چطور به ترتیب اجرا می‌شود، چطور ownership را به داخل آن ببریم و چطور چند future را با هم await کنیم. در ادامه می‌گوییم چطور و چرا به runtime خبر بدهیم که می‌تواند سراغ task دیگری برود.
 
 {{#quiz ../quizzes/async-02-concurrency-with-async.toml}}
 

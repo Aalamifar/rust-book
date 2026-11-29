@@ -1,111 +1,35 @@
 [[questions]]
 id = "01904807-74c7-41ad-8d8b-cfb30e5ce10c"
 type = "MultipleChoice"
-prompt.prompt = """
-Which of the following best describes the concept of *interior mutability* in Rust?
-"""
-answer.answer = "Allowing data to be mutated through an immutable reference"
+prompt.prompt = "کدام گزینه مفهوم _interior mutability_ را در Rust بهتر توضیح می‌دهد؟"
 prompt.distractors = [
-    "Wrapping `unsafe` code in a safe API",
-    "Allowing data on the inside of a data structure to be mutated",
-    "Using the borrow checker to enforce memory safety at runtime"
+  "قرار دادن کد `unsafe` در یک API امن",
+  "امکان تغییر دادهٔ داخل یک ساختار داده",
+  "استفاده از borrow checker برای تضمین memory safety در runtime"
 ]
-context = """
-The main idea of interior mutability is taking a value of type `&T` and being able to 
-safely mutate data within `T`.
-"""
+answer.answer = "امکان تغییر دادن داده از راه یک immutable reference"
+context = "ایده این است که با داشتن مقدار نوع `&T`، بتوانیم داده‌ای داخل `T` را به‌شکل امن تغییر دهیم."
 
 [[questions]]
 id = "380cd865-76c5-419c-8961-af4c59d2ab71"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider an API that tracks the number of calls to a particular method:
-
-```
-struct Api {
-    count: ???
-}
-
-impl Api {
-    fn some_method(&self) {
-        // increment count
-        // rest of the method...
-    }    
-}
-```
-
-Say the count is represented as a `usize`. Which of the following would be the most appropriate wrapper type
-to use for this situation?
-"""
-answer.answer = "`RefCell<usize>`"
+prompt.prompt = "این API تعداد فراخوانی یک method را نگه می‌دارد.\n\n```\nstruct Api {\n    count: ???\n}\n\nimpl Api {\n    fn some_method(&self) {\n        // increment count\n        // rest of the method...\n    }    \n}\n```\n\nفرض کنید شمارنده از نوع `usize` است. کدام type بهتر است آن را در بر بگیرد؟"
 prompt.distractors = [
-    "`Rc<usize>`",
-    "`Box<usize>`",
-    "None, `usize` is fine"
+  "`Rc<usize>`",
+  "`Box<usize>`",
+  "هیچ‌کدام. خود `usize` کافی است."
 ]
-context = """
-Here a `RefCell` is useful to mutate an internal field even though `some_method` takes
-an immutable reference as input. If the internal field is just an integer, an even better choice of type
-would be `Cell<usize>` or `AtomicUsize`.
-"""
+answer.answer = "`RefCell<usize>`"
+context = "اینجا `RefCell` کمک می‌کند یک field داخلی را تغییر دهیم، هرچند `some_method` یک immutable reference می‌گیرد. اگر field فقط یک عدد صحیح باشد، `Cell<usize>` یا `AtomicUsize` انتخاب مناسب‌تری هم هست."
 
 [[questions]]
 id = "d4ae1b8e-79a7-4485-828f-fb30cdeb29d5"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider the following incorrect implementation of a `RefCell` that does not check
-whether the interior value is borrowed:
-
-```
-use std::cell::UnsafeCell;
-struct BadRefCell<T>(UnsafeCell<T>);
-impl<T> BadRefCell<T> {
-    pub fn borrow_mut(&self) -> &mut T {
-        unsafe { &mut *self.0.get() }
-    }
-}
-```
-
-Now say we have a `BadRefCell` like this:
-
-```
-let v = BadRefCell(UnsafeCell::new(vec![1, 2, 3]));
-```
-
-Which of the following snippets would violate memory safety using this API?
-"""
-answer.answer = """
-```
-let v1 = v.borrow_mut();
-let n = &v1[0];
-v.borrow_mut().push(0);
-println!("{n}");
-```
-"""
+prompt.prompt = "در این پیاده‌سازی نادرست از `RefCell` بررسی نمی‌شود که از مقدار داخلی borrow شده است یا نه.\n\n```\nuse std::cell::UnsafeCell;\nstruct BadRefCell<T>(UnsafeCell<T>);\nimpl<T> BadRefCell<T> {\n    pub fn borrow_mut(&self) -> &mut T {\n        unsafe { &mut *self.0.get() }\n    }\n}\n```\n\nفرض کنید `BadRefCell` زیر را داریم.\n\n```\nlet v = BadRefCell(UnsafeCell::new(vec![1, 2, 3]));\n```\n\nکدام قطعه‌کد با این API، memory safety را نقض می‌کند؟"
 prompt.distractors = [
-"""
-```
-drop(v.borrow_mut());
-drop(v.borrow_mut());
-```
-""",
-"""
-```
-let v1 = v.borrow_mut();
-let v2 = v.borrow_mut();
-v1.push(0);
-v2.push(0);
-```
-""",
-"""
-```
-v.borrow_mut().push(0);
-let n = v.borrow_mut()[0];
-println!("{n}");
-```
-"""
+  "```\ndrop(v.borrow_mut());\ndrop(v.borrow_mut());\n```\n",
+  "```\nlet v1 = v.borrow_mut();\nlet v2 = v.borrow_mut();\nv1.push(0);\nv2.push(0);\n```\n",
+  "```\nv.borrow_mut().push(0);\nlet n = v.borrow_mut()[0];\nprintln!(\"{n}\");\n```\n"
 ]
-context = """
-The `BadRefCell` allows us to have two mutable references to the underlying data at the same time,
-which permits a memory safety violation like reallocating a vector while holding a reference to its contents.
-"""
+answer.answer = "```\nlet v1 = v.borrow_mut();\nlet n = &v1[0];\nv.borrow_mut().push(0);\nprintln!(\"{n}\");\n```\n"
+context = "`BadRefCell` اجازه می‌دهد هم‌زمان دو mutable reference به همان داده داشته باشیم. مثلاً می‌شود در حالی که reference به عنصرهای vector داریم، حافظهٔ خود vector را دوباره تخصیص داد."

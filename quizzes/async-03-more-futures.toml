@@ -1,110 +1,31 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """
-Given a function `sleep(d)` that sleeps for the given duration, consider this function:
-
-```rust
-let futs: Vec<_> = [1, 2, 3].iter().map(|n| async move {
-  sleep(Duration::from_secs(5)).await;
-  n + 1
-}).collect();
-
-for fut in futs {
-  let n = fut.await;
-  println!("{n}");
-}
-```
-
-When executed, about how many seconds should this take to execute?
-"""
+prompt.prompt = "فرض کنید `sleep(d)` به‌مدت داده‌شده صبر می‌کند.\n\n```rust\nlet futs: Vec<_> = [1, 2, 3].iter().map(|n| async move {\n  sleep(Duration::from_secs(5)).await;\n  n + 1\n}).collect();\n\nfor fut in futs {\n  let n = fut.await;\n  println!(\"{n}\");\n}\n```\n\nاجرای این function حدوداً چند ثانیه طول می‌کشد؟"
 prompt.distractors = ["5", "0"]
 answer.answer = "15"
-context = """
-Without using a function like `join_all`, the futures will not run concurrently. Therefore this code would take 15 seconds (5 seconds per list element).
-"""
+context = "بدون functionی مثل `join_all`، futureها concurrent اجرا نمی‌شوند. هر عضو فهرست پنج ثانیه طول می‌کشد، پس زمان کل ۱۵ ثانیه است."
 id = "68680e2e-7a9f-4cee-8080-70e57fe5a2b3"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """
-Say you are designing a utility function with the following specification:
-
-> `map_stringify` takes two arguments: a vector of inputs, and an async function that converts the input to an output,
-> where the outputs can be converted to strings.
-> `map_stringify` returns a vector of stringified outputs.
-
-Which function type signature best encodes this specification?
-"""
+prompt.prompt = "می‌خواهیم `map_stringify` دو argument بگیرد: vector ورودی‌ها و async functionی که هر ورودی را به یک خروجی قابل‌تبدیل به string تبدیل کند. نتیجه هم باید یک vector از stringهای خروجی باشد. کدام type signature این خواسته را بهتر بیان می‌کند؟"
 prompt.distractors = [
-"""
-```rust
-async fn map_stringify(
-  inputs: Vec<String>, f: impl Future<Output = String>
-) -> Vec<String>
-```
-""",
-"""
-```rust
-fn map_stringify<I, O, F>(
-  inputs: Vec<I>, f: impl Fn(I) -> O,
-) -> Vec<impl Future<Output = String>>
-where
-  O: ToString,  
-```
-""",
-"""
-```rust
-async fn map_stringify<I, F>(
-  inputs: Vec<I>, f: impl Fn(I) -> F, 
-) -> Vec<String>
-where
-  F: Future + ToString,
-```
-"""]
-answer.answer = """
-```rust
-async fn map_stringify<I, O, F>(
-  inputs: Vec<I>, f: impl Fn(I) -> F, 
-) -> Vec<String>
-where
-  O: ToString,
-  F: Future<Output = O>,
-```
-"""
-context = """
-Here's one implementation of the specified function:
-
-```rust
-async fn map_stringify<I, O, F>(
-  f: impl Fn(I) -> F, inputs: Vec<I>
-) -> Vec<String>
-where
-  O: ToString,
-  F: Future<Output = O>,
-{
-  let f = &f;
-  let futs = inputs
-    .into_iter()
-    .map(|input| async move { f(input).await.to_string() });
-  futures::future::join_all(futs).await
-}
-```
-"""
+  "```rust\nasync fn map_stringify(\n  inputs: Vec<String>, f: impl Future<Output = String>\n) -> Vec<String>\n```\n",
+  "```rust\nfn map_stringify<I, O, F>(\n  inputs: Vec<I>, f: impl Fn(I) -> O,\n) -> Vec<impl Future<Output = String>>\nwhere\n  O: ToString,  \n```\n",
+  "```rust\nasync fn map_stringify<I, F>(\n  inputs: Vec<I>, f: impl Fn(I) -> F, \n) -> Vec<String>\nwhere\n  F: Future + ToString,\n```\n"
+]
+answer.answer = "```rust\nasync fn map_stringify<I, O, F>(\n  inputs: Vec<I>, f: impl Fn(I) -> F, \n) -> Vec<String>\nwhere\n  O: ToString,\n  F: Future<Output = O>,\n```\n"
+context = "این یکی از پیاده‌سازی‌های ممکن برای function است.\n\n```rust\nasync fn map_stringify<I, O, F>(\n  f: impl Fn(I) -> F, inputs: Vec<I>\n) -> Vec<String>\nwhere\n  O: ToString,\n  F: Future<Output = O>,\n{\n  let f = &f;\n  let futs = inputs\n    .into_iter()\n    .map(|input| async move { f(input).await.to_string() });\n  futures::future::join_all(futs).await\n}\n```"
 id = "b42a9c5b-bfe7-4d6f-967a-f8ff2a6faa0d"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """
-Say you are writing a program that needs to run some async code, but every 500ms check to see if the computation should be halted.
-Which helper function would be most appropriate for accomplishing this task?
-"""
+prompt.prompt = "برنامهٔ شما باید کمی کد async اجرا کند و هر ۵۰۰ میلی‌ثانیه بررسی کند آیا لازم است محاسبه را متوقف کند. کدام ابزار مناسب‌تر است؟"
 prompt.distractors = [
   "`join`",
   "`yield`",
   "`spawn` / `spawn_task`"
 ]
 answer.answer = "`race` / `select`"
-context = """
-For instance, you could run a `select` in a loop between a long-running future and a sleep future that completes in 500ms.
-"""
+context = "مثلاً در یک loop می‌توانید با `select` منتظر یکی از دو future بمانید: محاسبهٔ طولانی یا sleep که پس از ۵۰۰ میلی‌ثانیه تمام می‌شود."
 id = "7da21e95-8e03-412b-8c4d-90ccfc8c6802"

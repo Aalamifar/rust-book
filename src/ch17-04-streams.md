@@ -2,39 +2,16 @@
 
 <a id="streams"></a>
 
-## Streams: Futures in Sequence
+## Stream: دنباله‌ای از futureها { #streams-futures-in-sequence }
 
-Recall how we used the receiver for our async channel earlier in this chapter
-in the [“Message Passing”][17-02-messages]<!-- ignore --> section. The async
-`recv` method produces a sequence of items over time. This is an instance of a
-much more general pattern known as a _stream_. Many concepts are naturally
-represented as streams: items becoming available in a queue, chunks of data
-being pulled incrementally from the filesystem when the full data set is too
-large for the computer’s memory, or data arriving over the network over time.
-Because streams are futures, we can use them with any other kind of future and
-combine them in interesting ways. For example, we can batch up events to avoid
-triggering too many network calls, set timeouts on sequences of long-running
-operations, or throttle user interface events to avoid doing needless work.
+در بخش [«انتقال پیام»][17-02-messages]<!-- ignore -->با گیرندهٔ channel به صورت async کار کردیم. method به نام `recv` به مرور دنباله‌ای از آیتم‌ها تولید می‌کند. این نمونه‌ای از الگویی کلی‌تر به نام _stream_ است. چیزهای زیادی را می‌توان به شکل stream بیان کرد. مثلاً آیتم‌هایی که به‌مرور در یک صف آماده می‌شوند، قطعه‌هایی از فایل که یکی‌یکی می‌خوانیم چون کل داده در حافظه جا نمی‌شود و داده‌هایی که به‌تدریج از شبکه می‌رسند. چون آیتم‌های stream به صورت async آماده می‌شوند، می‌توانیم آن‌ها را در کنار futureهای دیگر به کار ببریم و ترکیب کنیم. مثلاً می‌شود رویدادها را گروهی پردازش کرد تا بیش از حد شبکه را صدا نزنیم، برای دنباله‌ای از کارهای طولانی timeout گذاشت یا نرخ پردازش رویدادهای UI را محدود کرد تا کار بیهوده انجام نشود.
 
-We saw a sequence of items back in Chapter 13, when we looked at the Iterator
-trait in [“The Iterator Trait and the `next` Method”][iterator-trait]<!--
-ignore --> section, but there are two differences between iterators and the
-async channel receiver. The first difference is time: iterators are
-synchronous, while the channel receiver is asynchronous. The second difference
-is the API. When working directly with `Iterator`, we call its synchronous
-`next` method. With the `trpl::Receiver` stream in particular, we called an
-asynchronous `recv` method instead. Otherwise, these APIs feel very similar,
-and that similarity isn’t a coincidence. A stream is like an asynchronous form
-of iteration. Whereas the `trpl::Receiver` specifically waits to receive
-messages, though, the general-purpose stream API is much broader: it provides
-the next item the way `Iterator` does, but asynchronously.
+در فصل ۱۳، در بخش [«trait به نام Iterator و method به نام `next`»][iterator-trait]<!--
+ignore -->هم دنباله‌ای از آیتم‌ها دیدیم. iterator با گیرندهٔ channel از نوع async دو تفاوت دارد. اولی زمان است. iterator به صورت synchronous کار می‌کند و channel receiver به صورت asynchronous. دومی API است. در کار مستقیم با `Iterator`، method معمولی `next` را صدا می‌زنیم. اما در stream به نام `trpl::Receiver`، method غیرهمگام `recv` را صدا می‌زدیم. بقیهٔ APIها به هم شبیه‌اند و این تصادفی نیست. stream شبیه iteration به صورت غیرهمگام است. `trpl::Receiver` مخصوص انتظار برای دریافت پیام است، ولی API عمومی stream کاربرد گسترده‌تری دارد. مثل `Iterator` آیتم بعدی را می‌دهد، اما به صورت async.
 
-The similarity between iterators and streams in Rust means we can actually
-create a stream from any iterator. As with an iterator, we can work with a
-stream by calling its `next` method and then awaiting the output, as in Listing
-17-21, which won’t compile yet.
+این شباهت در Rust به ما اجازه می‌دهد از هر iterator یک stream بسازیم. مثل iterator، با فراخوانی `next` با stream کار می‌کنیم، ولی بعد باید با `await` منتظر نتیجه بمانیم. نمونهٔ ۱۷-۲۱ این شکل را نشان می‌دهد، هرچند هنوز compile نمی‌شود.
 
-<Listing number="17-21" caption="Creating a stream from an iterator and printing its values" file-name="src/main.rs">
+<Listing number="17-21" caption="ساخت stream از iterator و چاپ مقدارهای آن" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-21/src/main.rs:stream}}
@@ -42,13 +19,9 @@ stream by calling its `next` method and then awaiting the output, as in Listing
 
 </Listing>
 
-We start with an array of numbers, which we convert to an iterator and then
-call `map` on to double all the values. Then we convert the iterator into a
-stream using the `trpl::stream_from_iter` function. Next, we loop over the
-items in the stream as they arrive with the `while let` loop.
+با arrayی از اعداد شروع می‌کنیم و آن را به iterator تبدیل می‌کنیم. بعد با `map` همهٔ مقدارها را دو برابر می‌کنیم. با `trpl::stream_from_iter`، iterator به stream تبدیل می‌شود. در پایان با loop به شکل `while let`، آیتم‌ها را به محض رسیدن پردازش می‌کنیم.
 
-Unfortunately, when we try to run the code, it doesn’t compile but instead
-reports that there’s no `next` method available:
+وقتی کد را اجرا کنیم، compiler آن را رد می‌کند و می‌گوید method به نام `next` در دسترس نیست:
 
 <!-- manual-regeneration
 cd listings/ch17-async-await/listing-17-21
@@ -80,23 +53,13 @@ help: there is a method `try_next` with a similar name
    |                                        ~~~~~~~~
 ```
 
-As this output explains, the reason for the compiler error is that we need the
-right trait in scope to be able to use the `next` method. Given our discussion
-so far, you might reasonably expect that trait to be `Stream`, but it’s
-actually `StreamExt`. Short for _extension_, `Ext` is a common pattern in the
-Rust community for extending one trait with another.
+خروجی توضیح می‌دهد که برای استفاده از `next` باید trait مربوط به آن را در scope بیاوریم. ممکن است انتظار داشته باشید این trait همان `Stream` باشد، ولی در واقع `StreamExt` است. `Ext` مخفف _extension_ است و در Rust معمولاً از این الگو برای گسترش یک trait با کمک traitی دیگر استفاده می‌کنند.
 
-The `Stream` trait defines a low-level interface that effectively combines the
-`Iterator` and `Future` traits. `StreamExt` supplies a higher-level set of APIs
-on top of `Stream`, including the `next` method as well as other utility
-methods similar to those provided by the `Iterator` trait. `Stream` and
-`StreamExt` are not yet part of Rust’s standard library, but most ecosystem
-crates use similar definitions.
+trait به نام `Stream` یک interface سطح‌پایین تعریف می‌کند که عملاً `Iterator` و `Future` را کنار هم می‌آورد. `StreamExt` روی `Stream` مجموعه‌ای API سطح بالاتر می‌دهد، از جمله method به نام `next` و methodهای کمکی مشابه `Iterator`. `Stream` و `StreamExt` هنوز در standard library نیستند، ولی بیشتر crateهای اکوسیستم Rust تعریف‌های مشابهی دارند.
 
-The fix to the compiler error is to add a `use` statement for
-`trpl::StreamExt`, as in Listing 17-22.
+برای رفع خطای compiler در نمونهٔ ۱۷-۲۲ با `use`، مورد `trpl::StreamExt` را وارد scope می‌کنیم.
 
-<Listing number="17-22" caption="Successfully using an iterator as the basis for a stream" file-name="src/main.rs">
+<Listing number="17-22" caption="استفادهٔ موفق از iterator به عنوان پایهٔ stream" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-22/src/main.rs:all}}
@@ -104,9 +67,7 @@ The fix to the compiler error is to add a `use` statement for
 
 </Listing>
 
-With all those pieces put together, this code works the way we want! What’s
-more, now that we have `StreamExt` in scope, we can use all of its utility
-methods, just as with iterators.
+با کنار هم گذاشتن این بخش‌ها، کد همان‌طور که می‌خواهیم کار می‌کند. حالا که `StreamExt` در scope است، مثل iterator می‌توانیم همهٔ methodهای کمکی آن را هم به کار ببریم.
 
 {{#quiz ../quizzes/async-04-streams.toml}}
 

@@ -1,21 +1,10 @@
 [[questions]]
 id = "f08ab588-1dca-438e-8108-a1b2410a4343"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider implementing a `register` function that takes a callback in two ways:
-
-```
-fn register1(cb: fn(Event) -> ());
-fn register2<F>(cb: F) where F: Fn(Event) -> ();
-```
-
-Which type signature permits `register` to take the widest variety of arguments?
-"""
-answer.answer = "`register2`"
+prompt.prompt = "برای پیاده‌سازی function به نام `register` که callback می‌گیرد دو گزینه داریم.\n\n```\nfn register1(cb: fn(Event) -> ());\nfn register2<F>(cb: F) where F: Fn(Event) -> ();\n```\n\nکدام type signature شکل‌های بیشتری از argument را می‌پذیرد؟"
 prompt.distractors = [
   "`register1`",
-  "They are equivalent"
+  "هر دو به یک اندازه انعطاف دارند."
 ]
-context = """
-Closures with environments can be passed to `register2`, while only top-level functions (or closures without environments) can be passed to `register1`.
-"""
+answer.answer = "`register2`"
+context = "closureهایی که مقداری از محیط را capture می‌کنند به `register2` داده می‌شوند. `register1` فقط function معمولی یا closure بدون capture می‌گیرد."

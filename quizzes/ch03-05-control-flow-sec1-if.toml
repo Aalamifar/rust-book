@@ -1,35 +1,12 @@
 [[questions]]
 id = "5ae11501-25d9-4b94-8e88-aa1c2122779f"
 type = "MultipleChoice"
-prompt.prompt = """
-True/false: executing these two pieces of code results in the same value for `x`.
-
-Snippet 1:
-```
-let x = if cond { 1 } else { 2 };
-```
-
-Snippet 2:
-```
-let x;
-if cond {
-  x = 1;
-} else {
-  x = 2;
-}
-```
-
-(Note: both of these snippets compile!)
-"""
-answer.answer = "True"
-prompt.distractors = [ "False" ]
-context = """
-The first if-expression is a more concise way of representing the behavior of the second if-statement.
-
-Note that Rust **does not** require `x` to be initially declared with `let mut` in the second snippet.
-This is because Rust can determine that `x` is only ever assigned once, since only one branch of the 
-if-statement will ever execute.
-"""
+prompt.prompt = "درست یا غلط؟ اجرای دو قطعه کد زیر به مقدار یکسانی برای `x` می‌رسد.\n\nقطعهٔ ۱\n```\nlet x = if cond { 1 } else { 2 };\n```\n\nقطعهٔ ۲\n```\nlet x;\nif cond {\n  x = 1;\n} else {\n  x = 2;\n}\n```\n\nهر دو قطعه compile می‌شوند."
+answer.answer = "درست"
+prompt.distractors = [
+  "غلط"
+]
+context = "expression اول از نوع `if` همان رفتار statement دوم از نوع `if` را کوتاه‌تر می‌نویسد.\n\nدر قطعهٔ دوم لازم نیست `x` را با `let mut` تعریف کنیم. Rust می‌داند فقط یکی از شاخه‌های `if` اجرا می‌شود، پس فقط یک بار به `x` مقدار می‌دهیم."
 
 [[questions]]
 id = "4e07358c-b318-49cb-8210-fbed7ed50e23"
@@ -43,6 +20,4 @@ fn main() {
 """
 answer.doesCompile = false
 answer.lineNumber = 3
-context = """
-The condition to an if-expression must be a boolean. Rust does not have a concept of "truthy" or "falsy" values.
-"""
+context = "شرط یک expression از نوع `if` باید Boolean باشد. Rust مقدارهای «truthy» و «falsy» ندارد."

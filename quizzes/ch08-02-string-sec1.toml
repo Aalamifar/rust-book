@@ -1,32 +1,18 @@
 [[questions]]
 id = "79942534-f414-41e6-944f-96d57905632c"
 type = "MultipleChoice"
-prompt.prompt = "What is the difference between using `a + b` and `a.push_str(b)` to concatenate two strings?"
-answer.answer = "`+` consumes ownership of `a`, while `push_str` does not"
+prompt.prompt = "برای چسباندن دو string، استفاده از `a + b` چه فرقی با `a.push_str(b)` دارد؟"
 prompt.distractors = [
-  "`push_str` is more efficient at runtime than `+`",
-  "`push_str` consumes ownership of `b`, while `+` does not",
-  "There is no difference, they are aliases for the same function"
+  "`push_str` در runtime از `+` کارآمدتر است.",
+  "`push_str`، ownership مربوط به `b` را می‌گیرد، ولی `+` آن را نمی‌گیرد.",
+  "فرقی ندارند و دو نام برای یک function هستند."
 ]
-context = """
-`push_str` takes `&mut self` while `+` takes `self`, so `+` consumes ownership and `push_str` does not.
-"""
+answer.answer = "`+`، ownership مربوط به `a` را می‌گیرد، ولی `push_str` آن را نمی‌گیرد."
+context = "`push_str`، مقدار `&mut self` می‌گیرد، اما `+`، مقدار `self` می‌گیرد. پس `+` مالک می‌شود و `push_str` فقط mutable borrow می‌گیرد."
 
 [[questions]]
 id = "f1ab2171-96f0-4380-b16d-9055a9a00415"
 type = "ShortAnswer"
-prompt.prompt = """
-What is the maximum number of times a heap allocation could occur in this program? Write your answer in digits, e.g. 0 or 1.
-
-```
-let s1 = String::from("tic");
-let s2 = String::from("tac");
-let s3 = String::from("toe");
-
-let s = s1 + "-" + &s2 + "-" + &s3;
-```
-"""
+prompt.prompt = "در این برنامه حداکثر چند بار روی heap حافظه می‌گیریم؟ پاسخ را به رقم، مثلاً 0 یا 1، بنویسید.\n\n```\nlet s1 = String::from(\"tic\");\nlet s2 = String::from(\"tac\");\nlet s3 = String::from(\"toe\");\n\nlet s = s1 + \"-\" + &s2 + \"-\" + &s3;\n```"
 answer.answer = "7"
-context = """
-One allocation for each call to `String::from`, and one allocation for every time `+` is called.
-"""
+context = "هر فراخوانی `String::from` یک تخصیص حافظه دارد و هر استفاده از `+` هم می‌تواند یک تخصیص دیگر داشته باشد."

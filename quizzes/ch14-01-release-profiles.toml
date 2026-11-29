@@ -1,15 +1,7 @@
 [[questions]]
 id = "c753bc38-0dc1-44d5-8b06-136fdbbc26d2"
 type = "MultipleChoice"
-prompt.prompt = """
-When you run `cargo build` with no additional flags, which profile is used by default?
-"""
+prompt.prompt = "اگر `cargo build` را بدون flag دیگری اجرا کنید، به‌طور پیش‌فرض کدام profile به کار می‌رود؟"
+prompt.distractors = ["`release`", "`build`"]
 answer.answer = "`dev`"
-prompt.distractors = [
-    "`release`",
-    "`build`",
-]
-context = """
-To minimize compile times, the default profile is `dev`. You should add `--release` if you want the `release` profile
-for longer compile times but faster code execution. (There is no `build` profile).
-"""
+context = "پیش‌فرض `dev` است تا compile سریع‌تر شود. اگر compile طولانی‌تر و اجرای سریع‌تر می‌خواهید، `--release` را برای profile به نام `release` اضافه کنید. profile به نام `build` نداریم."

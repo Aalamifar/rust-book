@@ -2,56 +2,27 @@
 
 <a id="comparing-performance-loops-vs-iterators"></a>
 
-## Performance in Loops vs. Iterators
+## عملکرد loop و iterator { #performance-in-loops-vs-iterators }
 
-To determine whether to use loops or iterators, you need to know which
-implementation is faster: the version of the `search` function with an explicit
-`for` loop or the version with iterators.
+برای انتخاب بین loop و iterator خوب است بدانیم کدام پیاده‌سازی `search` سریع‌تر است: نسخهٔ دارای `for` صریح یا نسخهٔ دارای iterator.
 
-We ran a benchmark by loading the entire contents of _The Adventures of
-Sherlock Holmes_ by Sir Arthur Conan Doyle into a `String` and looking for the
-word _the_ in the contents. Here are the results of the benchmark on the
-version of `search` using the `for` loop and the version using iterators:
+برای benchmark، متن کامل کتاب _The Adventures of Sherlock Holmes_ نوشتهٔ Sir Arthur Conan Doyle را در یک `String` گذاشتیم و دنبال کلمهٔ _the_ گشتیم. نتیجهٔ آزمایش هر دو نسخهٔ `search` را می‌بینید.
 
 ```text
 test bench_search_for  ... bench:  19,620,300 ns/iter (+/- 915,700)
 test bench_search_iter ... bench:  19,234,900 ns/iter (+/- 657,200)
 ```
 
-The two implementations have similar performance! We won’t explain the
-benchmark code here because the point is not to prove that the two versions
-are equivalent but to get a general sense of how these two implementations
-compare performance-wise.
+عملکرد دو نسخه شبیه هم است. کد benchmark را بررسی نمی‌کنیم، چون هدف اثبات برابری نیست. فقط می‌خواهیم مقایسهٔ کلی سرعت آن‌ها را ببینیم.
 
-For a more comprehensive benchmark, you should check using various texts of
-various sizes as the `contents`, different words and words of different lengths
-as the `query`, and all kinds of other variations. The point is this:
-Iterators, although a high-level abstraction, get compiled down to roughly the
-same code as if you’d written the lower-level code yourself. Iterators are one
-of Rust’s _zero-cost abstractions_, by which we mean that using the abstraction
-imposes no additional runtime overhead. This is analogous to how Bjarne
-Stroustrup, the original designer and implementor of C++, defines
-zero-overhead in his 2012 ETAPS keynote presentation “Foundations of C++”:
+برای benchmark جامع‌تر، متن‌هایی با اندازه‌های مختلف به‌عنوان `contents`، کلمه‌های مختلف و با طول‌های متفاوت به‌عنوان `query`، و حالت‌های دیگر را امتحان کنید. نکته این است که iterator با وجود سطح بالا بودن، تقریباً به همان کدی compile می‌شود که اگر نسخهٔ سطح پایین را خودتان بنویسید به دست می‌آید. iterator یکی از _zero-cost abstraction_های Rust است. یعنی لایهٔ ساده‌تری برای نوشتن کد می‌دهد و هزینهٔ اضافی در runtime تحمیل نمی‌کند. این تعریف شبیه توضیح Bjarne Stroustrup، طراح و پیاده‌ساز اولیهٔ C++، دربارهٔ zero-overhead در سخنرانی «Foundations of C++» در ETAPS سال ۲۰۱۲ است.
 
-> In general, C++ implementations obey the zero-overhead principle: What you
-> don’t use, you don’t pay for. And further: What you do use, you couldn’t hand
-> code any better.
+> به‌طور کلی، پیاده‌سازی‌های C++ از اصل zero-overhead پیروی می‌کنند. برای چیزی که استفاده نمی‌کنید هزینه‌ای نمی‌دهید. چیزی را هم که استفاده می‌کنید نمی‌توانید با کدنویسی دستی بهتر پیاده کنید.
 
-In many cases, Rust code using iterators compiles to the same assembly you’d
-write by hand. Optimizations such as loop unrolling and eliminating bounds
-checking on array access apply and make the resultant code extremely efficient.
-Now that you know this, you can use iterators and closures without fear! They
-make code seem like it’s higher level but don’t impose a runtime performance
-penalty for doing so.
+در موارد زیادی، کد Rust که از iterator استفاده می‌کند به همان assemblyی تبدیل می‌شود که می‌شد دستی نوشت. compiler می‌تواند از روش‌هایی مثل loop unrolling و حذف bounds check هنگام دسترسی به آرایه استفاده کند. نتیجه کدی بسیار کارآمد است. با این حساب می‌توانید با خیال راحت از iterator و closure استفاده کنید. کد سطح بالاتر و خواناتر می‌شود و جریمه‌ای در عملکرد runtime ندارد.
 
-## Summary
+## جمع‌بندی { #summary }
 
-Closures and iterators are Rust features inspired by functional programming
-language ideas. They contribute to Rust’s capability to clearly express
-high-level ideas at low-level performance. The implementations of closures and
-iterators are such that runtime performance is not affected. This is part of
-Rust’s goal to strive to provide zero-cost abstractions.
+closure و iterator از ایده‌های functional programming الهام گرفته‌اند. کمک می‌کنند مفهوم‌های سطح بالا را روشن بنویسید و عملکردی در حد کد سطح پایین داشته باشید. پیاده‌سازی‌شان هزینهٔ اضافی در runtime به کد تحمیل نمی‌کند. این بخشی از تلاش Rust برای فراهم کردن zero-cost abstraction است.
 
-Now that we’ve improved the expressiveness of our I/O project, let’s look at
-some more features of `cargo` that will help us share the project with the
-world.
+حالا که بیان هدف پروژهٔ I/O را در کد روشن‌تر کردیم، به سراغ چند قابلیت دیگر `cargo` می‌رویم که برای به اشتراک گذاشتن پروژه به کار می‌آیند.

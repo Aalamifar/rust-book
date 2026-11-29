@@ -1,23 +1,22 @@
 [[questions]]
 id = "18bf21e1-4e1a-4e98-861d-c7032710a8ad"
 type = "ShortAnswer"
-prompt.prompt = "What is the name of the environment variable you should set to `1` to see the backtrace of a panic?"
+prompt.prompt = "نام environment variable ای که برای دیدن backtrace یک panic باید مقدارش را روی `1` بگذارید چیست؟"
 answer.answer = "RUST_BACKTRACE"
 context = """
-For example, you can run from the command line: `RUST_BACKTRACE=1 cargo run`
+مثلاً می‌توانید در خط فرمان `RUST_BACKTRACE=1 cargo run` را اجرا کنید.
 """
 
 [[questions]]
 id = "23cabd75-88f5-4ff8-8bf5-4bd4d1a9e64a"
 type = "MultipleChoice"
-prompt.prompt = "Which of the following is NOT a good reason to use a panic?"
-answer.answer = "The program has reached an error state which should be communicated to a caller function"
+prompt.prompt = "در کدام موقعیت بهتر است از panic استفاده **نکنیم**؟"
+answer.answer = "برنامه به خطایی رسیده که باید آن را به function فراخواننده گزارش کند."
 prompt.distractors = [
-  "The program is about to perform a dangerous operation",
-  "The program should stop executing as soon as possible",
-  "The program has reached an unrecoverable error state"
+  "برنامه در آستانهٔ انجام عملیاتی خطرناک است.",
+  "اجرای برنامه باید هرچه زودتر متوقف شود.",
+  "برنامه به خطایی رسیده که راهی برای جبران آن وجود ندارد.",
 ]
 context = """
-A panic should not be used to communicate failure *within* the program. The default assumption is that caller functions
-will not try to catch panics.
+برای خبر دادن به بخش دیگری از برنامه دربارهٔ یک خطا، از panic استفاده نکنید. فرض پیش‌فرض این است که کد فراخواننده تلاشی برای گرفتن panic نمی‌کند.
 """

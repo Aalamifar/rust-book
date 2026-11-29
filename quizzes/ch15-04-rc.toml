@@ -1,52 +1,15 @@
 [[questions]]
 id = "e127342d-7ad2-4730-b930-774411e1872d"
 type = "Tracing"
-prompt.program = """
-use std::rc::Rc;
-fn main() {
-    let n = Rc::new(1);
-    let mut n2 = Rc::clone(&n);
-    *n2 += 1;
-    println!("{}", n);
-}
-"""
+prompt.program = "use std::rc::Rc;\nfn main() {\n    let n = Rc::new(1);\n    let mut n2 = Rc::clone(&n);\n    *n2 += 1;\n    println!(\"{}\", n);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 5
-context = """
-Data inside an `Rc` cannot be mutated without the use of interior mutability (seen next section). `Rc` enforces this property
-by implementing the `Deref` trait, but not implementing the `DerefMut` trait.
-"""
+context = "دادهٔ داخل `Rc` بدون interior mutability قابل تغییر نیست. `Rc` این قاعده را با پیاده‌سازی `Deref` و نداشتن `DerefMut` برقرار می‌کند. interior mutability را در بخش بعد می‌بینید."
 
 [[questions]]
 id = "3b43eb45-3400-4555-b605-9ae1cde7c80c"
 type = "Tracing"
-prompt.program = """
-use std::rc::Rc;
-struct Example;
-impl Drop for Example {
-    fn drop(&mut self) {
-        println!("drop");
-    }
-}
-fn main() {
-    let x = Rc::new(Example);    
-    let y = Rc::clone(&x);    
-    println!("A");
-    drop(x);
-    println!("B");
-    drop(y);    
-    println!("C");
-}
-"""
+prompt.program = "use std::rc::Rc;\nstruct Example;\nimpl Drop for Example {\n    fn drop(&mut self) {\n        println!(\"drop\");\n    }\n}\nfn main() {\n    let x = Rc::new(Example);    \n    let y = Rc::clone(&x);    \n    println!(\"A\");\n    drop(x);\n    println!(\"B\");\n    drop(y);    \n    println!(\"C\");\n}\n"
 answer.doesCompile = true
-answer.stdout = """
-A
-B
-drop
-C
-"""
-context = """
-The value inside a reference-counted pointer is only ever dropped once, so "drop" is only printed once.
-The initial `drop(x)` decrements the reference count, but does not drop the value because `y` is still live.
-Then dropping `y` finds that the reference count is 0, and drops `Example`.
-"""
+answer.stdout = "A\nB\ndrop\nC\n"
+context = "مقدار داخل یک pointer که reference count دارد فقط یک بار drop می‌شود. بنابراین \"drop\" فقط یک بار چاپ می‌شود. `drop(x)` اول شمارنده را کم می‌کند، ولی چون `y` هنوز زنده است مقدار باقی می‌ماند. هنگام drop شدن `y`، شمارنده به صفر می‌رسد و `Example` drop می‌شود."

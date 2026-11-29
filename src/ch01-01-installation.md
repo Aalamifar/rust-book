@@ -1,126 +1,123 @@
-## Installation
+## نصب Rust { #installation }
 
-The first step is to install Rust. We’ll download Rust through `rustup`, a
-command line tool for managing Rust versions and associated tools. You’ll need
-an internet connection for the download.
+برای شروع، Rust را نصب می‌کنیم. برای این کار از `rustup` استفاده می‌کنیم.
+`rustup` ابزاری است که در command line اجرا می‌شود و نسخه‌های Rust و ابزارهای
+مرتبط را مدیریت می‌کند. برای دانلود به اینترنت نیاز دارید.
 
-> Note: If you prefer not to use `rustup` for some reason, please see the
-> [Other Rust Installation Methods page][otherinstall] for more options.
+> **نکته** اگر به هر دلیلی ترجیح می‌دهید از `rustup` استفاده نکنید، گزینه‌های دیگر
+> را در [صفحهٔ روش‌های دیگر نصب Rust][otherinstall] ببینید.
 
-The following steps install the latest stable version of the Rust compiler.
-Rust’s stability guarantees ensure that all the examples in the book that
-compile will continue to compile with newer Rust versions. The output might
-differ slightly between versions because Rust often improves error messages and
-warnings. In other words, any newer, stable version of Rust you install using
-these steps should work as expected with the content of this book.
+با مراحل زیر، آخرین نسخهٔ stable از compiler زبان Rust را نصب می‌کنید.
+compiler کدی را که می‌نویسید بررسی و آن را به برنامهٔ قابل اجرا تبدیل می‌کند. تضمین
+پایداری Rust یعنی مثال‌های این کتاب که compile می‌شوند، در نسخه‌های جدیدتر هم
+compile خواهند شد. البته ممکن است خروجی کمی فرق کند، چون Rust متن خطاها و
+هشدارها را بهتر می‌کند. بنابراین، هر نسخهٔ stable جدیدتری که با این روش نصب
+کنید، باید برای دنبال کردن کتاب مناسب باشد.
 
-> ### Command Line Notation
+> ### شیوهٔ نمایش دستورهای command line { #command-line-notation }
 >
-> In this chapter and throughout the book, we’ll show some commands used in the
-> terminal. Lines that you should enter in a terminal all start with `$`. You
-> don’t need to type the `$` character; it’s the command line prompt shown to
-> indicate the start of each command. Lines that don’t start with `$` typically
-> show the output of the previous command. Additionally, PowerShell-specific
-> examples will use `>` rather than `$`.
+> در این فصل و بخش‌های دیگر کتاب، دستورهایی را می‌بینید که باید در terminal اجرا
+> کنید. خط‌هایی که باید وارد کنید با `$` شروع می‌شوند. لازم نیست خودِ `$` را تایپ
+> کنید. این علامتِ prompt است و آغاز دستور را نشان می‌دهد. خط‌هایی که با `$` شروع
+> نمی‌شوند معمولاً خروجی دستور قبلی‌اند. برای مثال‌های مخصوص PowerShell، به‌جای
+> `$` از `>` استفاده می‌کنیم.
 
-### Installing `rustup` on Linux or macOS
+### نصب `rustup` در Linux یا macOS { #installing-rustup-on-linux-or-macos }
 
-If you’re using Linux or macOS, open a terminal and enter the following command:
+اگر از Linux یا macOS استفاده می‌کنید، یک terminal باز کنید و دستور زیر را وارد
+کنید.
 
 ```console
 $ curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
 ```
 
-The command downloads a script and starts the installation of the `rustup`
-tool, which installs the latest stable version of Rust. You might be prompted
-for your password. If the install is successful, the following line will appear:
+این دستور یک script دانلود می‌کند و نصب ابزار `rustup` را شروع می‌کند. سپس
+`rustup` آخرین نسخهٔ stable از Rust را نصب می‌کند. ممکن است از شما رمز عبور
+بخواهد. اگر نصب موفق باشد، این پیام را می‌بینید.
 
 ```text
 Rust is installed now. Great!
 ```
 
-You will also need a _linker_, which is a program that Rust uses to join its
-compiled outputs into one file. It is likely you already have one. If you get
-linker errors, you should install a C compiler, which will typically include a
-linker. A C compiler is also useful because some common Rust packages depend on
-C code and will need a C compiler.
+به یک _linker_ هم نیاز دارید. Rust با این برنامه خروجی‌های compile را به هم وصل
+می‌کند تا یک فایل بسازد. احتمالاً همین حالا یک linker روی سیستم دارید. اگر خطایی
+دربارهٔ linker دیدید، یک compiler زبان C نصب کنید که معمولاً linker هم همراهش
+می‌آید. بعضی packageهای رایج Rust هم به کد C وابسته‌اند و برای همین به compiler
+زبان C نیاز دارند.
 
-On macOS, you can get a C compiler by running:
+در macOS می‌توانید با دستور زیر یک compiler زبان C نصب کنید.
 
 ```console
 $ xcode-select --install
 ```
 
-Linux users should generally install GCC or Clang, according to their
-distribution’s documentation. For example, if you use Ubuntu, you can install
-the `build-essential` package.
+در Linux معمولاً باید طبق مستندات توزیع خود، GCC یا Clang را نصب کنید. برای
+مثال، اگر از Ubuntu استفاده می‌کنید، می‌توانید `build-essential` را نصب کنید.
 
-### Installing `rustup` on Windows
+### نصب `rustup` در Windows { #installing-rustup-on-windows }
 
-On Windows, go to [https://www.rust-lang.org/tools/install][install]<!-- ignore
---> and follow the instructions for installing Rust. At some point in the
-installation, you’ll be prompted to install Visual Studio. This provides a
-linker and the native libraries needed to compile programs. If you need more
-help with this step, see
+در Windows به [https://www.rust-lang.org/tools/install][install]<!-- ignore -->
+بروید و مراحل نصب Rust را دنبال کنید. در یکی از مراحل از شما خواسته می‌شود
+Visual Studio را نصب کنید. Visual Studio یک linker و native libraryهای لازم برای
+compile کردن برنامه‌ها را در اختیارتان می‌گذارد. اگر برای این مرحله به راهنمایی
+بیشتری نیاز دارید، به
 [https://rust-lang.github.io/rustup/installation/windows-msvc.html][msvc]<!--
-ignore -->.
+ignore --> مراجعه کنید.
 
-The rest of this book uses commands that work in both _cmd.exe_ and PowerShell.
-If there are specific differences, we’ll explain which to use.
+در ادامهٔ کتاب از دستورهایی استفاده می‌کنیم که هم در _cmd.exe_ و هم در
+PowerShell کار می‌کنند. هر جا روش اجرا فرق کند، توضیح می‌دهیم کدام دستور را اجرا
+کنید.
 
-### Troubleshooting
+### رفع مشکل نصب { #troubleshooting }
 
-To check whether you have Rust installed correctly, open a shell and enter this
-line:
+برای اطمینان از نصب درست Rust، یک shell باز کنید و دستور زیر را وارد کنید.
 
 ```console
 $ rustc --version
 ```
 
-You should see the version number, commit hash, and commit date for the latest
-stable version that has been released, in the following format:
+باید شمارهٔ نسخه، commit hash و تاریخ commit آخرین نسخهٔ stable منتشرشده را با
+این قالب ببینید.
 
 ```text
 rustc x.y.z (abcabcabc yyyy-mm-dd)
 ```
 
-If you see this information, you have installed Rust successfully! If you don’t
-see this information, check that Rust is in your `PATH`
-system variable as follows.
+اگر این اطلاعات را می‌بینید، Rust با موفقیت نصب شده است! اگر آن‌ها را نمی‌بینید،
+با یکی از دستورهای زیر بررسی کنید که مسیر Rust در متغیر سیستمی `PATH` باشد.
 
-In Windows CMD, use:
+در Windows CMD این دستور را اجرا کنید.
 
 ```console
 > echo %PATH%
 ```
 
-In PowerShell, use:
+در PowerShell این دستور را اجرا کنید.
 
 ```powershell
 > echo $env:Path
 ```
 
-In Linux and macOS, use:
+در Linux و macOS این دستور را اجرا کنید.
 
 ```console
 $ echo $PATH
 ```
 
-If that’s all correct and Rust still isn’t working, there are a number of
-places you can get help. Find out how to get in touch with other Rustaceans (a
-silly nickname we call ourselves) on [the community page][community].
+اگر تنظیمات درست است و Rust همچنان کار نمی‌کند، چند راه برای کمک گرفتن وجود
+دارد. در [صفحهٔ جامعهٔ Rust][community] می‌توانید ببینید چطور با دیگر
+Rustaceanها ارتباط بگیرید. Rustacean لقب بامزه‌ای است که به خودمان می‌دهیم.
 
-### Updating and Uninstalling
+### به‌روزرسانی و حذف Rust { #updating-and-uninstalling }
 
-Once Rust is installed via `rustup`, updating to a newly released version is
-easy. From your shell, run the following update script:
+وقتی Rust را با `rustup` نصب کرده باشید، به‌روزرسانی به نسخهٔ تازه ساده است.
+برای به‌روزرسانی، دستور زیر را در shell اجرا کنید.
 
 ```console
 $ rustup update
 ```
 
-To uninstall Rust and `rustup`, run the following uninstall script from your
-shell:
+برای حذف Rust و `rustup`، دستور زیر را در shell اجرا کنید.
 
 ```console
 $ rustup self uninstall
@@ -129,34 +126,32 @@ $ rustup self uninstall
 <!-- Old headings. Do not remove or links may break. -->
 <a id="local-documentation"></a>
 
-### Reading the Local Documentation
+### خواندن مستندات روی سیستم { #reading-the-local-documentation }
 
-The installation of Rust also includes a local copy of the documentation so
-that you can read it offline. Run `rustup doc` to open the local documentation
-in your browser.
+با نصب Rust، یک نسخه از مستندات هم روی سیستم‌تان قرار می‌گیرد تا بتوانید آن را
+آفلاین بخوانید. دستور `rustup doc` را اجرا کنید تا مستندات در مرورگرتان باز شود.
 
-Any time a type or function is provided by the standard library and you’re not
-sure what it does or how to use it, use the application programming interface
-(API) documentation to find out!
+هر وقت به یک type یا function از standard library برخوردید و خواستید بدانید چه
+کاری انجام می‌دهد یا چطور باید از آن استفاده کنید، به مستندات application
+programming interface (API) سر بزنید.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="text-editors-and-integrated-development-environments"></a>
 
-### Using Text Editors and IDEs
+### استفاده از text editor و IDE { #using-text-editors-and-ides }
 
-This book makes no assumptions about what tools you use to author Rust code.
-Just about any text editor will get the job done! However, many text editors and
-integrated development environments (IDEs) have built-in support for Rust. You
-can always find a fairly current list of many editors and IDEs on [the tools
-page][tools] on the Rust website.
+برای نوشتن کد Rust در این کتاب می‌توانید ابزار دلخواهتان را انتخاب کنید. تقریباً
+هر text editor برای این کار کافی است. با این حال، بسیاری از text editorها و
+محیط‌های توسعهٔ یکپارچه (IDEها) امکانات داخلی برای کار با Rust دارند. فهرست
+نسبتاً به‌روزی از این ابزارها را در [صفحهٔ ابزارها][tools] در وب‌سایت Rust پیدا
+می‌کنید.
 
-### Working Offline with This Book
+### کار آفلاین با این کتاب { #working-offline-with-this-book }
 
-In several examples, we will use Rust packages beyond the standard library. To
-work through those examples, you will either need to have an internet connection
-or to have downloaded those dependencies ahead of time. To download the
-dependencies ahead of time, you can run the following commands. (We’ll explain
-what `cargo` is and what each of these commands does in detail later.)
+در چند مثال از packageهایی استفاده می‌کنیم که جزو standard library نیستند. برای
+اجرای این مثال‌ها، یا به اینترنت نیاز دارید یا باید dependencyها را از قبل
+دانلود کرده باشید. برای دانلود آن‌ها، دستورهای زیر را اجرا کنید. جلوتر توضیح
+می‌دهیم که `cargo` چیست و هر کدام از این دستورها چه کاری انجام می‌دهد.
 
 ```console
 $ cargo new get-dependencies
@@ -164,11 +159,11 @@ $ cd get-dependencies
 $ cargo add rand@0.8.5 trpl@0.2.0
 ```
 
-This will cache the downloads for these packages so you will not need to
-download them later. Once you have run this command, you do not need to keep the
-`get-dependencies` folder. If you have run this command, you can use the
-`--offline` flag with all `cargo` commands in the rest of the book to use these
-cached versions instead of attempting to use the network.
+با این کار، packageهای دانلودشده در cache ذخیره می‌شوند و لازم نیست بعداً دوباره
+آن‌ها را دانلود کنید. بعد از اجرای این دستورها، می‌توانید پوشهٔ
+`get-dependencies` را حذف کنید. در ادامهٔ کتاب می‌توانید flag `--offline` را به
+هر دستور `cargo` اضافه کنید تا Cargo از نسخه‌های موجود در cache استفاده کند و
+سراغ اینترنت نرود.
 
 {{#quiz ../quizzes/ch01-01-installation.toml}}
 

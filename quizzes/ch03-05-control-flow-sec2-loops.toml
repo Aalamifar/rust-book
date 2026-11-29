@@ -1,31 +1,12 @@
 [[questions]]
 id = "c5b27431-c318-4243-9621-cadacb737f5a"
 type = "MultipleChoice"
-prompt.prompt = """
-True/false: this code will terminate (that is, it will not loop forever).
-
-```
-fn main() {
-    let mut x = 0;
-    'a: loop {
-        x += 1;
-        'b: loop {
-            if x > 10 {
-                continue 'a;
-            } else {
-                break 'b;
-            }      
-        }
-        break;       
-    }
-}
-```
-"""
-answer.answer = "True"
-prompt.distractors = [ "False" ]
-context = """
-It will in fact terminate after the first iteration of the loop.
-"""
+prompt.prompt = "درست یا غلط؟ اجرای این کد تمام می‌شود و در loop بی‌پایان نمی‌ماند.\n\n```\nfn main() {\n    let mut x = 0;\n    'a: loop {\n        x += 1;\n        'b: loop {\n            if x > 10 {\n                continue 'a;\n            } else {\n                break 'b;\n            }      \n        }\n        break;       \n    }\n}\n```"
+answer.answer = "درست"
+prompt.distractors = [
+  "غلط"
+]
+context = "برنامه بعد از اولین دور loop تمام می‌شود."
 
 [[questions]]
 id = "46a52842-d4eb-4dc9-8885-f31a2f2f59b4"
@@ -42,6 +23,4 @@ fn main() {
 """
 answer.doesCompile = true
 answer.stdout = "50"
-context = """
-The array `a` has the element `5` repeated 10 times, therefore its sum is `50`. The answer is not `15` --- note that the syntax `[5; 10]` is different from `[5, 10]`.
-"""
+context = "array به نام `a` ده بار مقدار `5` را نگه می‌دارد، پس جمع `50` است. جواب `15` نیست. دقت کنید `[5; 10]` با `[5, 10]` فرق دارد."

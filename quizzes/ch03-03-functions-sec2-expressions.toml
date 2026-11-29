@@ -1,17 +1,14 @@
 [[questions]]
 id = "e816708d-b0eb-4506-8c33-6ea0df69f14f"
 type = "MultipleChoice"
-prompt.prompt = """
-In Rust, a curly-brace block like `{ /* ... */ }` is:
-1. An expression
-2. A statement
-3. A syntactic scope
-"""
-answer.answer = "1 and 3"
-prompt.distractors = [ "1 only", "2 only", "2 and 3" ]
-context = """
-A block is an expression (#1) that is allowed to contain statements. It also defines a syntactic scope for let-bindings inside it (#3).
-"""
+prompt.prompt = "در Rust یک block با آکولاد، مثل `{ /* ... */ }`، چه حساب می‌شود؟\n1. یک expression\n2. یک statement\n3. یک syntactic scope"
+answer.answer = "۱ و ۳"
+prompt.distractors = [
+  "فقط ۱",
+  "فقط ۲",
+  "۲ و ۳"
+]
+context = "یک block یک expression است و می‌تواند statement داشته باشد (گزینهٔ ۱). برای let-bindingهای داخلش یک syntactic scope هم می‌سازد (گزینهٔ ۳)."
 
 [[questions]]
 id = "42671602-ada3-4943-aa73-28aebcfe5011"

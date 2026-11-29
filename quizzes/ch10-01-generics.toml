@@ -2,7 +2,7 @@
 id = "0aad53ff-89d7-4d14-8e3d-c17809220252"
 type = "ShortAnswer"
 prompt.prompt = """
-Imagine using a third-party function whose implementation you don't know, but whose type signature is this:
+فرض کنید از یک function در library دیگری استفاده می‌کنید. پیاده‌سازی آن را نمی‌بینید، اما type signature آن این است:
 
 ```
 fn mystery<T>(x: T) -> T {
@@ -10,17 +10,17 @@ fn mystery<T>(x: T) -> T {
 }
 ```
 
-Then you call `mystery` like this:
+بعد `mystery` را این‌طور فراخوانی می‌کنید:
 
 ```
 let y = mystery(3);
 ```
 
-Assuming `mystery` uses no unsafe code, then the value of `y` must be :
+اگر `mystery` از کد unsafe استفاده نکند، مقدار `y` چه خواهد بود؟
 """
 answer.answer = "3"
 context = """
-The only possible function (without unsafe code) that has the signature `T -> T` is the identity function:
+با type signature به شکل `T -> T`، بدون کد unsafe تنها مقداری که function می‌تواند برگرداند خود ورودی است. به این رفتار identity function می‌گویند:
 
 ```
 fn mystery<T>(x: T) -> T {
@@ -28,11 +28,9 @@ fn mystery<T>(x: T) -> T {
 }
 ```
 
-The function could of course panic or print, but the return value can only be the input. `mystery` does not know
-what type `T` is, so there is no way for `mystery` to generate or mutate a value of `T`.
-See [Theorems for free!](https://dl.acm.org/doi/pdf/10.1145/99370.99404) for more examples of this idea.
+البته function ممکن است panic کند یا چیزی چاپ کند، اما اگر مقداری برگرداند، آن مقدار فقط می‌تواند همان ورودی باشد. `mystery` نمی‌داند `T` چه نوعی است، پس راهی برای ساختن یا تغییر دادن مقداری از این نوع ندارد. برای مثال‌های بیشتر، مقالهٔ [Theorems for free!](https://dl.acm.org/doi/pdf/10.1145/99370.99404) را ببینید.
 
-**3 really is the correct answer! If you disagree with the answer, please don't submit a bug report!**
+**پاسخ درست واقعاً ۳ است! اگر با پاسخ موافق نیستید، لطفاً برای آن bug report ثبت نکنید.**
 """
 
 [[questions]]
@@ -52,8 +50,7 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 3
 context = """
-If a type is generic (like `T`), we cannot assume anything about it, including the ability to turn it into a string. Therefore `println!("{x}")` is invalid
-because `x: &T`.
+وقتی نوعی مثل `T` generic است، نمی‌توانیم فرض کنیم مقدارهای آن قابلیت مشخصی دارند. برای مثال، نمی‌دانیم می‌شود آن‌ها را به string تبدیل کرد یا نه. به همین دلیل `println!("{x}")` معتبر نیست، چون نوع `x: &T` است.
 """
 
 
@@ -79,5 +76,5 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 8
 context = """
-These definitions of `f` conflict, and there is no way for Rust to determine which `f` should be used when `p.f()` is called. Therefore this is a compiler error.
+این دو تعریف از `f` با هم تداخل دارند. وقتی `p.f()` فراخوانی می‌شود، Rust راهی برای انتخاب یکی از آن‌ها ندارد و compiler خطا می‌دهد.
 """

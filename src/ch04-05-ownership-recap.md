@@ -1,16 +1,14 @@
-## Ownership Recap
+## مرور ownership { #ownership-recap }
 
-This chapter introduced a lot of new concepts like ownership, borrowing, and slices.
-If you aren't familiar with systems programming, this chapter also introduced new concepts like memory allocation, the stack vs. the heap, pointers, and undefined behavior. Before we move on to the rest of Rust, let's first stop and take a breath. We'll review and practice with the key concepts from this chapter.
+در این فصل چند مفهوم تازه دیدیم، از جمله ownership، borrowing و slice. اگر قبلاً با systems programming آشنا نبودید، با تخصیص حافظه، تفاوت stack و heap، pointer و undefined behavior هم آشنا شدید. قبل از اینکه سراغ بقیهٔ Rust برویم، مفاهیم اصلی این فصل را مرور می‌کنیم.
 
-### Ownership versus Garbage Collection
+### تفاوت ownership و garbage collection { #ownership-versus-garbage-collection }
 
-To put ownership into context, we should talk about **garbage collection**.
-Most programming languages use a garbage collector to manage memory, such as in Python, Javascript, Java, and Go. A garbage collector works at runtime adjacent to a running program (a tracing collector, at least). The collector scans through memory to find data that's no longer used &mdash; that is, the running program can no longer reach that data from a function-local variable. Then the collector deallocates the unused memory for later use.
+برای اینکه جایگاه ownership روشن‌تر شود، اول ببینیم **garbage collection** چیست. زبان‌هایی مثل Python، JavaScript، Java و Go برای مدیریت حافظه از garbage collector استفاده می‌کنند. نوع tracing از garbage collector همراه برنامه در runtime کار می‌کند. حافظه را می‌گردد تا معلوم شود کدام داده دیگر از هیچ variable محلی در یک function قابل‌دسترسی نیست. بعد حافظهٔ آن داده را آزاد می‌کند تا بتوان دوباره از آن استفاده کرد.
 
-The key benefit of a garbage collector is that it avoids undefined behavior (such as using freed memory), as can happen in C or C++. Garbage collection also avoids the need for a complex type system to check for undefined behavior, like in Rust. However, there are a few drawbacks to garbage collection. One obvious drawback is performance, as garbage collection incurs either frequent small overheads (for reference-counting, like in Python and Swift) or infrequent large overheads (for tracing, like in all other GC'd languages). 
+مزیت اصلی garbage collector این است که جلوی نوعی از undefined behavior، مثل استفاده از حافظهٔ آزادشده در C یا C++، را می‌گیرد. با این روش نیازی به type system پیچیده‌ای مثل Rust برای بررسی همین خطاها نیست. یکی از هزینه‌های garbage collection، سربار اجرای آن است. در reference counting، مثل Python و Swift، سربار کم اما مکرر است. در روش tracing، سربار بزرگ‌تر است و کمتر تکرار می‌شود.
 
-But another less obvious drawback is that **garbage collection can be unpredictable**. To illustrate the point, say we are implementing a `Document` type that represents a mutable list of words. We could implement `Document` in a garbage-collected language such as Python in this way:
+مشکل دیگری هم هست: **زمان و اثر garbage collection همیشه قابل‌پیش‌بینی نیست.** برای دیدن این نکته، فرض کنید type به نام `Document` را پیاده‌سازی می‌کنیم که یک فهرست قابل‌تغییر از کلمه‌ها را نشان می‌دهد. در زبانی با garbage collection مثل Python، می‌توانیم `Document` را این‌طور بسازیم.
 
 ```python
 class Document:     
@@ -27,7 +25,7 @@ class Document:
         return self.words
 ```
 
-Here's one way we could use this `Document` class that creates a document `d`, copies it into a new document `d2`, and then mutates `d2`.
+در نمونهٔ زیر با class به نام `Document`، سند `d` را می‌سازیم، از آن سند تازهٔ `d2` را می‌سازیم و بعد `d2` را تغییر می‌دهیم.
 
 ```python
 words = ["Hello"]
@@ -37,17 +35,17 @@ d2 = Document(d.get_words())
 d2.add_word("world")
 ```
 
-Consider two key questions about this example:
+دو سؤال مهم دربارهٔ این نمونه داریم.
 
-1. **When is the words array deallocated?** 
-This program has created three pointers to the same array. The variables `words`, `d`, and `d2` all contain a pointer to the words array allocated on the heap. Therefore Python will only deallocate the words array when all three variables are out of scope. More generally, it's often difficult to predict where data will be garbage-collected just by reading the source code.
+1. **حافظهٔ array مربوط به کلمه‌ها چه زمانی آزاد می‌شود؟**
+   برنامه سه pointer به یک array ساخته است. `words`، `d` و `d2` همگی pointer به همان array روی heap را دارند. پس Python در این مثال فقط وقتی حافظهٔ array را آزاد می‌کند که هر سه variable از scope بیرون رفته باشند. در عمل، معمولاً نمی‌شود فقط با خواندن source code گفت garbage collector دقیقاً کجا داده را آزاد می‌کند.
 
-2. **What are the contents of the document `d`?** 
-Because `d2` contains a pointer to the same words array as `d`, then `d2.add_word("world")` also mutates the document `d`. Therefore in this example, the words in `d` are `["Hello", "world"]`. This happens because `d.get_words()` returns a mutable reference to the words array in `d`. Pervasive, implicit mutable references can easily lead to unpredictable bugs when data structures can leak their internals[^ownership-originally]. Here, it is probably not intended behavior that a change to `d2` can change `d`.
+2. **محتوای سند `d` چیست؟**
+   `d2` و `d` به همان array کلمه‌ها اشاره دارند. پس `d2.add_word("world")`، سند `d` را هم تغییر می‌دهد و کلمه‌های `d` می‌شوند `["Hello", "world"]`. دلیلش این است که `d.get_words()` یک mutable reference به array داخل `d` برمی‌گرداند. وقتی ساختارهای داده می‌توانند از داخل خود به‌طور ضمنی mutable reference بدهند، پیدا کردن bugهایی با رفتار غیرمنتظره آسان نیست.[^ownership-originally] احتمالاً قصد ما این نبوده که تغییر `d2` باعث تغییر `d` هم شود.
 
-This problem is not unique to Python &mdash; you can encounter similar behavior in C#, Java, Javascript, and so on. In fact, most programming languages actually have a concept of pointers. It's just a question of how the language exposes pointers to the programmer. Garbage collection makes it difficult to see which variable points to which data. For example, it wasn't obvious that `d.get_words()` produced a pointer to data within `d`. 
+این مسئله فقط در Python نیست. در C#، Java، JavaScript و زبان‌های دیگر هم می‌توان رفتاری مشابه دید. بیشتر زبان‌ها نوعی pointer دارند. تفاوت این است که چطور این مفهوم را در اختیار برنامه‌نویس می‌گذارند. با garbage collection همیشه پیدا نیست کدام variable به چه داده‌ای اشاره می‌کند. مثلاً از ظاهر `d.get_words()` معلوم نبود که یک pointer به دادهٔ داخل `d` می‌دهد.
 
-By contrast, Rust's ownership model puts pointers front-and-center. We can see that by translating the `Document` type into a Rust data structure. Normally we would use a `struct`, but we haven't covered those yet, so we'll just use a type alias:
+در مدل ownership زبان Rust، این pointerها در خود کد مشخص‌ترند. برای دیدن این تفاوت، type به نام `Document` را با یک ساختار دادهٔ Rust پیاده می‌کنیم. معمولاً از `struct` استفاده می‌کنیم. چون هنوز آن را ندیده‌ایم، فعلاً یک type alias به کار می‌بریم.
 
 ```rust
 type Document = Vec<String>;
@@ -65,13 +63,13 @@ fn get_words(this: &Document) -> &[String] {
 }
 ```
 
-This Rust API differs from the Python API in a few key ways:
+این API در Rust چند تفاوت مهم با نسخهٔ Python دارد.
 
-* The function `new_document` consumes ownership of the input vector `words`. That means the `Document` *owns* the word vector. The word vector will be predictably deallocated when its owning `Document` goes out of scope.
+* function به نام `new_document`، ownership مربوط به vector ورودی `words` را می‌گیرد. پس `Document` خودش _owner_ آن vector است. وقتی `Document` از scope بیرون برود، حافظهٔ vector هم آزاد می‌شود و زمان این اتفاق از کد پیداست.
 
-* The function `add_word` requires a mutable reference `&mut Document` to be able to mutate a document. It also consumes ownership of the input `word`, meaning no one else can mutate the individual words of the document.
+* برای تغییر سند، `add_word` به یک mutable reference از type به نام `&mut Document` نیاز دارد. این function، ownership مربوط به ورودی `word` را هم می‌گیرد. در نتیجه کسی از بیرون نمی‌تواند جداگانه کلمه‌های سند را تغییر دهد.
 
-* The function `get_words` returns an explicit immutable reference to strings within the document. The only way to create a new document from this word vector is to deep-copy its contents, like this:
+* function به نام `get_words` به‌صراحت یک immutable reference به stringهای داخل سند برمی‌گرداند. برای ساختن یک سند مستقل از همین vector، باید از محتوای آن deep copy بگیریم.
 
 ```rust,ignore
 fn main() {
@@ -88,20 +86,20 @@ fn main() {
 }
 ```
 
-The point of this example is to say: if Rust is not your first language, then you already have experience working with memory and pointers! Rust just makes those concepts explicit. This has the dual benefit of (1) improving runtime performance by avoiding garbage collection, and (2) improving predictability by preventing accidental "leaks" of data.
+اگر Rust اولین زبان شما نیست، قبلاً هم با حافظه و pointer کار کرده‌اید. در Rust این رابطه‌ها از کد روشن‌ترند. برنامه برای garbage collection سربار runtime ندارد و احتمال تغییر غیرمنتظره بر اثر دسترسی به دادهٔ داخلی کمتر می‌شود.
 
-### The Concepts of Ownership
+### مفاهیم اصلی ownership { #the-concepts-of-ownership }
 
-Next, let's review the concepts of ownership. This review will be quick &mdash; the goal is to remind you of the relevant concepts. If you realize you forgot or didn't understand a concept, then we will link you to the relevant chapters which you can review.
+در ادامه مفاهیم ownership را کوتاه مرور می‌کنیم. اگر یکی از نکته‌ها را یادتان رفته یا می‌خواهید دوباره مثالش را ببینید، لینک بخش مربوط را پیدا می‌کنید.
 
-#### Ownership at Runtime
+#### ownership در runtime { #ownership-at-runtime }
 
-We'll start by reviewing how Rust uses memory at runtime: 
-* Rust allocates local variables in stack frames, which are allocated when a function is called and deallocated when the call ends. 
-* Local variables can hold either data (like numbers, booleans, tuples, etc.) or pointers. 
-* Pointers can be created either through boxes (pointers owning data on the heap) or references (non-owning pointers).
+اول ببینیم Rust در runtime چطور از حافظه استفاده می‌کند.
+⏎ * Rust variableهای محلی را در stack frame می‌گذارد. با فراخوانی یک function، frame ایجاد می‌شود و در پایان فراخوانی آزاد می‌شود.
+* variable محلی می‌تواند داده‌ای مثل عدد، Boolean یا tuple نگه دارد، یا یک pointer داشته باشد.
+* Box، pointerی است که ownership یک داده روی heap را دارد. reference، نوع دیگری از pointer است که ownership داده را نمی‌گیرد.
 
-This diagram illustrates how each concept looks at runtime:
+این نمودار نشان می‌دهد در runtime هر کدام به چه شکل دیده می‌شوند.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -121,14 +119,14 @@ fn inner(x: &mut i32) {
 }
 ```
 
-Review this diagram and make sure you understand each part. For example, you should be able to answer:
-* Why does `a_box_stack_ref` point to the stack, while `a_box_heap_ref` point to the heap? 
-* Why is the value `2` no longer on the heap at L2? 
-* Why does `a_num` have the value `5` at L2?
+نمودار را بررسی کنید و ببینید می‌توانید به این سؤال‌ها جواب دهید.
+⏎ * چرا `a_box_stack_ref` به stack اشاره می‌کند، ولی `a_box_heap_ref` به heap؟
+* چرا مقدار `2` در L2 دیگر روی heap نیست؟
+* چرا `a_num` در L2 مقدار `5` را دارد؟
 
-If you want to review boxes, re-read [Chapter 4.1][ch04-01]. If you want to review references, re-read [Chapter 4.2][ch04-02]. If you want to see case studies involving boxes and references, re-read [Chapter 4.3][ch04-03].
+برای مرور Box به [بخش ۴.۱][ch04-01] و برای مرور reference به [بخش ۴.۲][ch04-02] برگردید. در [بخش ۴.۳][ch04-03] هم نمونه‌های بیشتری با Box و reference هست.
 
-Slices are a special kind of reference that refer to a contiguous sequence of data in memory. This diagram illustrates how a slice refers to a subsequence of characters in a string:
+slice نوع خاصی از reference است که به چند عضو پشت‌سرهم در حافظه اشاره می‌کند. در نمودار زیر می‌بینید یک slice چطور به قسمتی از یک string اشاره می‌کند.
 
 ```aquascope,interpreter
 fn main() {
@@ -137,12 +135,11 @@ fn main() {
 }
 ```
 
-If you want to review slices, re-read [Chapter 4.4][ch04-04].
+برای مرور slice به [بخش ۴.۴][ch04-04] برگردید.
 
+#### ownership در compile time { #ownership-at-compile-time }
 
-#### Ownership at Compile-time
-
-Rust tracks @Perm{read} (read), @Perm{write} (write), and @Perm{own} (own) permissions on each variable. Rust requires that a variable has appropriate permissions to perform a given operation. As a basic example, if a variable is not declared as `let mut`, then it is missing the @Perm{write} permission and cannot be mutated:
+Rust روی هر variable permissionهای @Perm{read} برای خواندن، @Perm{write} برای نوشتن و @Perm{own} برای ownership را دنبال می‌کند. هر عمل باید permission لازم را داشته باشد. مثلاً اگر variable با `let mut` تعریف نشده باشد، @Perm{write} ندارد و مقدارش را نمی‌شود تغییر داد.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 fn main() {
@@ -151,7 +148,7 @@ fn main() {
 }
 ```
 
-A variable's permissions can be changed if it is **moved** or **borrowed**. A move of a variable with a non-copyable type (like `Box<T>` or `String`) requires the @Perm{read}@Perm{own} permissions, and the move eliminates all permissions on the variable. That rule prevents the use of moved variables:
+با **move** یا **borrowing**، permissionهای یک variable عوض می‌شوند. برای move یک variable از type بدون `Copy`، مثل `Box<T>` یا `String`، به permissionهای @Perm{read}@Perm{own} نیاز داریم. بعد از move، همهٔ permissionهای آن variable برداشته می‌شوند. بنابراین دیگر نمی‌شود از variable قبلی استفاده کرد.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 fn main() {
@@ -165,9 +162,9 @@ fn consume_a_string(_s: String) {
 }
 ```
 
-If you want to review how moves work, re-read [Chapter 4.1][ch04-01].
+برای مرور move به [بخش ۴.۱][ch04-01] برگردید.
 
-Borrowing a variable (creating a reference to it) temporarily removes some of the variable's permissions. An immutable borrow creates an immutable reference, and also disables the borrowed data from being mutated or moved. For example, printing an immutable reference is ok:
+borrowing یعنی ساختن یک reference. این کار بعضی permissionهای variable را موقتاً می‌گیرد. immutable borrow یک immutable reference می‌سازد. تا وقتی این reference در استفاده است، نمی‌توان دادهٔ آن را تغییر داد یا روی آن move انجام داد. مثلاً چاپ کردن یک immutable reference مجاز است.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -178,7 +175,7 @@ println!("{s}");
 #}
 ```
 
-But mutating an immutable reference is not ok:
+تغییر داده از راه immutable reference مجاز نیست.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -189,7 +186,7 @@ println!("{s}");
 #}
 ```
 
-And mutating the immutably borrowed data is not ok:
+تغییر مستقیم داده‌ای که برای immutable borrow در استفاده است هم مجاز نیست.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -200,7 +197,7 @@ println!("{s_ref}");
 #}
 ```
 
-And moving data out of the reference is not ok:
+از راه reference هم نمی‌شود روی داده move انجام داد.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -211,7 +208,7 @@ println!("{s}");
 #}
 ```
 
-A mutable borrow creates a mutable reference, which disables the borrowed data from being read, written, or moved. For example, mutating a mutable reference is ok:
+mutable borrow یک mutable reference می‌سازد. تا وقتی از آن استفاده می‌شود، خواندن، نوشتن یا move مستقیم روی دادهٔ borrowed مجاز نیست. در عوض تغییر داده از راه همان mutable reference مجاز است.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -222,7 +219,7 @@ println!("{s}");
 #}
 ```
 
-But accessing the mutably borrowed data is not ok:
+دسترسی مستقیم به داده در زمان استفاده از mutable reference مجاز نیست.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -233,11 +230,11 @@ s_ref.push_str(" world");
 #}
 ```
 
-If you want to review permissions and references, re-read [Chapter 4.2][ch04-02].
+برای مرور permission و reference به [بخش ۴.۲][ch04-02] برگردید.
 
-#### Connecting Ownership between Compile-time and Runtime
+#### رابطهٔ ownership در compile time و runtime { #connecting-ownership-between-compile-time-and-runtime }
 
-Rust's permissions are designed to prevent undefined behavior. For example, one kind of undefined behavior is a **use-after-free** where freed memory is read or written. Immutable borrows remove the @Perm{write} permission to avoid use-after-free, like in this case:
+permissionهای Rust برای جلوگیری از undefined behavior طراحی شده‌اند. یک نمونه **use-after-free** است، یعنی خواندن از حافظه یا نوشتن در آن بعد از آزاد شدنش. immutable borrow، permission مربوط به @Perm{write} را موقتاً برمی‌دارد تا چنین خطایی رخ ندهد. نمونهٔ زیر این وضعیت را نشان می‌دهد.
 
 ```aquascope,interpreter,shouldFail,horizontal
 #fn main() {
@@ -248,7 +245,7 @@ println!("{n}");`[]`
 #}
 ```
 
-Another kind of undefined behavior is a **double-free** where memory is freed twice. Dereferences of references to non-copyable data do not have the @Perm{own} permission to avoid double-frees, like in this case:
+نمونهٔ دیگری از undefined behavior، **double-free** یا آزاد شدن دوبارهٔ همان حافظه است. وقتی از راه reference به دادهٔ بدون `Copy` دسترسی می‌گیریم، place حاصل از dereference اجازهٔ @Perm{own} ندارد. این محدودیت جلوی double-free را می‌گیرد.
 
 ```aquascope,interpreter,shouldFail,horizontal
 #fn main() {
@@ -260,20 +257,17 @@ drop(v);`[]`
 #}
 ```
 
-If you want to review undefined behavior, re-read [Chapter 4.1][ch04-01] and [Chapter 4.3][ch04-03].
+برای مرور undefined behavior، دوباره [بخش ۴.۱][ch04-01] و [بخش ۴.۳][ch04-03] را بخوانید.
 
+### ادامهٔ بحث ownership { #the-rest-of-ownership }
 
-### The Rest of Ownership
+در فصل‌های بعد با struct، enum و trait آشنا می‌شویم و می‌بینیم هر کدام چه رابطه‌ای با ownership دارند. حافظه، pointer، undefined behavior و permissionهایی که در این فصل دیدید، پایهٔ فهم آن بخش‌های Rust هستند.
 
-As we introduce additional features like structs, enums, and traits, those features will have specific interactions with ownership. This chapter provides the essential foundation for understanding those interactions &mdash; the concepts of memory, pointers, undefined behavior, and permissions will help us talk about the more advanced parts of Rust in future chapters.
-
-And don't forget to take the quizzes if you want to check your understanding!
+برای اینکه ببینید چقدر مطلب را یاد گرفته‌اید، quizهای این فصل را امتحان کنید.
 
 {{#quiz ../quizzes/ch04-05-ownership-recap.toml}}
 
-
-
-[^ownership-originally]: In fact, the original invention of ownership types wasn't about memory safety at all. It was about preventing leaks of mutable references to data structure internals in Java-like languages. If you're curious to learn more about the history of ownership types, check out the paper ["Ownership Types for Flexible Alias Protection"](https://dl.acm.org/doi/abs/10.1145/286936.286947) (Clarke et al. 1998).
+[^ownership-originally]: انگیزهٔ اولیهٔ ownership type، memory safety نبود. هدف این بود که در زبان‌های شبیه Java، mutable reference به داده‌های داخلی ساختارها به بیرون راه پیدا نکند. دربارهٔ تاریخچهٔ این ایده می‌توانید مقالهٔ [«Ownership Types for Flexible Alias Protection»](https://dl.acm.org/doi/abs/10.1145/286936.286947) نوشتهٔ Clarke و همکاران (۱۹۹۸) را بخوانید.
 
 [ch04-01]: ch04-01-what-is-ownership.html
 [ch04-02]: ch04-02-references-and-borrowing.html

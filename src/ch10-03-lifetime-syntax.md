@@ -1,38 +1,21 @@
-## Validating References with Lifetimes
+## اعتبار reference با lifetime { #validating-references-with-lifetimes }
 
-Lifetimes are another kind of generic that we’ve already been using. Rather
-than ensuring that a type has the behavior we want, lifetimes ensure that
-references are valid as long as we need them to be.
+lifetime نوع دیگری از generic است که قبلاً هم به کار برده‌ایم. به‌جای تضمین رفتار یک type، lifetime کمک می‌کند reference تا وقتی لازم داریم معتبر بماند.
 
-One detail we didn’t discuss in the [“References and
-Borrowing”][references-and-borrowing]<!-- ignore --> section in Chapter 4 is
-that every reference in Rust has a lifetime, which is the scope for which
-that reference is valid. Most of the time, lifetimes are implicit and inferred,
-just like most of the time, types are inferred. We are only required to
-annotate types when multiple types are possible. In a similar way, we must
-annotate lifetimes when the lifetimes of references could be related in a few
-different ways. Rust requires us to annotate the relationships using generic
-lifetime parameters to ensure that the actual references used at runtime will
-definitely be valid.
+در بخش [«reference و borrowing»][references-and-borrowing]<!-- ignore --> از فصل ۴ نگفتیم که هر reference در Rust یک lifetime دارد. یعنی در محدوده‌ای از کد معتبر است. مثل type ها، بیشتر lifetime ها به‌صورت ضمنی از کد فهمیده می‌شوند. وقتی چند type ممکن است لازم داریم type را صریح بنویسیم. به همین شکل، اگر رابطهٔ lifetime چند reference به چند صورت ممکن باشد، باید آن رابطه را مشخص کنیم. Rust برای این کار generic lifetime parameter می‌خواهد تا معتبر بودن reference های زمان اجرا را تضمین کند.
 
-Annotating lifetimes is not even a concept most other programming languages
-have, so this is going to feel unfamiliar. Although we won’t cover lifetimes in
-their entirety in this chapter, we’ll discuss common ways you might encounter
-lifetime syntax so that you can get comfortable with the concept.
+در بیشتر زبان‌ها اصلاً lifetime annotation نداریم، پس ممکن است اول ناآشنا باشد. قرار نیست در این فصل همهٔ جزئیات lifetime را پوشش بدهیم. کاربردهای رایج syntax را می‌بینیم تا کم‌کم با آن راحت شوید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
-### Dangling References
+### dangling reference { #dangling-references }
 
-The main aim of lifetimes is to prevent dangling references, which, if they
-were allowed to exist, would cause a program to reference data other than the
-data it’s intended to reference. Consider the program in Listing 10-16, which
-has an outer scope and an inner scope.
+هدف اصلی lifetime جلوگیری از _dangling reference_ است. چنین reference ای اگر اجازهٔ وجود داشت، ممکن بود برنامه را به داده‌ای غیر از دادهٔ موردنظرش برساند. برنامهٔ نمونهٔ ۱۰-۱۶ را با یک scope بیرونی و یکی داخلی در نظر بگیرید.
 
 <!-- TODO(aquascope): support for nested scopes -->
-<Listing number="10-16" caption="An attempt to use a reference whose value has gone out of scope">
+<Listing number="10-16" caption="تلاش برای استفاده از reference ای که مقدارش از scope خارج شده است">
 
 ```rust,ignore,does_not_compile
 fn main() {
@@ -49,39 +32,21 @@ fn main() {
 
 </Listing>
 
-> Note: The examples in Listings 10-16, 10-17, and 10-23 declare variables
-> without giving them an initial value, so the variable name exists in the outer
-> scope. At first glance, this might appear to be in conflict with Rust having
-> no null values. However, if we try to use a variable before giving it a value,
-> we’ll get a compile-time error, which shows that indeed Rust does not allow
-> null values.
+> **نکته:** در نمونه‌های ۱۰-۱۶، ۱۰-۱۷ و ۱۰-۲۳، بعضی variable ها بدون مقدار اولیه اعلان شده‌اند تا نام variable در scope بیرونی وجود داشته باشد. شاید اول به نظر برسد با نبودن مقدار null در Rust تناقض دارد. اما اگر پیش از مقداردهی از variable استفاده کنیم، در compile time خطا می‌گیریم. بنابراین Rust اجازه نمی‌دهد از این variable مانند مقدار null استفاده کنیم.
 
-The outer scope declares a variable named `r` with no initial value, and the
-inner scope declares a variable named `x` with the initial value of `5`. Inside
-the inner scope, we attempt to set the value of `r` as a reference to `x`.
-Then, the inner scope ends, and we attempt to print the value in `r`. This code
-won’t compile, because the value that `r` is referring to has gone out of scope
-before we try to use it. Here is the error message:
+در scope بیرونی، `r` را بدون مقدار اولیه اعلان می‌کنیم. در scope داخلی، `x` با مقدار `5` تعریف می‌شود. داخل scope داخلی تلاش می‌کنیم مقدار `r` را reference به `x` کنیم. سپس scope داخلی تمام می‌شود و می‌خواهیم مقدار `r` را چاپ کنیم. کد compile نمی‌شود چون مقداری که `r` به آن اشاره دارد، پیش از استفاده از scope خارج شده است. پیام خطا را ببینید:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/output.txt}}
 ```
 
-The error message says that the variable `x` “does not live long enough.” The
-reason is that `x` will be out of scope when the inner scope ends on line 7.
-But `r` is still valid for the outer scope; because its scope is larger, we say
-that it “lives longer.” If Rust allowed this code to work, `r` would be
-referencing memory that was deallocated when `x` went out of scope, and
-anything we tried to do with `r` wouldn’t work correctly. So, how does Rust
-determine that this code is invalid? It uses a borrow checker.
+خطا می‌گوید `x` «به‌اندازهٔ کافی زنده نمی‌ماند». `x` با تمام شدن scope داخلی در خط ۷ از scope خارج می‌شود، ولی `r` هنوز در scope بیرونی معتبر است. چون scope آن بزرگ‌تر است، می‌گوییم «بیشتر زنده می‌ماند». اگر Rust اجازه می‌داد این کد کار کند، `r` به حافظه‌ای اشاره می‌کرد که با خروج `x` از scope آزاد شده و استفاده از `r` نتیجهٔ درست نمی‌داد. Rust این مشکل را با borrow checker تشخیص می‌دهد.
 
-### The Borrow Checker Ensures Data Outlives Its References
+### چطور borrow checker مطمئن می‌شود داده بیشتر از referenceهایش زنده می‌ماند؟ { #the-borrow-checker-ensures-data-outlives-its-references }
 
-The Rust compiler has a _borrow checker_ that compares scopes to determine
-whether all borrows are valid. Listing 10-17 shows the same code as Listing
-10-16 but with annotations showing the lifetimes of the variables.
+compiler زبان Rust یک _borrow checker_ دارد که با مقایسهٔ scope ها معتبر بودن borrow ها را بررسی می‌کند. نمونهٔ ۱۰-۱۷ همان کد ۱۰-۱۶ است با نشانه‌هایی که lifetime مربوط به variable ها را نشان می‌دهند.
 
-<Listing number="10-17" caption="Annotations of the lifetimes of `r` and `x`, named `'a` and `'b`, respectively">
+<Listing number="10-17" caption="نشانه‌گذاری lifetime مربوط به `r` و `x` به‌ترتیب با `'a` و `'b`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-17/src/main.rs}}
@@ -89,17 +54,11 @@ whether all borrows are valid. Listing 10-17 shows the same code as Listing
 
 </Listing>
 
-Here, we’ve annotated the lifetime of `r` with `'a` and the lifetime of `x`
-with `'b`. As you can see, the inner `'b` block is much smaller than the outer
-`'a` lifetime block. At compile time, Rust compares the size of the two
-lifetimes and sees that `r` has a lifetime of `'a` but that it refers to memory
-with a lifetime of `'b`. The program is rejected because `'b` is shorter than
-`'a`: The subject of the reference doesn’t live as long as the reference.
+برای lifetime مربوط به `r` از `'a` و برای `x` از `'b` استفاده کرده‌ایم. block داخلی `'b` خیلی کوچک‌تر از block بیرونی `'a` است. در compile time، Rust این دو lifetime را مقایسه می‌کند. `r` با lifetime به نام `'a` به حافظه‌ای با lifetime به نام `'b` اشاره دارد. چون `'b` از `'a` کوتاه‌تر است، کد رد می‌شود. داده به‌اندازهٔ reference اش معتبر نمی‌ماند.
 
-Listing 10-18 fixes the code so that it doesn’t have a dangling reference and
-it compiles without any errors.
+در نمونهٔ ۱۰-۱۸ کد را طوری اصلاح می‌کنیم که dangling reference نداشته باشد و بدون خطا compile شود.
 
-<Listing number="10-18" caption="A valid reference because the data has a longer lifetime than the reference">
+<Listing number="10-18" caption="reference معتبر، چون lifetime داده از lifetime مربوط به reference بلندتر است">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-18/src/main.rs}}
@@ -107,22 +66,15 @@ it compiles without any errors.
 
 </Listing>
 
-Here, `x` has the lifetime `'b`, which in this case is larger than `'a`. This
-means `r` can reference `x` because Rust knows that the reference in `r` will
-always be valid while `x` is valid.
+اینجا lifetime مربوط به `x` همان `'b` است که از `'a` بزرگ‌تر است. پس `r` می‌تواند به `x` اشاره کند، چون Rust می‌داند `r` در تمام مدتی که لازم است، به `x` معتبر اشاره می‌کند.
 
-Now that you know where the lifetimes of references are and how Rust analyzes
-lifetimes to ensure that references will always be valid, let’s explore generic
-lifetimes in function parameters and return values.
+حالا می‌دانیم lifetime مربوط به reference کجاست و Rust چطور معتبر بودن reference ها را بررسی می‌کند. ببینیم generic lifetime در parameter و مقدار برگشتی function چطور کار می‌کند.
 
-### Generic Lifetimes in Functions
+### generic lifetime در function { #generic-lifetimes-in-functions }
 
-We’ll write a function that returns the longer of two string slices. This
-function will take two string slices and return a single string slice. After
-we’ve implemented the `longest` function, the code in Listing 10-19 should
-print `The longest string is abcd`.
+می‌خواهیم function ی بنویسیم که دو string slice بگیرد و بلندتر را برگرداند. وقتی `longest` را پیاده‌سازی کنیم، کد نمونهٔ ۱۰-۱۹ باید `The longest string is abcd` را چاپ کند.
 
-<Listing number="10-19" file-name="src/main.rs" caption="A `main` function that calls the `longest` function to find the longer of two string slices">
+<Listing number="10-19" file-name="src/main.rs" caption="function به نام `main` که با `longest`، بلندترین string slice را پیدا می‌کند">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-19/src/main.rs}}
@@ -130,17 +82,11 @@ print `The longest string is abcd`.
 
 </Listing>
 
-Note that we want the function to take string slices, which are references,
-rather than strings, because we don’t want the `longest` function to take
-ownership of its parameters. Refer to [“String Slices as
-Parameters”][string-slices-as-parameters]<!-- ignore --> in Chapter 4 for more
-discussion about why the parameters we use in Listing 10-19 are the ones we
-want.
+ورودی‌های function باید string slice باشند که reference هستند، چون نمی‌خواهیم `longest`، ownership ورودی‌ها را بگیرد. برای دلیل این انتخاب در نمونهٔ ۱۰-۱۹، بخش [«string slice به‌عنوان parameter»][string-slices-as-parameters]<!-- ignore --> در فصل ۴ را ببینید.
 
-If we try to implement the `longest` function as shown in Listing 10-20, it
-won’t compile.
+اگر `longest` را مثل نمونهٔ ۱۰-۲۰ بنویسیم، کد compile نمی‌شود.
 
-<Listing number="10-20" file-name="src/main.rs" caption="An implementation of the `longest` function that returns the longer of two string slices but does not yet compile">
+<Listing number="10-20" file-name="src/main.rs" caption="پیاده‌سازی `longest` برای برگرداندن بلندترین string slice که هنوز compile نمی‌شود">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/src/main.rs:here}}
@@ -148,46 +94,23 @@ won’t compile.
 
 </Listing>
 
-Instead, we get the following error that talks about lifetimes:
+به‌جایش این خطای مربوط به lifetime را می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/output.txt}}
 ```
 
-The help text reveals that the return type needs a generic lifetime parameter
-on it because Rust can’t tell whether the reference being returned refers to
-`x` or `y`. Actually, we don’t know either, because the `if` block in the body
-of this function returns a reference to `x` and the `else` block returns a
-reference to `y`!
+متن راهنما می‌گوید return type باید generic lifetime parameter داشته باشد، چون Rust نمی‌داند reference برگشتی به `x` اشاره می‌کند یا `y`. خودمان هم از قبل نمی‌دانیم. block مربوط به `if` به `x` اشاره می‌کند و block مربوط به `else` به `y`.
 
-When we’re defining this function, we don’t know the concrete values that will
-be passed into this function, so we don’t know whether the `if` case or the
-`else` case will execute. We also don’t know the concrete lifetimes of the
-references that will be passed in, so we can’t look at the scopes as we did in
-Listings 10-17 and 10-18 to determine whether the reference we return will
-always be valid. The borrow checker can’t determine this either, because it
-doesn’t know how the lifetimes of `x` and `y` relate to the lifetime of the
-return value. To fix this error, we’ll add generic lifetime parameters that
-define the relationship between the references so that the borrow checker can
-perform its analysis.
+هنگام تعریف function، نه مقدارهای مشخصی را که خواهند آمد می‌دانیم، نه اینکه `if` اجرا می‌شود یا `else`. خود lifetime مربوط به reference های ورودی را هم نمی‌دانیم تا مثل نمونه‌های ۱۰-۱۷ و ۱۰-۱۸ با نگاه به scope ها معتبر بودن خروجی را تشخیص بدهیم. borrow checker هم نمی‌داند lifetime مربوط به `x` و `y` چه ارتباطی با lifetime خروجی دارد. برای رفع خطا، generic lifetime parameter هایی اضافه می‌کنیم تا رابطه را توضیح دهند و borrow checker بتواند تحلیلش کند.
 
-### Lifetime Annotation Syntax
+### syntax مربوط به lifetime annotation { #lifetime-annotation-syntax }
 
-Lifetime annotations don’t change how long any of the references live. Rather,
-they describe the relationships of the lifetimes of multiple references to each
-other without affecting the lifetimes. Just as functions can accept any type
-when the signature specifies a generic type parameter, functions can accept
-references with any lifetime by specifying a generic lifetime parameter.
+lifetime annotation مدت معتبر بودن reference را عوض نمی‌کند. فقط رابطهٔ lifetime چند reference را بیان می‌کند. همان‌طور که function با generic type parameter در امضا می‌تواند هر type ی بگیرد، با generic lifetime parameter هم می‌تواند reference با lifetime های مختلف بگیرد.
 
-Lifetime annotations have a slightly unusual syntax: The names of lifetime
-parameters must start with an apostrophe (`'`) and are usually all lowercase
-and very short, like generic types. Most people use the name `'a` for the first
-lifetime annotation. We place lifetime parameter annotations after the `&` of a
-reference, using a space to separate the annotation from the reference’s type.
+syntax این annotation کمی متفاوت است. اسم lifetime parameter باید با apostrophe یعنی `'` شروع شود و معمولاً مثل generic type ها با حروف کوچک و کوتاه است. برای اولین lifetime annotation اغلب `'a` را به کار می‌برند. annotation را بعد از `&` می‌گذاریم و با یک فاصله از type مربوط به reference جدا می‌کنیم.
 
-Here are some examples—a reference to an `i32` without a lifetime parameter, a
-reference to an `i32` that has a lifetime parameter named `'a`, and a mutable
-reference to an `i32` that also has the lifetime `'a`:
+چند مثال: reference به `i32` بدون lifetime parameter، reference به `i32` با parameter به نام `'a`، و mutable reference به `i32` با همان `'a`:
 
 ```rust,ignore
 &i32        // a reference
@@ -195,28 +118,19 @@ reference to an `i32` that also has the lifetime `'a`:
 &'a mut i32 // a mutable reference with an explicit lifetime
 ```
 
-One lifetime annotation by itself doesn’t have much meaning, because the
-annotations are meant to tell Rust how generic lifetime parameters of multiple
-references relate to each other. Let’s examine how the lifetime annotations
-relate to each other in the context of the `longest` function.
+یک lifetime annotation به‌تنهایی اطلاعات زیادی نمی‌دهد. هدف این است که Rust بفهمد generic lifetime parameter های چند reference چه رابطه‌ای با هم دارند. این رابطه را با مثال `longest` بررسی می‌کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-function-signatures"></a>
 
-### In Function Signatures
+### در امضای function { #in-function-signatures }
 
-To use lifetime annotations in function signatures, we need to declare the
-generic lifetime parameters inside angle brackets between the function name and
-the parameter list, just as we did with generic type parameters.
+برای نوشتن lifetime annotation در امضا، مثل generic type parameter، آن را در angle bracket بین نام function و فهرست parameter ها اعلان می‌کنیم.
 
-We want the signature to express the following constraint: The returned
-reference will be valid as long as both of the parameters are valid. This is
-the relationship between lifetimes of the parameters and the return value.
-We’ll name the lifetime `'a` and then add it to each reference, as shown in
-Listing 10-21.
+می‌خواهیم امضا این شرط را بیان کند: reference برگشتی تا وقتی هر دو parameter معتبرند، معتبر است. این رابطهٔ lifetime ورودی‌ها و مقدار برگشتی است. lifetime را `'a` می‌نامیم و به هر reference می‌افزاییم، مثل نمونهٔ ۱۰-۲۱.
 
-<Listing number="10-21" file-name="src/main.rs" caption="The `longest` function definition specifying that all the references in the signature must have the same lifetime `'a`">
+<Listing number="10-21" file-name="src/main.rs" caption="تعریف `longest` که همهٔ reference های امضا را با lifetime به نام `'a` مشخص می‌کند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-21/src/main.rs:here}}
@@ -224,49 +138,19 @@ Listing 10-21.
 
 </Listing>
 
-This code should compile and produce the result we want when we use it with the
-`main` function in Listing 10-19.
+کد باید با function به نام `main` در نمونهٔ ۱۰-۱۹ compile شود و نتیجهٔ دلخواه را بدهد.
 
-The function signature now tells Rust that for some lifetime `'a`, the function
-takes two parameters, both of which are string slices that live at least as
-long as lifetime `'a`. The function signature also tells Rust that the string
-slice returned from the function will live at least as long as lifetime `'a`.
-In practice, it means that the lifetime of the reference returned by the
-`longest` function is the same as the smaller of the lifetimes of the values
-referred to by the function arguments. These relationships are what we want
-Rust to use when analyzing this code.
+امضا به Rust می‌گوید یک lifetime به نام `'a` داریم و هر دو parameter، string slice هایی‌اند که دست‌کم به‌اندازهٔ `'a` معتبرند. خروجی هم یک string slice است که دست‌کم تا `'a` معتبر می‌ماند. در عمل، lifetime مربوط به reference خروجی `longest` تا پایان lifetime کوتاه‌ترِ دو مقداری است که argument ها به آن‌ها اشاره می‌کنند. می‌خواهیم Rust بر همین مبنا کد را بررسی کند.
 
-Remember, when we specify the lifetime parameters in this function signature,
-we’re not changing the lifetimes of any values passed in or returned. Rather,
-we’re specifying that the borrow checker should reject any values that don’t
-adhere to these constraints. Note that the `longest` function doesn’t need to
-know exactly how long `x` and `y` will live, only that some scope can be
-substituted for `'a` that will satisfy this signature.
+نوشتن lifetime parameter در امضا، lifetime واقعی ورودی یا خروجی را تغییر نمی‌دهد. فقط به borrow checker می‌گوید هر مقداری که با شرط‌ها سازگار نیست رد شود. `longest` لازم ندارد بداند `x` و `y` دقیقاً چقدر زنده می‌مانند. کافی است محدوده‌ای پیدا شود که بتواند به‌جای `'a` بنشیند و شرط‌های امضا را برآورده کند.
 
-When annotating lifetimes in functions, the annotations go in the function
-signature, not in the function body. The lifetime annotations become part of
-the contract of the function, much like the types in the signature. Having
-function signatures contain the lifetime contract means the analysis the Rust
-compiler does can be simpler. If there’s a problem with the way a function is
-annotated or the way it is called, the compiler errors can point to the part of
-our code and the constraints more precisely. If, instead, the Rust compiler
-made more inferences about what we intended the relationships of the lifetimes
-to be, the compiler might only be able to point to a use of our code many steps
-away from the cause of the problem.
+lifetime annotation را در امضا می‌نویسیم، نه در بدنه. مثل type های امضا، این نشانه‌ها بخشی از contract مربوط به function هستند. این کار تحلیل compiler را ساده‌تر می‌کند. اگر annotation یا فراخوانی مشکل داشته باشد، compiler دقیق‌تر به کد و شرط مسئله‌دار اشاره می‌کند. اگر به‌جای آن compiler سعی می‌کرد قصد ما را حدس بزند، شاید مشکل را در محلی نشان می‌داد که چند مرحله با منشأ آن فاصله دارد.
 
-When we pass concrete references to `longest`, the concrete lifetime that is
-substituted for `'a` is the part of the scope of `x` that overlaps with the
-scope of `y`. In other words, the generic lifetime `'a` will get the concrete
-lifetime that is equal to the smaller of the lifetimes of `x` and `y`. Because
-we’ve annotated the returned reference with the same lifetime parameter `'a`,
-the returned reference will also be valid for the length of the smaller of the
-lifetimes of `x` and `y`.
+وقتی reference مشخص به `longest` می‌دهیم، به‌جای `'a` بخشی از scope مربوط به `x` و `y` قرار می‌گیرد که هم‌پوشانی دارند. یعنی lifetime کوتاه‌ترِ `x` و `y`. چون reference برگشتی را هم با `'a` نشان داده‌ایم، فقط به‌اندازهٔ lifetime کوتاه‌تر معتبر است.
 
-Let’s look at how the lifetime annotations restrict the `longest` function by
-passing in references that have different concrete lifetimes. Listing 10-22 is
-a straightforward example.
+ببینیم lifetime annotation با دادن reference هایی با lifetime متفاوت به `longest`، چه محدودیتی ایجاد می‌کند. نمونهٔ سادهٔ ۱۰-۲۲ را ببینید.
 
-<Listing number="10-22" file-name="src/main.rs" caption="Using the `longest` function with references to `String` values that have different concrete lifetimes">
+<Listing number="10-22" file-name="src/main.rs" caption="استفاده از `longest` با reference به مقدارهای `String` که lifetime متفاوت دارند">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-22/src/main.rs:here}}
@@ -274,21 +158,11 @@ a straightforward example.
 
 </Listing>
 
-In this example, `string1` is valid until the end of the outer scope, `string2`
-is valid until the end of the inner scope, and `result` references something
-that is valid until the end of the inner scope. Run this code and you’ll see
-that the borrow checker approves; it will compile and print `The longest string
-is long string is long`.
+در این مثال، `string1` تا پایان scope بیرونی و `string2` تا پایان scope داخلی معتبر است. `result` به چیزی اشاره دارد که تا پایان scope داخلی معتبر است. کد را اجرا کنید. borrow checker آن را می‌پذیرد و برنامه `The longest string is long string is long` را چاپ می‌کند.
 
-Next, let’s try an example that shows that the lifetime of the reference in
-`result` must be the smaller lifetime of the two arguments. We’ll move the
-declaration of the `result` variable outside the inner scope but leave the
-assignment of the value to the `result` variable inside the scope with
-`string2`. Then, we’ll move the `println!` that uses `result` to outside the
-inner scope, after the inner scope has ended. The code in Listing 10-23 will
-not compile.
+با مثال دیگری ببینیم که lifetime مربوط به reference درون `result` باید برابر lifetime کوتاه‌ترِ دو argument باشد. اعلان `result` را از scope داخلی بیرون می‌بریم، اما مقداردهی‌اش را در همان scope کنار `string2` نگه می‌داریم. بعد `println!` را که از `result` استفاده می‌کند به پس از پایان scope داخلی منتقل می‌کنیم. نمونهٔ ۱۰-۲۳ compile نمی‌شود.
 
-<Listing number="10-23" file-name="src/main.rs" caption="Attempting to use `result` after `string2` has gone out of scope">
+<Listing number="10-23" file-name="src/main.rs" caption="تلاش برای استفاده از `result` بعد از خروج `string2` از scope">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/src/main.rs:here}}
@@ -296,30 +170,17 @@ not compile.
 
 </Listing>
 
-When we try to compile this code, we get this error:
+وقتی compile می‌کنیم، این خطا را می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/output.txt}}
 ```
 
-The error shows that for `result` to be valid for the `println!` statement,
-`string2` would need to be valid until the end of the outer scope. Rust knows
-this because we annotated the lifetimes of the function parameters and return
-values using the same lifetime parameter `'a`.
+خطا نشان می‌دهد برای اینکه `result` هنگام `println!` معتبر باشد، `string2` باید تا پایان scope بیرونی معتبر بماند. Rust این را از آنجا می‌داند که lifetime مربوط به parameter ها و مقدار برگشتی را با همان lifetime parameter به نام `'a` نشان داده‌ایم.
 
-As humans, we can look at this code and see that `string1` is longer than
-`string2`, and therefore, `result` will contain a reference to `string1`.
-Because `string1` has not gone out of scope yet, a reference to `string1` will
-still be valid for the `println!` statement. However, the compiler can’t see
-that the reference is valid in this case. We’ve told Rust that the lifetime of
-the reference returned by the `longest` function is the same as the smaller of
-the lifetimes of the references passed in. Therefore, the borrow checker
-disallows the code in Listing 10-23 as possibly having an invalid reference.
+ما با نگاه به مقدارها می‌بینیم `string1` از `string2` بلندتر است. پس `result` به `string1` اشاره خواهد کرد. `string1` هنوز از scope بیرون نرفته، پس reference اش در `println!` معتبر خواهد بود. ولی compiler این مورد را تشخیص نمی‌دهد. در امضا گفته‌ایم lifetime برگشتی از `longest` برابر lifetime کوتاه‌ترِ reference های ورودی است. در نتیجه borrow checker نمونهٔ ۱۰-۲۳ را به‌خاطر احتمال reference نامعتبر رد می‌کند.
 
-Try designing more experiments that vary the values and lifetimes of the
-references passed in to the `longest` function and how the returned reference
-is used. Make hypotheses about whether or not your experiments will pass the
-borrow checker before you compile; then, check to see if you’re right!
+خودتان آزمایش‌های بیشتری بسازید و مقدار، lifetime مربوط به reference های ورودی `longest` و محل استفاده از reference خروجی را عوض کنید. قبل از compile حدس بزنید borrow checker کدام آزمایش را می‌پذیرد. بعد نتیجه را بررسی کنید.
 
 {{#quiz ../quizzes/ch10-03-lifetimes-sec1.toml}}
 
@@ -327,13 +188,9 @@ borrow checker before you compile; then, check to see if you’re right!
 
 <a id="thinking-in-terms-of-lifetimes"></a>
 
-### Relationships
+### رابطهٔ lifetime ها { #relationships }
 
-The way in which you need to specify lifetime parameters depends on what your
-function is doing. For example, if we changed the implementation of the
-`longest` function to always return the first parameter rather than the longest
-string slice, we wouldn’t need to specify a lifetime on the `y` parameter. The
-following code will compile:
+نحوهٔ اعلان lifetime parameter به کاری که function انجام می‌دهد بستگی دارد. مثلاً اگر `longest` همیشه به‌جای بلندترین string slice، parameter اول را بدهد، لازم نیست lifetime ورودی `y` را مشخص کنیم. کد زیر compile می‌شود:
 
 <Listing file-name="src/main.rs">
 
@@ -343,17 +200,9 @@ following code will compile:
 
 </Listing>
 
-We’ve specified a lifetime parameter `'a` for the parameter `x` and the return
-type, but not for the parameter `y`, because the lifetime of `y` does not have
-any relationship with the lifetime of `x` or the return value.
+lifetime parameter به نام `'a` را برای `x` و return type مشخص کرده‌ایم، ولی برای `y` نه، چون lifetime آن هیچ ارتباطی با lifetime مربوط به `x` یا خروجی ندارد.
 
-When returning a reference from a function, the lifetime parameter for the
-return type needs to match the lifetime parameter for one of the parameters. If
-the reference returned does _not_ refer to one of the parameters, it must refer
-to a value created within this function. However, this would be a dangling
-reference because the value will go out of scope at the end of the function.
-Consider this attempted implementation of the `longest` function that won’t
-compile:
+اگر از function یک reference برگردانیم، lifetime parameter مربوط به return type باید با lifetime parameter یکی از ورودی‌ها جور باشد. اگر reference به یکی از ورودی‌ها اشاره نکند و به مقداری اشاره کند که داخل function ساخته شده است، dangling می‌شود، چون مقدار در پایان function از scope خارج می‌شود. پیاده‌سازی زیر از `longest` به همین دلیل compile نمی‌شود:
 
 <Listing file-name="src/main.rs">
 
@@ -363,40 +212,25 @@ compile:
 
 </Listing>
 
-Here, even though we’ve specified a lifetime parameter `'a` for the return
-type, this implementation will fail to compile because the return value
-lifetime is not related to the lifetime of the parameters at all. Here is the
-error message we get:
+با اینکه return type را با lifetime parameter به نام `'a` مشخص کرده‌ایم، این نسخه compile نمی‌شود چون lifetime خروجی به lifetime ورودی‌ها ربطی ندارد. پیام خطا این است:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-09-unrelated-lifetime/output.txt}}
 ```
 
-The problem is that `result` goes out of scope and gets cleaned up at the end
-of the `longest` function. We’re also trying to return a reference to `result`
-from the function. There is no way we can specify lifetime parameters that
-would change the dangling reference, and Rust won’t let us create a dangling
-reference. In this case, the best fix would be to return an owned data type
-rather than a reference so that the calling function is then responsible for
-cleaning up the value.
+مشکل این است که `result` در پایان `longest` از scope خارج و پاک‌سازی می‌شود. در عین حال تلاش می‌کنیم reference به همان `result` را برگردانیم. هیچ lifetime parameter ی این reference بی‌اعتبار را معتبر نمی‌کند و Rust اجازهٔ ساختنش را نمی‌دهد. راه بهتر این است که به‌جای reference، خود مقدار را با ownership برگردانیم تا کد فراخواننده مسئول پاک‌سازی آن باشد.
 
-Ultimately, lifetime syntax is about connecting the lifetimes of various
-parameters and return values of functions. Once they’re connected, Rust has
-enough information to allow memory-safe operations and disallow operations that
-would create dangling pointers or otherwise violate memory safety.
+در نهایت، syntax مربوط به lifetime رابطهٔ lifetime ورودی‌ها و مقدار برگشتی function را مشخص می‌کند. با دانستن این رابطه، Rust می‌تواند کارهای سازگار با memory safety را بپذیرد و کارهایی را که dangling pointer می‌سازند یا ایمنی حافظه را نقض می‌کنند رد کند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-struct-definitions"></a>
 
-### In Struct Definitions
+### در تعریف struct { #in-struct-definitions }
 
-So far, the structs we’ve defined all hold owned types. We can define structs
-to hold references, but in that case, we would need to add a lifetime
-annotation on every reference in the struct’s definition. Listing 10-24 has a
-struct named `ImportantExcerpt` that holds a string slice.
+struct هایی که تا اینجا تعریف کرده‌ایم، مالک مقدارهایشان هستند. می‌توانیم struct ی بسازیم که reference نگه دارد، اما در آن صورت برای هر reference در تعریف آن به lifetime annotation نیاز داریم. نمونهٔ ۱۰-۲۴ یک string slice را در struct به نام `ImportantExcerpt` نگه می‌دارد.
 
-<Listing number="10-24" file-name="src/main.rs" caption="A struct that holds a reference, requiring a lifetime annotation">
+<Listing number="10-24" file-name="src/main.rs" caption="struct که یک reference نگه می‌دارد و به lifetime annotation نیاز دارد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-24/src/main.rs}}
@@ -404,28 +238,15 @@ struct named `ImportantExcerpt` that holds a string slice.
 
 </Listing>
 
-This struct has the single field `part` that holds a string slice, which is a
-reference. As with generic data types, we declare the name of the generic
-lifetime parameter inside angle brackets after the name of the struct so that
-we can use the lifetime parameter in the body of the struct definition. This
-annotation means an instance of `ImportantExcerpt` can’t outlive the reference
-it holds in its `part` field.
+این struct یک field به نام `part` دارد که string slice، یعنی یک reference، نگه می‌دارد. مانند generic data type، نام generic lifetime parameter را بعد از نام struct درون angle bracket اعلان می‌کنیم تا در بدنهٔ تعریف به کار ببریم. این annotation می‌گوید instance از `ImportantExcerpt` نمی‌تواند بیشتر از reference داخل `part` معتبر بماند.
 
-The `main` function here creates an instance of the `ImportantExcerpt` struct
-that holds a reference to the first sentence of the `String` owned by the
-variable `novel`. The data in `novel` exists before the `ImportantExcerpt`
-instance is created. In addition, `novel` doesn’t go out of scope until after
-the `ImportantExcerpt` goes out of scope, so the reference in the
-`ImportantExcerpt` instance is valid.
+`main` یک instance از `ImportantExcerpt` می‌سازد که به نخستین جملهٔ `String` متعلق به `novel` اشاره می‌کند. دادهٔ `novel` قبل از ساخت instance وجود دارد و بعد از خروج instance از scope هم هنوز معتبر است. بنابراین reference معتبر می‌ماند.
 
-### Lifetime Elision
+### lifetime elision { #lifetime-elision }
 
-You’ve learned that every reference has a lifetime and that you need to specify
-lifetime parameters for functions or structs that use references. However, we
-had a function in Listing 4-9, shown again in Listing 10-25, that compiled
-without lifetime annotations.
+یاد گرفتید هر reference یک lifetime دارد و برای function یا struct دارای reference، lifetime parameter مشخص می‌کنیم. با این‌همه نمونه‌ای که در ۴-۹ نوشته بودیم و در ۱۰-۲۵ دوباره نشان می‌دهیم، بدون lifetime annotation هم compile می‌شد.
 
-<Listing number="10-25" file-name="src/lib.rs" caption="A function we defined in Listing 4-9 that compiled without lifetime annotations, even though the parameter and return type are references">
+<Listing number="10-25" file-name="src/lib.rs" caption="function از نمونهٔ ۴-۹ که حتی با parameter و return type از جنس reference، بدون lifetime annotation compile شد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-25/src/main.rs:here}}
@@ -433,223 +254,132 @@ without lifetime annotations.
 
 </Listing>
 
-The reason this function compiles without lifetime annotations is historical:
-In early versions (pre-1.0) of Rust, this code wouldn’t have compiled, because
-every reference needed an explicit lifetime. At that time, the function
-signature would have been written like this:
+دلیلش به تاریخ Rust برمی‌گردد. در نسخه‌های پیش از ۱٫۰، این کد compile نمی‌شد چون هر reference به lifetime صریح نیاز داشت. امضا آن موقع به این شکل نوشته می‌شد:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-After writing a lot of Rust code, the Rust team found that Rust programmers
-were entering the same lifetime annotations over and over in particular
-situations. These situations were predictable and followed a few deterministic
-patterns. The developers programmed these patterns into the compiler’s code so
-that the borrow checker could infer the lifetimes in these situations and
-wouldn’t need explicit annotations.
+تیم Rust بعد از نوشتن کدهای زیادی دید برنامه‌نویس‌ها در موقعیت‌های مشخص مدام همان lifetime annotation را تکرار می‌کنند. این حالت‌ها پیش‌بینی‌پذیر و تابع چند الگوی قطعی بودند. توسعه‌دهنده‌ها الگوها را در compiler گذاشتند تا borrow checker در آن حالت‌ها خودش lifetime را بفهمد و annotation صریح لازم نباشد.
 
-This piece of Rust history is relevant because it’s possible that more
-deterministic patterns will emerge and be added to the compiler. In the future,
-even fewer lifetime annotations might be required.
+این بخش از تاریخ مهم است چون ممکن است در آینده الگوهای بیشتری به compiler اضافه شود و annotation کمتری لازم باشد.
 
-The patterns programmed into Rust’s analysis of references are called the
-_lifetime elision rules_. These aren’t rules for programmers to follow; they’re
-a set of particular cases that the compiler will consider, and if your code
-fits these cases, you don’t need to write the lifetimes explicitly.
+به این الگوها _lifetime elision rules_ می‌گویند. قانون‌هایی نیستند که برنامه‌نویس باید رعایت کند. مجموعه‌ای از موارد مشخص‌اند که compiler بررسی می‌کند. اگر کد با آن‌ها جور باشد، لازم نیست lifetime را صریح بنویسید.
 
-The elision rules don’t provide full inference. If there is still ambiguity
-about what lifetimes the references have after Rust applies the rules, the
-compiler won’t guess what the lifetime of the remaining references should be.
-Instead of guessing, the compiler will give you an error that you can resolve
-by adding the lifetime annotations.
+این قانون‌ها نمی‌توانند همهٔ lifetime ها را حدس بزنند. اگر بعد از اجرای آن‌ها هنوز رابطهٔ lifetime بعضی reference ها مبهم باشد، compiler به‌جای حدس زدن خطا می‌دهد. با اضافه کردن annotation می‌توانید آن را رفع کنید.
 
-Lifetimes on function or method parameters are called _input lifetimes_, and
-lifetimes on return values are called _output lifetimes_.
+lifetime روی parameter های function یا method، _input lifetime_ است. lifetime مربوط به مقدار برگشتی، _output lifetime_ است.
 
-The compiler uses three rules to figure out the lifetimes of the references
-when there aren’t explicit annotations. The first rule applies to input
-lifetimes, and the second and third rules apply to output lifetimes. If the
-compiler gets to the end of the three rules and there are still references for
-which it can’t figure out lifetimes, the compiler will stop with an error.
-These rules apply to `fn` definitions as well as `impl` blocks.
+compiler سه قاعده دارد تا بدون annotation صریح، lifetime مربوط به reference ها را تعیین کند. قاعدهٔ اول برای input lifetime و قاعده‌های دوم و سوم برای output lifetime هستند. اگر بعد از هر سه هنوز lifetime بعضی reference ها نامشخص باشد، compiler متوقف می‌شود و خطا می‌دهد. قاعده‌ها هم برای تعریف `fn` و هم برای block از نوع `impl` معتبرند.
 
 <!-- BEGIN INTERVENTION: d03748df-8dcf-4ec8-bd30-341927544665 -->
-The first rule is that the compiler assigns a different lifetime parameter to each lifetime in each input type. References like `&'_ i32` need a lifetime parameter, and structures like `ImportantExcerpt<'_>` need a lifetime parameter. For example:
-* The function `fn foo(x: &i32)` would get one lifetime parameter and become `fn foo<'a>(x: &'a i32)`. 
-* The function `fn foo(x: &i32, y: &i32)` would get two lifetime parameters and become `fn foo<'a, 'b>(x: &'a i32, y: &'b i32)`.
-* The function `fn foo(x: &ImportantExcerpt)` would get two lifetime parameters and become `fn foo<'a, 'b>(x: &'a ImportantExcerpt<'b>)`.
+قاعدهٔ اول: compiler برای هر lifetime در type های ورودی، یک lifetime parameter جدا می‌گذارد. reference هایی مثل `&'_ i32` و struct هایی مثل `ImportantExcerpt<'_>` به lifetime parameter نیاز دارند. چند مثال:
+* `fn foo(x: &i32)` یک lifetime parameter می‌گیرد و می‌شود `fn foo<'a>(x: &'a i32)`.
+* `fn foo(x: &i32, y: &i32)` دو lifetime parameter می‌گیرد و می‌شود `fn foo<'a, 'b>(x: &'a i32, y: &'b i32)`.
+* `fn foo(x: &ImportantExcerpt)` دو lifetime parameter می‌گیرد و می‌شود `fn foo<'a, 'b>(x: &'a ImportantExcerpt<'b>)`.
 <!-- END INTERVENTION -->
 
-The second rule is that, if there is exactly one input lifetime parameter, that
-lifetime is assigned to all output lifetime parameters: `fn foo<'a>(x: &'a i32)
--> &'a i32`.
+قاعدهٔ دوم: اگر دقیقاً یک input lifetime parameter داشته باشیم، همهٔ output lifetime parameter ها همان lifetime را می‌گیرند: `fn foo<'a>(x: &'a i32) -> &'a i32`.
 
-The third rule is that, if there are multiple input lifetime parameters, but
-one of them is `&self` or `&mut self` because this is a method, the lifetime of
-`self` is assigned to all output lifetime parameters. This third rule makes
-methods much nicer to read and write because fewer symbols are necessary.
+قاعدهٔ سوم: اگر چند input lifetime parameter باشد و یکی از parameter ها `&self` یا `&mut self` باشد، یعنی در method هستیم، همهٔ output lifetime parameter ها lifetime مربوط به `self` را می‌گیرند. این قاعده نوشتن و خواندن method را راحت‌تر می‌کند چون نشانهٔ کمتری لازم است.
 
-Let’s pretend we’re the compiler. We’ll apply these rules to figure out the
-lifetimes of the references in the signature of the `first_word` function in
-Listing 10-25. The signature starts without any lifetimes associated with the
-references:
+فرض کنیم compiler هستیم. این قاعده‌ها را روی امضای `first_word` در نمونهٔ ۱۰-۲۵ اجرا می‌کنیم. امضای اولیه هیچ lifetime ای برای reference ها ندارد:
 
 ```rust,ignore
 fn first_word(s: &str) -> &str {
 ```
 
-Then, the compiler applies the first rule, which specifies that each parameter
-gets its own lifetime. We’ll call it `'a` as usual, so now the signature is
-this:
+compiler طبق قاعدهٔ اول به هر parameter، lifetime خودش را می‌دهد. طبق معمول نامش را `'a` می‌گذاریم. حالا امضا این است:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &str {
 ```
 
-The second rule applies because there is exactly one input lifetime. The second
-rule specifies that the lifetime of the one input parameter gets assigned to
-the output lifetime, so the signature is now this:
+قاعدهٔ دوم برقرار است چون دقیقاً یک input lifetime داریم. همان lifetime ورودی به خروجی هم داده می‌شود. امضا حالا به این شکل است:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-Now all the references in this function signature have lifetimes, and the
-compiler can continue its analysis without needing the programmer to annotate
-the lifetimes in this function signature.
+حالا همهٔ reference های امضا lifetime دارند و compiler می‌تواند بدون annotation برنامه‌نویس، تحلیل را ادامه دهد.
 
-Let’s look at another example, this time using the `longest` function that had
-no lifetime parameters when we started working with it in Listing 10-20:
+این بار به `longest` برگردیم که در نمونهٔ ۱۰-۲۰ هیچ lifetime parameter ی نداشت:
 
 ```rust,ignore
 fn longest(x: &str, y: &str) -> &str {
 ```
 
-Let’s apply the first rule: Each parameter gets its own lifetime. This time we
-have two parameters instead of one, so we have two lifetimes:
+طبق قاعدهٔ اول، هر parameter یک lifetime جدا می‌گیرد. اینجا دو parameter داریم، پس دو lifetime خواهیم داشت:
 
 ```rust,ignore
 fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
 ```
 
-You can see that the second rule doesn’t apply, because there is more than one
-input lifetime. The third rule doesn’t apply either, because `longest` is a
-function rather than a method, so none of the parameters are `self`. After
-working through all three rules, we still haven’t figured out what the return
-type’s lifetime is. This is why we got an error trying to compile the code in
-Listing 10-20: The compiler worked through the lifetime elision rules but still
-couldn’t figure out all the lifetimes of the references in the signature.
+قاعدهٔ دوم برقرار نیست چون چند input lifetime داریم. قاعدهٔ سوم هم برقرار نیست، چون `longest` یک function است و هیچ parameter ی `self` نیست. بعد از هر سه قاعده هنوز lifetime مربوط به return type روشن نشده است. برای همین در نمونهٔ ۱۰-۲۰ خطای compile گرفتیم. compiler همهٔ قاعده‌های lifetime elision را بررسی کرد ولی نتوانست lifetime همهٔ reference های امضا را پیدا کند.
 
-Because the third rule really only applies in method signatures, we’ll look at
-lifetimes in that context next to see why the third rule means we don’t have to
-annotate lifetimes in method signatures very often.
+قاعدهٔ سوم مخصوص امضای method است. بعدی lifetime در همین موقعیت را می‌بینیم تا روشن شود چرا معمولاً در امضای method لازم نیست annotation بنویسیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-method-definitions"></a>
 
-### In Method Definitions
+### در تعریف method { #in-method-definitions }
 
-When we implement methods on a struct with lifetimes, we use the same syntax as
-that of generic type parameters, as shown in Listing 10-11. Where we declare
-and use the lifetime parameters depends on whether they’re related to the
-struct fields or the method parameters and return values.
+برای پیاده‌سازی method روی struct دارای lifetime، از syntax مربوط به generic type parameter استفاده می‌کنیم که در نمونهٔ ۱۰-۱۱ دیدیم. جای اعلان و استفاده از lifetime parameter به این بستگی دارد که به field مربوط است یا به parameter و خروجی method.
 
-Lifetime names for struct fields always need to be declared after the `impl`
-keyword and then used after the struct’s name because those lifetimes are part
-of the struct’s type.
+lifetime مربوط به field باید همیشه پس از keyword به نام `impl` اعلان شود و بعد از نام struct بیاید، چون بخشی از type مربوط به struct است.
 
-In method signatures inside the `impl` block, references might be tied to the
-lifetime of references in the struct’s fields, or they might be independent. In
-addition, the lifetime elision rules often make it so that lifetime annotations
-aren’t necessary in method signatures. Let’s look at some examples using the
-struct named `ImportantExcerpt` that we defined in Listing 10-24.
+در امضای method های block از نوع `impl`، lifetime مربوط به reference ممکن است به lifetime مربوط به field های struct وصل باشد یا مستقل باشد. قاعده‌های lifetime elision هم معمولاً annotation در امضا را غیرضروری می‌کنند. چند مثال با همان `ImportantExcerpt` نمونهٔ ۱۰-۲۴ را ببینیم.
 
-First, we’ll use a method named `level` whose only parameter is a reference to
-`self` and whose return value is an `i32`, which is not a reference to anything:
+اول method به نام `level` را می‌نویسیم. تنها parameter آن یک reference به `self` است و خروجی یک `i32` است که reference نیست:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:1st}}
 ```
 
-The lifetime parameter declaration after `impl` and its use after the type name
-are required, but because of the first elision rule, we’re not required to
-annotate the lifetime of the reference to `self`.
+اعلان lifetime بعد از `impl` و استفادهٔ آن بعد از نام type ضروری است، ولی طبق قاعدهٔ اول لازم نیست lifetime مربوط به reference به `self` را annotate کنیم.
 
-Here is an example where the third lifetime elision rule applies:
+نمونه‌ای که قاعدهٔ سوم در آن برقرار است:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:3rd}}
 ```
 
-There are two input lifetimes, so Rust applies the first lifetime elision rule
-and gives both `&self` and `announcement` their own lifetimes. Then, because
-one of the parameters is `&self`, the return type gets the lifetime of `&self`,
-and all lifetimes have been accounted for.
+دو input lifetime داریم. Rust طبق قاعدهٔ اول به `&self` و `announcement` هرکدام lifetime جدا می‌دهد. بعد چون یکی از parameter ها `&self` است، return type هم lifetime آن را می‌گیرد. حالا همهٔ lifetime ها مشخص‌اند.
 
-### The Static Lifetime
+### lifetime به نام `'static` { #the-static-lifetime }
 
-One special lifetime we need to discuss is `'static`, which denotes that the
-affected reference _can_ live for the entire duration of the program. All
-string literals have the `'static` lifetime, which we can annotate as follows:
+یک lifetime ویژه داریم: `'static`. یعنی reference موردنظر *می‌تواند* در کل مدت اجرای برنامه معتبر بماند. همهٔ string literal ها lifetime به نام `'static` دارند. می‌توانیم آن را این‌طور بنویسیم:
 
 ```rust
 let s: &'static str = "I have a static lifetime.";
 ```
 
-The text of this string is stored directly in the program’s binary, which is
-always available. Therefore, the lifetime of all string literals is `'static`.
+متن string در خود binary برنامه ذخیره شده و همیشه در دسترس است. برای همین lifetime همهٔ string literal ها `'static` است.
 
-You might see suggestions in error messages to use the `'static` lifetime. But
-before specifying `'static` as the lifetime for a reference, think about
-whether or not the reference you have actually lives the entire lifetime of
-your program, and whether you want it to. Most of the time, an error message
-suggesting the `'static` lifetime results from attempting to create a dangling
-reference or a mismatch of the available lifetimes. In such cases, the solution
-is to fix those problems, not to specify the `'static` lifetime.
+ممکن است در پیام خطا پیشنهاد استفاده از `'static` ببینید. پیش از نوشتنش بررسی کنید آیا reference واقعاً می‌تواند تمام مدت اجرای برنامه معتبر باشد و آیا اصلاً چنین رفتاری می‌خواهید. این پیشنهاد اغلب از تلاش برای ساخت dangling reference یا ناهماهنگی lifetime ها می‌آید. آن‌وقت باید مشکل اصلی را حل کنید، نه اینکه صرفاً `'static` بنویسید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
-## Generic Type Parameters, Trait Bounds, and Lifetimes
+## generic type parameter، trait bound و lifetime در کنار هم { #generic-type-parameters-trait-bounds-and-lifetimes }
 
-Let’s briefly look at the syntax of specifying generic type parameters, trait
-bounds, and lifetimes all in one function!
+کوتاه ببینیم چطور generic type parameter، trait bound و lifetime را در یک function بنویسیم.
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-11-generics-traits-and-lifetimes/src/main.rs:here}}
 ```
 
-This is the `longest` function from Listing 10-21 that returns the longer of
-two string slices. But now it has an extra parameter named `ann` of the generic
-type `T`, which can be filled in by any type that implements the `Display`
-trait as specified by the `where` clause. This extra parameter will be printed
-using `{}`, which is why the `Display` trait bound is necessary. Because
-lifetimes are a type of generic, the declarations of the lifetime parameter
-`'a` and the generic type parameter `T` go in the same list inside the angle
-brackets after the function name.
+این همان `longest` نمونهٔ ۱۰-۲۱ است که بلندترین string slice را می‌دهد، ولی یک parameter اضافه به نام `ann` و از generic type به نام `T` دارد. طبق clause از نوع `where`، هر type ی که `Display` را پیاده کرده باشد می‌تواند جای آن بیاید. چون parameter اضافه را با `{}` چاپ می‌کنیم، trait bound به نام `Display` لازم است. lifetime هم نوعی generic است، پس اعلان `'a` و generic type parameter به نام `T` هر دو در یک فهرست داخل angle bracket بعد از نام function می‌آیند.
 
 {{#quiz ../quizzes/ch10-03-lifetimes-sec2.toml}}
 
-### Summary
+### جمع‌بندی { #summary }
 
-We covered a lot in this chapter! Now that you know about generic type
-parameters, traits and trait bounds, and generic lifetime parameters, you’re
-ready to write code without repetition that works in many different situations.
-Generic type parameters let you apply the code to different types. Traits and
-trait bounds ensure that even though the types are generic, they’ll have the
-behavior the code needs. You learned how to use lifetime annotations to ensure
-that this flexible code won’t have any dangling references. And all of this
-analysis happens at compile time, which doesn’t affect runtime performance!
+در این فصل موضوع‌های زیادی دیدیم. با generic type parameter می‌توانید بدون تکرار، کدی بنویسید که روی چند type کار کند. trait و trait bound تضمین می‌کنند این type ها رفتار موردنیاز کد را داشته باشند. با lifetime annotation هم مطمئن می‌شویم این کد انعطاف‌پذیر dangling reference نمی‌سازد. همهٔ این تحلیل در compile time انجام می‌شود و اثری بر کارایی در runtime ندارد.
 
-Believe it or not, there is much more to learn on the topics we discussed in
-this chapter: Chapter 18 discusses trait objects, which are another way to use
-traits. There are also more complex scenarios involving lifetime annotations
-that you will only need in very advanced scenarios; for those, you should read
-the [Rust Reference][reference]. But next, you’ll learn how to write tests in
-Rust so that you can make sure your code is working the way it should.
+هنوز چیزهای بیشتری برای یادگیری هست. فصل ۱۸ trait object را نشان می‌دهد که راه دیگری برای استفاده از trait است. برای حالت‌های پیچیده‌تر lifetime annotation که فقط در موقعیت‌های پیشرفته لازم می‌شوند، [Rust Reference][reference] را بخوانید. در فصل بعد test می‌نویسیم تا مطمئن شویم برنامه همان‌طور که می‌خواهیم کار می‌کند.
 
 [references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
 [lifetime-permissions]: ch04-02-references-and-borrowing.html#permissions-are-returned-at-the-end-of-a-references-lifetime

@@ -1,73 +1,19 @@
 [[questions]]
 id = "53cb3740-2962-4379-a25f-a65e72812a95"
 type = "Tracing"
-prompt.program = """
-use std::thread;
-fn main() {
-    let mut n = 1;
-    let t = thread::spawn(move || {
-        n = n + 1;
-        thread::spawn(move || {
-            n = n + 1;
-        })
-    });
-    n = n + 1;
-    t.join().unwrap().join().unwrap();
-    println!("{n}");
-}
-"""
+prompt.program = "use std::thread;\nfn main() {\n    let mut n = 1;\n    let t = thread::spawn(move || {\n        n = n + 1;\n        thread::spawn(move || {\n            n = n + 1;\n        })\n    });\n    n = n + 1;\n    t.join().unwrap().join().unwrap();\n    println!(\"{n}\");\n}\n"
 answer.doesCompile = true
 answer.stdout = "2"
-context = """
-The `move` keyword causes `n` to be copied into the closure, so the assignments
-`n = n + 1` within `thread::spawn` have no effect on the outer `n`.
-"""
+context = "با `move`، مقدار `n` داخل closure کپی می‌شود. پس assignment به شکل `n = n + 1` در `thread::spawn` روی `n` بیرونی اثری ندارد."
 
 [[questions]]
 id = "c2a84e6d-8143-4944-bf20-b00e49144ac9"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider this example from the text where a vector is improperly captured by a thread:
-
-```
-use std::thread;
-
-fn main() {
-    let v = vec![1, 2, 3];
-
-    let handle = thread::spawn(|| {
-        println!("Here's a vector: {:?}", v);
-    });
-
-    handle.join().unwrap();
-}
-```
-
-The Rust compiler includes this diagnostic:
-
-```text
-note: function requires argument type to outlive `'static`
- --> src/main.rs:6:18
-  |
-6 |       let handle = thread::spawn(|| {
-  |  __________________^
-7 | |         println!("Here's a vector: {:?}", v);
-8 | |     });
-  | |______^
-```
-
-Recall that `'static` is the lifetime of references that are valid for the entire program's duration.
-
-Which of the following best describes the note "function requires argument type to outlive `'static`"?
-"""
-answer.answer = "Rust doesn't know how long a thread will run, so the thread's captures must live forever"
+prompt.prompt = "در این مثال، یک vector به‌روش نادرست در thread گرفته شده است.\n\n```\nuse std::thread;\n\nfn main() {\n    let v = vec![1, 2, 3];\n\n    let handle = thread::spawn(|| {\n        println!(\"Here's a vector: {:?}\", v);\n    });\n\n    handle.join().unwrap();\n}\n```\n\ncompiler این پیام را نشان می‌دهد.\n\n```text\nnote: function requires argument type to outlive `'static`\n --> src/main.rs:6:18\n  |\n6 |       let handle = thread::spawn(|| {\n  |  __________________^\n7 | |         println!(\"Here's a vector: {:?}\", v);\n8 | |     });\n  | |______^\n```\n\nبه یاد بیاورید که `'static`، lifetime مربوط به referenceهایی است که در تمام مدت برنامه معتبرند. منظور از پیام \"function requires argument type to outlive `'static`\" چیست؟"
 prompt.distractors = [
-    "The closure passed to `thread::spawn` is not allowed to take any arguments",
-    "The vector `v` contains values that do not outlive `'static`",
-    "A closure may only capture string constants of type `&'static str`"
+  "closure فرستاده‌شده به `thread::spawn` اجازه ندارد argument بگیرد.",
+  "vector به نام `v` مقدارهایی دارد که lifetimeشان از `'static` بیشتر نیست.",
+  "closure فقط می‌تواند constantهای string از نوع `&'static str` را بگیرد."
 ]
-context = """
-If a closure captures a reference to a value that lived less than `'static`, it's possible that the thread would live 
-longer than the value and violate memory safety. Note that [`thread::scope`](https://doc.rust-lang.org/std/thread/fn.scope.html) 
-can be used to allow threads to capture non-static references by statically limiting the lifetime of the thread.
-"""
+answer.answer = "Rust نمی‌داند thread چقدر طول می‌کشد، پس referenceهایی که thread می‌گیرد باید در تمام مدت برنامه معتبر باشند."
+context = "اگر closure یک reference به مقداری با lifetime کوتاه‌تر از `'static` بگیرد، احتمال دارد thread از داده بیشتر زنده بماند و memory safety نقض شود. [`thread::scope`](https://doc.rust-lang.org/std/thread/fn.scope.html) با محدود کردن lifetime مربوط به thread، اجازه می‌دهد reference با lifetime غیر-static هم بگیرد."

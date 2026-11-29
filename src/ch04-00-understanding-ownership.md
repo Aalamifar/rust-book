@@ -1,7 +1,3 @@
-# Understanding Ownership
+# آشنایی با ownership { #understanding-ownership }
 
-Ownership is Rust’s most unique feature and has deep implications for the rest
-of the language. It enables Rust to make memory safety guarantees without
-needing a garbage collector, so it’s important to understand how ownership
-works. In this chapter, we’ll talk about ownership as well as several related
-features: borrowing, slices, and how Rust lays data out in memory.
+ویژگی ownership یکی از تفاوت‌های اصلی Rust با زبان‌های دیگر است و روی بخش‌های زیادی از زبان اثر می‌گذارد. ownership مشخص می‌کند کدام بخش برنامه مسئول یک مقدار است و آن مقدار تا چه زمانی معتبر می‌ماند. به کمک همین قواعد، Rust می‌تواند بدون garbage collector ایمنی حافظه را تضمین کند. در این فصل می‌بینیم ownership و مفاهیم نزدیک به آن، مثل borrowing و slice، چطور کار می‌کنند و Rust داده‌ها را چطور در حافظه قرار می‌دهد.

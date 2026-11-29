@@ -13,9 +13,7 @@ fn main() {
 """
 answer.doesCompile = true
 answer.stdout = "1"
-context = """
-The statement `x += 2` only affects the shadowed `x` inside the inner curly braces, not the outer `x` on line 2.
-"""
+context = "statement به شکل `x += 2` فقط روی `x` داخل آکولادهای داخلی اثر دارد. `x` بیرونی در خط ۲ تغییر نمی‌کند."
 
 [[questions]]
 id = "15b9d091-3b09-49fe-a472-ba6c0f69e4e0"
@@ -29,6 +27,4 @@ fn main() {
 """
 answer.doesCompile = false
 answer.lineNumber = 3
-context = """
-A variable cannot be assigned to a value of a different type than its original type.
-"""
+context = "مقدار تازه‌ای که به variable می‌دهید باید از همان type اولیه باشد."

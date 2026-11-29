@@ -1,38 +1,18 @@
 [[questions]]
 id = "5d774a01-8604-4386-8d81-498496ccd96c"
 type = "MultipleChoice"
-prompt.prompt = """
-Which of the following best describes the difference between the stack and the heap?
-"""
-answer.answer = "The stack holds data associated with a specific function, while the heap holds data that can outlive a function"
-prompt.distractors = [ 
-  "The stack can hold pointers to data stored on the heap, while the heap only holds data without pointers",
-  "The stack holds immutable data, while the heap holds mutable data.",
-  "The stack holds copyable data, while the heap holds uncopyable data."
+prompt.prompt = "فرق stack و heap را کدام گزینه بهتر توضیح می‌دهد؟"
+prompt.distractors = [
+  "stack می‌تواند pointer به دادهٔ روی heap داشته باشد، ولی heap فقط داده‌های بدون pointer را نگه می‌دارد.",
+  "stack فقط دادهٔ immutable و heap فقط دادهٔ mutable نگه می‌دارد.",
+  "stack دادهٔ قابل‌کپی و heap دادهٔ غیرقابل‌کپی نگه می‌دارد."
 ]
-context = """
-Frames in the stack are associated with a specific function, and are deallocated when the function returns.
-Data on the heap can live indefinitely. Note that both stack and heap data can be mutable and can be copyable. The heap is allowed to
-contain pointers (even to the stack, as we will see later).
-"""
+answer.answer = "stack داده‌های مربوط به یک function مشخص را نگه می‌دارد. دادهٔ روی heap می‌تواند بعد از پایان آن function هم بماند."
+context = "هر stack frame به یک function مربوط است و با برگشت آن function آزاد می‌شود. دادهٔ روی heap می‌تواند بیشتر بماند. داده روی هر دو می‌تواند mutable یا قابل‌کپی باشد. heap می‌تواند pointer داشته باشد، حتی pointer به stack."
 
 [[questions]]
 id = "4c953b2d-65bf-4dab-bbbb-14c9b15a690e"
 type = "ShortAnswer"
-prompt.prompt = """
-Consider the execution of the following snippet, with the final state shown:
-
-```aquascope,interpreter
-#fn main() {
-let a = Box::new(15);
-let b = a;
-let c = Box::new(15);`[]`
-#}
-```
-
-In the final state, how many copies of the number `15` live anywhere in memory? Write your answer as a digit, such as 0 or 1.
-"""
+prompt.prompt = "اجرای کد زیر و وضعیت نهایی حافظه را در نظر بگیرید.\n\n```aquascope,interpreter\n#fn main() {\nlet a = Box::new(15);\nlet b = a;\nlet c = Box::new(15);`[]`\n#}\n```\n\nدر وضعیت نهایی، چند نسخه از عدد `15` در حافظه وجود دارد؟ پاسخ را به رقم، مثلاً 0 یا 1، بنویسید."
 answer.answer = "2"
-context = """
-The two boxes contain the two copies of the number 15. The assignment `let b = a` copies the heap pointer, but not the number on the heap.
-"""
+context = "دو Box، دو نسخه از عدد ۱۵ را نگه می‌دارند. `let b = a` فقط pointer به heap را کپی می‌کند. خود عدد روی heap کپی نمی‌شود."

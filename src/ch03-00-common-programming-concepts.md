@@ -1,23 +1,11 @@
-# Common Programming Concepts
+# مفاهیم رایج برنامه‌نویسی { #common-programming-concepts }
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+در این فصل مفاهیمی را می‌بینید که تقریباً در هر زبان برنامه‌نویسی وجود دارند و یاد می‌گیرید در Rust چطور از آن‌ها استفاده کنید. زبان‌های برنامه‌نویسی در اصول پایه اشتراک زیادی دارند. مفاهیم این فصل هم در زبان‌های دیگر دیده می‌شوند. تمرکز ما روی شیوهٔ کار و کاربرد رایجشان در Rust است.
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+با variableها، typeهای پایه، functionها، commentها و control flow آشنا می‌شوید. این مفاهیم در همهٔ برنامه‌های Rust به کار می‌آیند. اگر از همین اول آن‌ها را یاد بگیرید، پایهٔ خوبی برای ادامهٔ کتاب دارید.
 
-> #### Keywords
+> #### keywordها { #keywords }
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> Rust مثل بسیاری از زبان‌ها تعدادی _keyword_ دارد که برای خود زبان رزرو شده‌اند. از این کلمه‌ها نمی‌توانید به‌عنوان نام variable یا function استفاده کنید. بیشترشان معنی مشخصی دارند و در برنامه‌های Rust برای کارهای مختلف استفاده می‌شوند. چند مورد فعلاً کاربرد مشخصی ندارند و برای قابلیت‌های احتمالی آینده رزرو شده‌اند. فهرست keywordها در [پیوست A][appendix_a]<!-- ignore --> آمده است.
 
 [appendix_a]: appendix-01-keywords.md

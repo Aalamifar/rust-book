@@ -2,24 +2,23 @@
 id = "a91417cd-cd6d-416b-b72d-4af6b3fb2fd6"
 type = "MultipleChoice"
 prompt.prompt = """
-If a reference has a lifetime `'static`, then this means:
+اگر lifetime یک reference از نوع `'static` باشد، چه معنایی دارد؟
 """
-answer.answer = "The data under the reference is never deallocated"
+answer.answer = "داده‌ای که reference به آن اشاره می‌کند در طول اجرای برنامه آزاد نمی‌شود."
 prompt.distractors = [
-  "The data under the reference cannot be mutated",
-  "The data under the reference lives in the static region of memory",
-  "The data under the reference is not dynamic"
+  "داده‌ای که reference به آن اشاره می‌کند قابل تغییر نیست.",
+  "داده‌ای که reference به آن اشاره می‌کند در ناحیهٔ static حافظه قرار دارد.",
+  "داده‌ای که reference به آن اشاره می‌کند dynamic نیست.",
 ]
 context = """
-`'static` means "live for the entire program", and so data under a static reference must never be deallocated. While in practice `'static` references are
-usually not mutable, the meaning of the `'static` lifetime has no essential relationship to mutability.
+`'static` یعنی داده در تمام مدت اجرای برنامه زنده است، پس تا زمانی که برنامه اجرا می‌شود آزاد نمی‌شود. درست است که در عمل بیشتر reference های با lifetime به نام `'static` قابل تغییر نیستند، اما این lifetime به‌خودی‌خود ارتباطی با mutability ندارد.
 """
 
 [[questions]]
 id = "e521409a-6cbd-48f5-bee0-7fa7f17cc562"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider the following un-annotated function signature.
+به type signature زیر که lifetime های آن صریح نوشته نشده‌اند نگاه کنید.
 
 ```
 struct Foo<'a> {
@@ -29,7 +28,7 @@ struct Foo<'a> {
 fn baz(f: Foo) -> &i32 { /* ... */ }
 ```
 
-Will Rust accept this function signature? If so, what lifetimes will it infer?
+آیا Rust این type signature را می‌پذیرد؟ اگر بله، چه lifetime هایی را استنباط می‌کند؟
 """
 answer.answer = """
 ```
@@ -37,7 +36,7 @@ fn baz<'a>(f: Foo<'a>) -> &'a i32
 ```
   """
 prompt.distractors = [
-  "Rust will reject this function signature",
+  "Rust این type signature را رد می‌کند.",
   """
 ```
 fn baz(f: Foo) -> &i32
@@ -53,18 +52,17 @@ fn baz<'a>(f: Foo<'a>) -> &i32
 fn baz<'a>(f: Foo) -> &'a i32
 ```
   """,
-
 ]
 prompt.answerIndex = 4
 context = """
-The struct takes a single lifetime parameter, and the output has a single lifetime, so Rust assumes they are the same.
+struct یک lifetime parameter دارد و خروجی هم یک lifetime دارد. برای همین Rust فرض می‌کند هر دو یک lifetime هستند.
 """
 
 [[questions]]
 id = "d03748df-8dcf-4ec8-bd30-341927544665"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider the following un-annotated function signature.
+به type signature زیر که lifetime های آن صریح نوشته نشده‌اند نگاه کنید.
 
 ```
 struct Foo<'a> {
@@ -75,9 +73,9 @@ struct Foo<'a> {
 fn baz(f: &Foo) -> &i32 { /* ... */ }
 ```
 
-Will Rust accept this function signature? If so, what lifetimes will it infer?
+آیا Rust این type signature را می‌پذیرد؟ اگر بله، چه lifetime هایی را استنباط می‌کند؟
 """
-answer.answer = "Rust will reject this function signature"
+answer.answer = "Rust این type signature را رد می‌کند."
 prompt.distractors = [  
   """
 ```
@@ -107,6 +105,5 @@ fn baz<'a, 'b>(f: &'a Foo<'b>) -> &'b i32
 ]
 prompt.answerIndex = 0
 context = """
-Rust will not compile this program, because it is ambiguous whether the lifetime of the output is tied to
-the lifetime of `&Foo` or the reference `Foo.bar`.
+Rust این برنامه را compile نمی‌کند، چون معلوم نیست lifetime خروجی به lifetime مربوط به `&Foo` وابسته است یا به lifetime مربوط به reference داخل `Foo.bar`.
 """

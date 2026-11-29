@@ -2,40 +2,39 @@
 id = "35e59c95-3d83-4277-8d88-a1986f4086d7"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider pattern-matching on an expression of some type `T`.
-Which of these statements best describes the difference between a refutable and an irrefutable pattern?
+فرض کنید داریم نتیجهٔ یک expression از نوع `T` را با یک pattern مقایسه می‌کنیم.
+کدام گزینه تفاوت pattern های refutable و irrefutable را بهتر بیان می‌کند؟
 """
-answer.answer = "Refutable patterns do not match some value of type `T`, while irrefutable patterns match all values of type `T`"
+answer.answer = "pattern از نوع refutable دست‌کم یک مقدار از نوع `T` را نمی‌پذیرد. pattern از نوع irrefutable همهٔ مقدارهای نوع `T` را می‌پذیرد."
 prompt.distractors = [
-    "Refutable patterns match some values of a different type `S`, while irrefutable patterns only match values of type `T`",
-    "Refutable patterns do not match any values of type `T`, while irrefutable patterns match some values of type `T`",
-    "Refutable patterns are patterns where `T` is an enum, while irrefutable patterns are patterns where `T` is not an enum"
+    "pattern از نوع refutable بعضی مقدارهای نوع دیگری مثل `S` را می‌پذیرد. pattern از نوع irrefutable فقط مقدارهای نوع `T` را می‌پذیرد.",
+    "pattern از نوع refutable هیچ مقداری از نوع `T` را نمی‌پذیرد. pattern از نوع irrefutable فقط بعضی مقدارهای نوع `T` را می‌پذیرد.",
+    "pattern از نوع refutable برای زمانی است که `T` یک enum باشد. pattern از نوع irrefutable برای زمانی است که `T` یک enum نباشد."
 ]
 context = """
-A pattern is refutable if there exists some value of the expected type that isn't matched by the pattern.
+اگر از type مورد انتظار حتی یک مقدار پیدا شود که با pattern جور درنیاید، آن pattern از نوع refutable است.
 """
 
 [[questions]]
 id = "3c29eb2d-cbe9-4a2c-99b8-aa5c6467c8b4"
 type = "MultipleChoice"
 prompt.prompt = """
-Consider the following program:
+کد زیر را در نظر بگیرید.
 
 ```
 let x: &[(i32, i32)] = &[(0, 1)];
 ```
 
-Which of the following are **refutable** patterns for `x`?
+کدام گزینه‌ها برای `x` یک pattern از نوع **refutable** هستند؟
 """
 answer.answer = [
     "`&[(x, y)]`",
-    "`&[(x, y), ..]`",    
+    "`&[(x, y), ..]`",
 ]
 prompt.distractors = [
     "`&[..]`",
     "`_`"
 ]
-context = """ 
-A slice does not have a fixed length, so any pattern which asserts that
-`x` must have at least one element is refutable.
+context = """
+طول یک slice ثابت نیست. اگر pattern شرط بگذارد که `x` دست‌کم یک عضو داشته باشد، با یک slice خالی جور درنمی‌آید و از نوع refutable است.
 """

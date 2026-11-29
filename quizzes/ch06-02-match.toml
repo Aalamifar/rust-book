@@ -1,117 +1,35 @@
 [[questions]]
 id = "5b6e4016-c089-4cb3-96a7-ca9f88694488"
 type = "Tracing"
-prompt.program = """
-enum Location {
-  Point(i32),
-  Range(i32, i32)
-}
-
-fn main() {
-  let l: Location = Location::Range(0, 5);
-  let n = match l {
-    Location::Point(_) => -1,
-    Location::Range(_, 5) => 5,
-    Location::Range(0, _) => 0,
-    _ => -2
-  };
-  println!("{n}");
-}
-"""
+prompt.program = "enum Location {\n  Point(i32),\n  Range(i32, i32)\n}\n\nfn main() {\n  let l: Location = Location::Range(0, 5);\n  let n = match l {\n    Location::Point(_) => -1,\n    Location::Range(_, 5) => 5,\n    Location::Range(0, _) => 0,\n    _ => -2\n  };\n  println!(\"{n}\");\n}\n"
 answer.doesCompile = true
 answer.stdout = "5"
-context = """ 
-Each match is tried from top to bottom. Both the second and third pattern are applicable, so the second one is used.
-"""
-
+context = "patternها از بالا به پایین امتحان می‌شوند. هم pattern دوم و هم سوم می‌توانند تطبیق پیدا کنند، پس دومی اجرا می‌شود."
 
 [[questions]]
 id = "f7c361e0-733a-4d48-9809-736e3c1e2b67"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider this method implemented for the `Option` type:
-
-```
-impl<T> Option<T> {
-  fn unwrap_or(self, other: T) -> T {
-    match self {
-      Some(t) => t,
-      None => other
-    }
-  }
-}
-```
-
-Which sentence best describes the behavior of this function?
-"""
-answer.answer = "Returns the object inside `self` if it exists, and `other` otherwise"
+prompt.prompt = "این method روی type به نام `Option` پیاده‌سازی شده است.\n\n```\nimpl<T> Option<T> {\n  fn unwrap_or(self, other: T) -> T {\n    match self {\n      Some(t) => t,\n      None => other\n    }\n  }\n}\n```\n\nکدام جمله رفتارش را بهتر توضیح می‌دهد؟"
 prompt.distractors = [
-  "Returns a new option containing the object inside `self` if it exists, and `other` otherwise",
-  "Inserts `other` into `self` if `self` does not already contain a value",
-  "Returns a reference to the object inside `self` if it exists, and `other` otherwise"
+  "اگر `self` مقدار داشته باشد، یک option جدید با همان مقدار می‌دهد و اگر نداشته باشد `other` را برمی‌گرداند.",
+  "اگر `self` مقداری نداشته باشد، `other` را در آن می‌گذارد.",
+  "اگر `self` مقداری داشته باشد، reference به آن مقدار می‌دهد. وگرنه `other` را برمی‌گرداند."
 ]
-context = """
-This function "unwraps" the option by consuming ownership of it and retrieving the value inside, but if no value exists then it falls back by returning `other`.
-This is a real function in the standard library!
-"""
-
+answer.answer = "اگر `self` مقدار داشته باشد، همان مقدار را برمی‌گرداند. وگرنه `other` را برمی‌گرداند."
+context = "این function با گرفتن ownership، مقدار داخل option را بیرون می‌آورد. اگر مقدار موجود نباشد، `other` را می‌دهد. این function واقعاً در standard library وجود دارد."
 
 [[questions]]
 id = "1e4f082c-ffa4-4d33-8726-2dbcd72e1aa2"
 type = "Tracing"
-prompt.program = """
-#[derive(Debug)]
-enum Either {
-  Left(usize),
-  Right(String)
-}
-
-fn main() {
-  let x = Either::Right(String::from("Hello world"));
-  let value = match x {
-    Either::Left(n) => n,
-    Either::Right(s) => s.len()
-  };
-  println!("{x:?} {value}");
-}
-"""
+prompt.program = "#[derive(Debug)]\nenum Either {\n  Left(usize),\n  Right(String)\n}\n\nfn main() {\n  let x = Either::Right(String::from(\"Hello world\"));\n  let value = match x {\n    Either::Left(n) => n,\n    Either::Right(s) => s.len()\n  };\n  println!(\"{x:?} {value}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 13
-context = """
-The match arm `Either::Right(s)` moves the field `s`, so `x` cannot be used in the `println`.
-"""
-
+context = "arm مربوط به `Either::Right(s)`، field به نام `s` را move می‌کند. برای همین دیگر نمی‌شود از `x` در `println` استفاده کرد."
 
 [[questions]]
 id = "6e012d34-5c59-443e-85d9-385f0d7dee13"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider these two implementations of a function to decrement an unsigned number twice.
-
-```
-fn decr_twice_v1(n: u32) -> Option<u32> {
-  match n {
-    0 => None,
-    1 => None,
-    n2 => Some(n2 - 2)
-  }
-}
-
-fn decr_twice_v2(n: u32) -> Option<u32> {
-  if n == 0 {
-    None
-  } else if n == 1 {
-    None
-  } else {
-    Some(n - 2)
-  }
-}
-```
-
-The functions have the same behavior for:
-"""
-answer.answer = "All inputs"
-prompt.distractors = [ "No inputs", "Some, but not all inputs" ]
-context = """
-The `match` and `if` perform the same function here. A match is like a specialized `if` that checks for equality of the matched object.
-"""
+prompt.prompt = "این دو پیاده‌سازی را برای دو بار کم کردن یک عدد unsigned ببینید.\n\n```\nfn decr_twice_v1(n: u32) -> Option<u32> {\n  match n {\n    0 => None,\n    1 => None,\n    n2 => Some(n2 - 2)\n  }\n}\n\nfn decr_twice_v2(n: u32) -> Option<u32> {\n  if n == 0 {\n    None\n  } else if n == 1 {\n    None\n  } else {\n    Some(n - 2)\n  }\n}\n```\n\nرفتارشان برای کدام ورودی‌ها یکسان است؟"
+prompt.distractors = ["هیچ ورودی‌ای", "بعضی ورودی‌ها"]
+answer.answer = "همهٔ ورودی‌ها"
+context = "اینجا `match` و `if` یک کار انجام می‌دهند. در این مثال `match` مثل یک `if` مخصوص مقایسهٔ مقدار رفتار می‌کند."

@@ -172,7 +172,7 @@
 id = "2c6d6e2e-ad6e-4e98-bf88-8cada144ebee"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ 1**
 
 ```ide
 /// Adds a Display-able object into a vector of 
@@ -186,17 +186,16 @@ fn add_displayable<T: Display>(
 }
 ```
 
-If you tried to compile this program, which of the following best describes the compiler error you would get?
+اگر این برنامه را compile کنید، کدام گزینه خطای compiler را بهتر توضیح می‌دهد؟
 """
-answer.answer = "the type `T` does not live long enough when cast to a trait object"
+answer.answer = "در تبدیل به trait object، نوع `T` به‌اندازهٔ کافی زنده نمی‌ماند"
 prompt.distractors = [
-  "the type `T` may be dynamically sized and cannot be casted to a trait object",
-  "the type `T` cannot be boxed if it contains a reference",
-  "the type `T` does not outlive the lifetime of the reference `&mut Vec<..>`"
+  "ممکن است نوع `T` اندازهٔ ثابت نداشته باشد و نشود آن را به trait object تبدیل کرد",
+  "اگر نوع `T` در خودش reference داشته باشد، نمی‌شود آن را داخل `Box` گذاشت",
+  "نوع `T` به‌اندازهٔ lifetime مربوط به reference از نوع `&mut Vec<..>` زنده نمی‌ماند",
 ]
 context = """
-When casting `Box<T>` to `Box<dyn Display>` (implicitly in `v.push(..)`), Rust requires that the trait object `dyn Display`
-must outlive the vector. However, the lifetime of `T` is unspecified, so `T` may not live long enough.
+وقتی `Box<T>` در `v.push(..)` به‌طور ضمنی به `Box<dyn Display>` تبدیل می‌شود، Rust می‌خواهد trait object از نوع `dyn Display` حداقل به‌اندازهٔ vector زنده بماند. lifetime مربوط به `T` مشخص نشده است، پس ممکن است `T` به‌اندازهٔ کافی زنده نماند.
 """
 
 
@@ -204,7 +203,7 @@ must outlive the vector. However, the lifetime of `T` is unspecified, so `T` may
 id = "36da4652-baeb-47a6-9ee1-1448b02cbe8e"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ 1**
 
 ```ide
 /// Adds a Display-able object into a vector of 
@@ -218,7 +217,7 @@ fn add_displayable<T: Display>(
 }
 ```
 
-Normally if you try to compile this function, the compiler returns the following error:
+اگر این function را compile کنید، معمولاً خطای زیر را می‌گیرید:
 
 ```text
 error[E0310]: the parameter type `T` may not live long enough
@@ -228,9 +227,8 @@ error[E0310]: the parameter type `T` may not live long enough
   |            ^^^^^^^^^^^
 ```
 
-Assume that the compiler did NOT reject this function. Which (if any) of the following programs would
-(1) pass the compiler, and (2) possibly cause undefined behavior if executed?
-Check each program that satisfies both criteria, OR check "None of these programs" if none are satisfying."""
+فرض کنید compiler این function را رد نمی‌کرد. کدام‌یک از برنامه‌های زیر (۱) compile می‌شود و (۲) ممکن است هنگام اجرا undefined behavior داشته باشد؟ همهٔ گزینه‌هایی را که هر دو شرط را دارند انتخاب کنید. اگر هیچ‌کدام این دو شرط را ندارند، گزینهٔ «هیچ‌کدام از این برنامه‌ها» را انتخاب کنید.
+"""
 answer.answer = [
 """
 ```
@@ -244,8 +242,8 @@ println!("{}", v[0]);
 """,
 ]
 prompt.distractors = [
-  "None of these programs",
-"""
+  "هیچ‌کدام از این برنامه‌ها",
+  """
 ```
 let mut v: Vec<Box<dyn Display>> = Vec::new();
 {
@@ -255,17 +253,15 @@ let mut v: Vec<Box<dyn Display>> = Vec::new();
 println!("{}", v[0]);
 ```
 """,
-"""
+  """
 ```
 let mut v: Vec<Box<dyn Display>> = Vec::new();
 add_displayable(&mut v, 5);
 ```
-"""
+""",
 ]
 context = """
-This program is memory-unsafe. To create a memory safety violation, the program must create a type `T` that contains
-references which do not outlive the vector. For example, adding `&n` where `n` goes out of scope before `v` means that
-the later use of `v[0]` is a read of deallocated memory.
+این برنامه memory safety را نقض می‌کند. برای اینکه چنین اتفاقی بیفتد، `T` باید reference هایی داشته باشد که به‌اندازهٔ vector زنده نمی‌مانند. مثلاً اگر `&n` را اضافه کنیم و `n` زودتر از `v` از scope بیرون برود، استفاده از `v[0]` بعد از آن از حافظه‌ای می‌خواند که آزاد شده است.
 """
 
 
@@ -273,7 +269,7 @@ the later use of `v[0]` is a read of deallocated memory.
 id = "2da21d0e-5722-4908-b528-dc87bbce1faf"
 type = "MultipleChoice"
 prompt.prompt = """
-**Program 1:**
+**برنامهٔ 1**
 
 ```ide
 /// Adds a Display-able object into a vector of 
@@ -287,10 +283,11 @@ fn add_displayable<T: Display>(
 }
 ```
 
-Of the following fixes (highlighted in yellow), which fix best satisfies these three criteria:
-1. The fixed function passes the Rust compiler,
-2. The fixed function preserves the intention of the original code, and
-3. The fixed function does not introduce unnecessary inefficiencies
+تغییرهای هر راه‌حل با رنگ زرد مشخص شده‌اند. کدام راه‌حل این سه شرط را بهتر برآورده می‌کند؟
+
+1. function اصلاح‌شده در Rust بدون خطا compile می‌شود.
+2. هدف کد اصلی حفظ می‌شود.
+3. تغییر، هزینهٔ پردازشی یا حافظهٔ غیرضروری ایجاد نمی‌کند.
 """
 answer.answer = """
 ```ide
@@ -335,11 +332,7 @@ fn add_displayable<`['a]`, T: Display `[+ 'a]`>(
 """,
 ]
 context = """
-The most idiomatic fix is to specify how the lifetime of `T` should relate to the lifetime of the trait object `dyn Display`.
-Here, that means adding a lifetime parameter `'a`, saying that `T` outlives `'a`, and that the trait objects also live for
-at least `'a`. 
+راه معمول در Rust این است که رابطهٔ lifetime مربوط به `T` و lifetime مربوط به trait object از نوع `dyn Display` را مشخص کنیم. یک lifetime parameter به نام `'a` اضافه می‌کنیم تا بگوییم هم `T` و هم trait object ها باید حداقل به‌اندازهٔ `'a` زنده بمانند.
 
-Using a `'static` bound is the same thing but worse: it is simply less expressive, disallowing the vector's trait objects
-from ever holding references. Putting the lifetime `'a` on the `&'a mut Vec<..>` reference is not correct and does not
-fix the compiler error.
+استفاده از bound به شکل `'static` هم این مشکل را رفع می‌کند، ولی محدودتر است. با این bound، trait object های داخل vector نمی‌توانند reference هایی با lifetime کوتاه‌تر از `'static` داشته باشند. گذاشتن lifetime به نام `'a` روی reference به شکل `&'a mut Vec<..>` هم خطای compiler را رفع نمی‌کند.
 """

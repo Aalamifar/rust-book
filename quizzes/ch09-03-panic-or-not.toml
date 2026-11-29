@@ -2,9 +2,7 @@
 id = "31c55174-3fdf-4a21-959c-bb4056def264"
 type = "MultipleChoice"
 prompt.prompt = """
-A Rust programmer is designing a library for writing command-line interfaces. 
-As a part of this library, they are implementing a function to parse command-line flags provided by a user. 
-Which implementation would be most appropriate for this domain?
+یک برنامه‌نویس Rust دارد library ای برای ساخت CLI می‌نویسد. یکی از function های این library باید flag هایی را که کاربر در خط فرمان وارد می‌کند parse کند. کدام پیاده‌سازی برای این کار مناسب‌تر است؟
 
 ```
 fn parse_flag_v1(flag: &str) -> Result<String, String> {
@@ -26,7 +24,5 @@ answer.answer = "`parse_flag_v1`"
 prompt.distractors = [ "`parse_flag_v2`" ]
 prompt.answerIndex = 0
 context = """
-Here, the programmer would likely want to use a *recoverable* error (the `Result`). If a CLI user passes an incorrectly formatted flag,
-then the CLI library might want to provide additional help like displaying the possible set of flags. A panic would force the application
-to only show the panic message, and would probably be a worse user experience.
+اینجا بهتر است خطا *قابل‌جبران* باشد و با `Result` برگردد. اگر کاربر CLI یک flag را به شکل نادرست وارد کند، library می‌تواند کمکی مثل نمایش flag های معتبر به او بدهد. با panic، برنامه فقط پیام panic را نشان می‌دهد و احتمالاً تجربهٔ کاربری ضعیف‌تری خواهد داشت.
 """

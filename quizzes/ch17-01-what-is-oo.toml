@@ -2,15 +2,15 @@
 id = "a4680619-9533-4cbb-a785-7b73570168af"
 type = "MultipleChoice"
 prompt.prompt = """
-Which of the following aspects of object-oriented programming does Rust implement?
+Rust کدام‌یک از ویژگی‌های object-oriented programming را دارد؟
 """
 answer.answer = [
-    "Objects with methods",
-    "Encapsulation of private data",
+  "object هایی با method",
+  "encapsulation داده‌های private",
 ]
 prompt.distractors = [
-    "Inheritance of superclass methods"
+  "inheritance از method های superclass",
 ]
 context = """
-Rust contains objects (i.e. structs) and encapsulation (via the `pub` keyword), but not inheritance.
+Rust هم object (مثلاً `struct`) دارد و هم با کلیدواژهٔ `pub` از encapsulation پشتیبانی می‌کند. Rust قابلیت inheritance ندارد.
 """

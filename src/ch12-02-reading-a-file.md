@@ -1,13 +1,8 @@
-## Reading a File
+## خواندن فایل { #reading-a-file }
 
-Now we’ll add functionality to read the file specified in the `file_path`
-argument. First, we need a sample file to test it with: We’ll use a file with a
-small amount of text over multiple lines with some repeated words. Listing 12-3
-has an Emily Dickinson poem that will work well! Create a file called
-_poem.txt_ at the root level of your project, and enter the poem “I’m Nobody!
-Who are you?”
+حالا قابلیتی اضافه می‌کنیم که فایل مشخص‌شده در argument به نام `file_path` را بخواند. اول یک فایل نمونه لازم داریم. چند خط متن با چند کلمهٔ تکرارشونده کافی است. در نمونهٔ ۱۲-۳، شعری از Emily Dickinson برای همین کار هست. در ریشهٔ پروژه فایلی به نام _poem.txt_ بسازید و شعر «I’m Nobody! Who are you?» را در آن بگذارید.
 
-<Listing number="12-3" file-name="poem.txt" caption="A poem by Emily Dickinson makes a good test case.">
+<Listing number="12-3" file-name="poem.txt" caption="شعری از Emily Dickinson به‌عنوان نمونهٔ آزمایش">
 
 ```text
 {{#include ../listings/ch12-an-io-project/listing-12-03/poem.txt}}
@@ -15,10 +10,9 @@ Who are you?”
 
 </Listing>
 
-With the text in place, edit _src/main.rs_ and add code to read the file, as
-shown in Listing 12-4.
+بعد از اینکه متن را گذاشتید، _src/main.rs_ را ویرایش کنید و کد خواندن فایل را مثل نمونهٔ ۱۲-۴ اضافه کنید.
 
-<Listing number="12-4" file-name="src/main.rs" caption="Reading the contents of the file specified by the second argument">
+<Listing number="12-4" file-name="src/main.rs" caption="خواندن محتوای فایلی که argument دوم مشخص می‌کند">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/src/main.rs:here}}
@@ -26,31 +20,16 @@ shown in Listing 12-4.
 
 </Listing>
 
-First, we bring in a relevant part of the standard library with a `use`
-statement: We need `std::fs` to handle files.
+اول با `use` بخش مربوط به فایل‌ها را از standard library وارد scope می‌کنیم. برای کار با فایل‌ها به `std::fs` نیاز داریم.
 
-In `main`, the new statement `fs::read_to_string` takes the `file_path`, opens
-that file, and returns a value of type `std::io::Result<String>` that contains
-the file’s contents.
+در `main`، دستور جدید `fs::read_to_string`، مقدار `file_path` را می‌گیرد و فایل را باز می‌کند. نتیجه از نوع `std::io::Result<String>` است و اگر خواندن موفق باشد، محتوای فایل را دارد.
 
-After that, we again add a temporary `println!` statement that prints the value
-of `contents` after the file is read so that we can check that the program is
-working so far.
+بعد یک `println!` موقت دیگر اضافه می‌کنیم. این بار پس از خواندن فایل، مقدار `contents` را چاپ می‌کنیم تا مطمئن شویم برنامه تا اینجا درست کار می‌کند.
 
-Let’s run this code with any string as the first command line argument (because
-we haven’t implemented the searching part yet) and the _poem.txt_ file as the
-second argument:
+برنامه را با یک string دلخواه به‌عنوان argument اول و فایل _poem.txt_ به‌عنوان argument دوم اجرا کنید. هنوز بخش جست‌وجو را پیاده نکرده‌ایم، پس انتخاب string اول فرقی نمی‌کند:
 
 ```console
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/output.txt}}
 ```
 
-Great! The code read and then printed the contents of the file. But the code
-has a few flaws. At the moment, the `main` function has multiple
-responsibilities: Generally, functions are clearer and easier to maintain if
-each function is responsible for only one idea. The other problem is that we’re
-not handling errors as well as we could. The program is still small, so these
-flaws aren’t a big problem, but as the program grows, it will be harder to fix
-them cleanly. It’s a good practice to begin refactoring early on when
-developing a program because it’s much easier to refactor smaller amounts of
-code. We’ll do that next.
+کد فایل را خواند و محتوایش را چاپ کرد. هنوز چند ایراد داریم. در حال حاضر `main` چند مسئولیت دارد. معمولاً function ای که هر بار یک کار مشخص انجام می‌دهد خواناتر است و نگه‌داری‌اش هم راحت‌تر است. مشکل دیگر این است که خطاها را می‌شود بهتر مدیریت کرد. برنامه هنوز کوچک است و این ایرادها زیاد به چشم نمی‌آیند، اما وقتی بزرگ شود رفع تمیزشان دشوارتر خواهد شد. بهتر است refactoring، یعنی تغییر ساختار کد بدون تغییر رفتار آن، را از همین حالا شروع کنیم. بازآرایی یک کد کوچک آسان‌تر است. در بخش بعد همین کار را انجام می‌دهیم.

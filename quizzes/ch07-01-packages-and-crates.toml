@@ -1,37 +1,17 @@
 [[questions]]
 id = "904a0808-22d1-45e5-9611-cf143babbc41"
 type = "MultipleChoice"
-prompt.prompt = """
-Which is the correct order, where "A > B" means "A contains B"?
-"""
+prompt.prompt = "ترتیب درست کدام است؟ در «A > B»، منظور این است که A شامل B است."
+prompt.distractors = [
+  "module > crate > package",
+  "crate > package > module"
+]
 answer.answer = "package > crate > module"
-prompt.distractors = [ "module > crate > package", "crate > package > module" ]
-context = """
-A package is the top-level organizational unit, containing crates. A crate contains modules.
-"""
+context = "package واحد بالاتر است و crateها را در خود دارد. هر crate شامل module است."
 
 [[questions]]
 id = "d45c7cbe-6089-40b9-843c-fbb9ff48ca49"
 type = "ShortAnswer"
-prompt.prompt = """
-Imagine you see a Rust package `foobar` with the following files:
-
-```text
-foobar
-├── Cargo.toml
-├── build.rs
-└── src/
-    ├── main.rs
-    ├── util.rs
-    ├── lib.rs
-    └── bin/
-        └── alt.rs
-```
-
-How many crates does this package contain? Write your answer as a digit, e.g. 0, 1, and so on.
-"""
+prompt.prompt = "فرض کنید package به نام `foobar` این فایل‌ها را دارد.\n\n```text\nfoobar\n├── Cargo.toml\n├── build.rs\n└── src/\n    ├── main.rs\n    ├── util.rs\n    ├── lib.rs\n    └── bin/\n        └── alt.rs\n```\n\nاین package چند crate دارد؟ پاسخ را به رقم، مثلاً 0 یا 1، بنویسید."
 answer.answer = "3"
-context = """ 
-`main.rs` produces a binary crate, `lib.rs` produces a library crate, and `bin/alt.rs` produces a binary crate. The `util.rs` would presumably be used as a module within
-one of these crates, but it is not a special filename recognized by Rust, so it would not be its own crate. `build.rs` is a build script.
-"""
+context = "`main.rs` و `bin/alt.rs` هر کدام یک binary crate می‌سازند و `lib.rs` یک library crate. می‌شود `util.rs` را به‌عنوان module در یکی از آن‌ها استفاده کرد، اما اسم ویژه‌ای برای ساختن crate نیست. `build.rs` یک build script است."

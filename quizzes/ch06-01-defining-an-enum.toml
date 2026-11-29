@@ -1,53 +1,19 @@
 [[questions]]
 id = "770f09d3-110d-4505-b41a-2af422198d59"
 type = "Tracing"
-prompt.program = """
-fn foo(x: &i32) { 
-  println!("{x}");
-}
-
-fn main() {
-  let x = null;
-  foo(x);
-}
-"""
+prompt.program = "fn foo(x: &i32) { \n  println!(\"{x}\");\n}\n\nfn main() {\n  let x = null;\n  foo(x);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 6
-context = """ 
-Rust does not have null pointers, so the `null` keyword does not exist. An Option type should be used to represent the possibility of an object being null.
-"""
+context = "Rust در referenceهای عادی مقدار null ندارد و keywordی به نام `null` هم ندارد. برای نشان دادن اینکه ممکن است مقداری وجود نداشته باشد، از type به نام `Option` استفاده می‌کنیم."
 
 [[questions]]
 id = "6226be11-31c3-4cac-b97c-515514a70af2"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider these two representations of a `Result` type that contains a value `T` if a computation succeeds, or an error `E` if it fails.
-
-```
-struct Result1<T, E> {
-  ok: Option<T>,
-  err: Option<E>,
-}
-
-enum Result2<T, E> {
-  Ok(T),
-  Err(E)
-}
-```
-
-The enum `Result2` is considered more idiomatic than the struct `Result1` in Rust. 
-Which statement below is **NOT** a valid reason why?
-"""
-answer.answer = "The struct contains `Option` types, which are only intended to wrap structs"
+prompt.prompt = "این دو نمایش برای type به نام `Result` را ببینید. در صورت موفقیت مقدار `T` داریم و در صورت خطا مقدار `E`.\n\n```\nstruct Result1<T, E> {\n  ok: Option<T>,\n  err: Option<E>,\n}\n\nenum Result2<T, E> {\n  Ok(T),\n  Err(E)\n}\n```\n\nدر Rust، enum به نام `Result2` رایج‌تر از struct به نام `Result1` است. کدام گزینه دلیل معتبری برای این انتخاب **نیست**؟"
 prompt.distractors = [
-  "The struct uses more space in memory at runtime than the enum",
-  "The struct could have `ok` and `err` both be `None`, while the enum must have at least one of them",
-  "The struct is more syntactically verbose to construct than the enum"
+  "struct در runtime حافظهٔ بیشتری از enum می‌گیرد.",
+  "در struct ممکن است `ok` و `err` هر دو `None` باشند، ولی enum باید یکی از دو حالت را داشته باشد.",
+  "syntax ساخت struct طولانی‌تر از syntax ساخت enum است."
 ]
-context = """
-It's perfectly fine to have structs contain `Option` types as fields (the question asked for which is **NOT** a valid reason).
-But if your data structure has invariants like "exactly one of two optional fields should be `Some`",
-then that invariant is better ensured by use of an enum.
-"""
-
-
+answer.answer = "struct fieldهایی از نوع `Option` دارد، در حالی که `Option` فقط برای در بر گرفتن struct طراحی شده است."
+context = "داشتن field از نوع `Option` در struct کاملاً مجاز است. اما اگر می‌خواهید همیشه دقیقاً یکی از دو field اختیاری `Some` باشد، enum راه بهتری برای تضمین این قاعده است."

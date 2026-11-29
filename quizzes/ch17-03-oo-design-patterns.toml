@@ -2,9 +2,9 @@
 id = "d19f9e83-d4c2-41d5-9fc7-81db5135eb1e"
 type = "MultipleChoice"
 prompt.prompt = """
-In the running example from this section, a blog post could have one of three states: `Draft`, `PendingReview`, and `Published`. In the example, each state was represented as a struct, and state transitions was represented as trait methods returning trait objects.
+در مثال این بخش، یک نوشتهٔ وبلاگ سه state داشت: `Draft`، `PendingReview` و `Published`. هر state را با یک `struct` نشان دادیم. رفتن از یک state به state بعدی هم با method های یک trait انجام می‌شد که trait object برمی‌گرداندند.
 
-An alternative implementation could represent the states as an enum, like this:
+یک راه دیگر این است که state ها را به‌صورت یک `enum` بنویسیم:
 
 ```
 enum BlogState {
@@ -25,29 +25,22 @@ impl Post {
 }
 ```
 
-Which of the following are good reasons to prefer the struct/trait representation over the enum representation?
+کدام گزینه‌ها دلیل خوبی برای انتخاب طراحی با `struct` و trait به‌جای طراحی با `enum` هستند؟
 """
 answer.answer = [
-    "An API client could add a new state to the system",
-    "Adding a new state does not require modifying methods on every other state"
+  "کلاینت API می‌تواند یک state جدید به برنامه اضافه کند",
+  "برای اضافه کردن یک state جدید نیازی به تغییر method های همهٔ state های دیگر نیست",
 ]
 prompt.distractors = [
-    "The use of `match` is slower at runtime than dynamic dispatch",
-    "An API client could add a new method for all states in the system"
+  "`match` در زمان اجرا از dynamic dispatch کندتر است",
+  "کلاینت API می‌تواند یک method جدید به همهٔ state های برنامه اضافه کند",
 ]
 context = """
-The struct/trait approach is extensible in the sense that an API client could potentially
-create a new state (such as `Retracted`) without changing the core API functionality. When
-adding this state, the methods for other states do not need to be changed. Whereas with enums,
-a client cannot add a new branch to the enum. Moreover, all `match` expressions must be updated
-when a state is added.
+در طراحی با `struct` و trait، کلاینت API می‌تواند بدون دست زدن به بخش اصلی API یک state جدید، مثلاً `Retracted`، اضافه کند. اضافه شدن آن به تغییر method های state های موجود نیاز ندارد. کلاینت نمی‌تواند به یک `enum` گزینهٔ جدیدی اضافه کند. اگر نویسندهٔ API یک state به `enum` اضافه کند، باید همهٔ عبارت‌های `match` مربوط به آن را به‌روز کند.
 
-A `match` is not likely to be slower than dynamic dispatch. A match is a simple branch based on
-an enum's tag, while dynamic dispatch requires a layer of indirection through a trait
-object's virtual table with non-inlined function calls.
+اجرای `match` معمولاً کندتر از dynamic dispatch نیست. `match` از روی tag مربوط به `enum` یک شاخه را انتخاب می‌کند. در dynamic dispatch اول باید از جدول مجازی (virtual table) مربوط به trait object آدرس function پیدا شود. فراخوانی function هم inline نمی‌شود.
 
-An API client cannot add a new *method* for existing states in the struct/trait approach, they 
-can only add new states. The methods are fixed by the API author's trait definition. Note that you could add a new method which only builds on existing methods via extension traits, such as:
+در این طراحی، کلاینت API می‌تواند state جدید بسازد. اضافه کردن یک *method* به state های موجود به تغییر تعریف trait توسط نویسندهٔ API نیاز دارد. البته می‌شود با extension trait یک method تازه ساخت که از method های موجود استفاده کند، مثل این نمونه:
 
 ```
 trait StateExt {
@@ -61,5 +54,5 @@ impl<S: State> StateExt for S {
 }
 ```
 
-But these extensions cannot read the private data of the states.
+چنین method هایی به داده‌های private هر state دسترسی ندارند.
 """
