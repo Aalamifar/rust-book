@@ -1,79 +1,41 @@
-## Refactoring to Improve Modularity and Error Handling
+## refactoring برای جدا کردن بخش‌های کد و مدیریت بهتر خطا { #refactoring-to-improve-modularity-and-error-handling }
 
-To improve our program, we’ll fix four problems that have to do with the
-program’s structure and how it’s handling potential errors. First, our `main`
-function now performs two tasks: It parses arguments and reads files. As our
-program grows, the number of separate tasks the `main` function handles will
-increase. As a function gains responsibilities, it becomes more difficult to
-reason about, harder to test, and harder to change without breaking one of its
-parts. It’s best to separate functionality so that each function is responsible
-for one task.
+برای بهتر کردن برنامه، چهار مشکل در ساختار و مدیریت خطا را برطرف می‌کنیم. اول اینکه `main` هم argument ها را parse می‌کند و هم فایل می‌خواند. با بزرگ شدن برنامه، کارهای بیشتری به `main` اضافه می‌شوند. هرچه یک function مسئولیت بیشتری داشته باشد، فهمیدن، test کردن و تغییر دادنش بدون خراب کردن بخشی از کد سخت‌تر است. بهتر است وظیفه‌ها را جدا کنیم تا هر function یک کار مشخص انجام دهد.
 
-This issue also ties into the second problem: Although `query` and `file_path`
-are configuration variables to our program, variables like `contents` are used
-to perform the program’s logic. The longer `main` becomes, the more variables
-we’ll need to bring into scope; the more variables we have in scope, the harder
-it will be to keep track of the purpose of each. It’s best to group the
-configuration variables into one structure to make their purpose clear.
+این موضوع به مشکل دوم هم مربوط است. `query` و `file_path` تنظیمات برنامه‌اند، اما variable هایی مثل `contents` برای اجرای logic برنامه به کار می‌روند. هرچه `main` بلندتر شود، variable های بیشتری وارد scope می‌شوند و به خاطر سپردن نقش هرکدام سخت‌تر است. بهتر است variable های تنظیمات را در یک ساختار گروه‌بندی کنیم تا معلوم باشد چه نقشی دارند.
 
-The third problem is that we’ve used `expect` to print an error message when
-reading the file fails, but the error message just prints `Should have been
-able to read the file`. Reading a file can fail in a number of ways: For
-example, the file could be missing, or we might not have permission to open it.
-Right now, regardless of the situation, we’d print the same error message for
-everything, which wouldn’t give the user any information!
+مشکل سوم این است که برای خطای خواندن فایل از `expect` استفاده کرده‌ایم، اما پیام فقط می‌گوید `Should have been able to read the file`. خواندن فایل به دلایل مختلفی ممکن است شکست بخورد. شاید فایل وجود نداشته باشد یا مجوز باز کردنش را نداشته باشیم. فعلاً در همهٔ حالت‌ها یک پیام یکسان چاپ می‌کنیم و کاربر علت را نمی‌فهمد.
 
-Fourth, we use `expect` to handle an error, and if the user runs our program
-without specifying enough arguments, they’ll get an `index out of bounds` error
-from Rust that doesn’t clearly explain the problem. It would be best if all the
-error-handling code were in one place so that future maintainers had only one
-place to consult the code if the error-handling logic needed to change. Having
-all the error-handling code in one place will also ensure that we’re printing
-messages that will be meaningful to our end users.
+چهارم اینکه از `expect` برای مدیریت خطا استفاده می‌کنیم، اما اگر کاربر argument کافی ندهد، از Rust پیام `index out of bounds` می‌گیرد و معلوم نیست چه کار باید بکند. بهتر است همهٔ کد مربوط به خطا یک جا باشد تا اگر نیاز به تغییر داشت، نگه‌دارندهٔ برنامه فقط به همان قسمت سر بزند. جمع کردن آن در یک جا همچنین کمک می‌کند پیام‌هایی به کاربر بدهیم که برایش معنی داشته باشند.
 
-Let’s address these four problems by refactoring our project.
+با refactoring پروژه، این چهار مشکل را برطرف می‌کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="separation-of-concerns-for-binary-projects"></a>
 
-### Separating Concerns in Binary Projects
+### جدا کردن مسئولیت‌ها در پروژهٔ binary { #separating-concerns-in-binary-projects }
 
-The organizational problem of allocating responsibility for multiple tasks to
-the `main` function is common to many binary projects. As a result, many Rust
-programmers find it useful to split up the separate concerns of a binary
-program when the `main` function starts getting large. This process has the
-following steps:
+اینکه `main` مسئول چند کار جداگانه باشد در پروژه‌های binary رایج است. برای همین، وقتی `main` بزرگ می‌شود، بسیاری از برنامه‌نویسان Rust مسئولیت‌های برنامه را از هم جدا می‌کنند. روال کار این است:
 
-- Split your program into a _main.rs_ file and a _lib.rs_ file and move your
-  program’s logic to _lib.rs_.
-- As long as your command line parsing logic is small, it can remain in
-  the `main` function.
-- When the command line parsing logic starts getting complicated, extract it
-  from the `main` function into other functions or types.
+- برنامه را به دو فایل _main.rs_ و _lib.rs_ تقسیم کنید و logic اصلی را به _lib.rs_ ببرید.
+- تا وقتی کد parse کردن command line کوچک است، می‌تواند در `main` بماند.
+- اگر parse کردن command line پیچیده شد، آن را از `main` بیرون بکشید و در function یا type دیگری بگذارید.
 
-The responsibilities that remain in the `main` function after this process
-should be limited to the following:
+بعد از این کار، مسئولیت‌های `main` باید به این موارد محدود شوند:
 
-- Calling the command line parsing logic with the argument values
-- Setting up any other configuration
-- Calling a `run` function in _lib.rs_
-- Handling the error if `run` returns an error
+- دادن مقدار argument ها به کد parse کردن command line
+- آماده کردن بقیهٔ تنظیمات
+- فراخوانی function به نام `run` در _lib.rs_
+- مدیریت خطا، اگر `run` خطایی برگرداند
 
-This pattern is about separating concerns: _main.rs_ handles running the
-program and _lib.rs_ handles all the logic of the task at hand. Because you
-can’t test the `main` function directly, this structure lets you test all of
-your program’s logic by moving it out of the `main` function. The code that
-remains in the `main` function will be small enough to verify its correctness
-by reading it. Let’s rework our program by following this process.
+در این الگو، _main.rs_ برنامه را راه می‌اندازد و _lib.rs_ logic کار اصلی را در بر می‌گیرد. چون نمی‌توانید `main` را مستقیم test کنید، با بیرون آوردن logic از آن می‌توانید همهٔ رفتارهای اصلی برنامه را test کنید. کدی که در `main` می‌ماند آن‌قدر کوتاه است که با خواندنش می‌شود درستی آن را بررسی کرد. همین مراحل را روی برنامهٔ خودمان انجام می‌دهیم.
 
-#### Extracting the Argument Parser
+#### جدا کردن argument parser { #extracting-the-argument-parser }
 
-We’ll extract the functionality for parsing arguments into a function that
-`main` will call. Listing 12-5 shows the new start of the `main` function that
-calls a new function `parse_config`, which we’ll define in _src/main.rs_.
+کد parse کردن argument ها را به function جداگانه‌ای می‌بریم که `main` آن را فراخوانی کند. نمونهٔ ۱۲-۵ ابتدای جدید `main` را نشان می‌دهد. این نسخه، function تازهٔ `parse_config` را فراخوانی می‌کند که در _src/main.rs_ تعریف می‌کنیم.
 
-<Listing number="12-5" file-name="src/main.rs" caption="Extracting a `parse_config` function from `main`">
+<Listing number="12-5" file-name="src/main.rs" caption="جدا کردن function به نام `parse_config` از `main`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-05/src/main.rs:here}}
@@ -81,40 +43,19 @@ calls a new function `parse_config`, which we’ll define in _src/main.rs_.
 
 </Listing>
 
-We’re still collecting the command line arguments into a vector, but instead of
-assigning the argument value at index 1 to the variable `query` and the
-argument value at index 2 to the variable `file_path` within the `main`
-function, we pass the whole vector to the `parse_config` function. The
-`parse_config` function then holds the logic that determines which argument
-goes in which variable and passes the values back to `main`. We still create
-the `query` and `file_path` variables in `main`, but `main` no longer has the
-responsibility of determining how the command line arguments and variables
-correspond.
+هنوز argument های command line را در یک vector جمع می‌کنیم. قبلاً در `main` مقدار index شمارهٔ ۱ را در `query` و مقدار index شمارهٔ ۲ را در `file_path` می‌گذاشتیم. حالا کل vector را به `parse_config` می‌دهیم. این function تعیین می‌کند هر argument به کدام variable برسد و نتیجه را به `main` برمی‌گرداند. `query` و `file_path` هنوز در `main` ایجاد می‌شوند، اما تعیین رابطهٔ argument ها و variable ها دیگر وظیفهٔ `main` نیست.
 
-This rework may seem like overkill for our small program, but we’re refactoring
-in small, incremental steps. After making this change, run the program again to
-verify that the argument parsing still works. It’s good to check your progress
-often, to help identify the cause of problems when they occur.
+برای برنامه‌ای به این کوچکی شاید این تغییر ضروری به نظر نرسد، اما refactoring را در قدم‌های کوچک انجام می‌دهیم. حالا برنامه را دوباره اجرا کنید تا مطمئن شوید parse کردن argument ها همچنان درست کار می‌کند. بررسی مکرر کمک می‌کند اگر مشکلی پیش آمد، زودتر علتش را پیدا کنید.
 
-#### Grouping Configuration Values
+#### گروه‌بندی مقدارهای تنظیمات { #grouping-configuration-values }
 
-We can take another small step to improve the `parse_config` function further.
-At the moment, we’re returning a tuple, but then we immediately break that
-tuple into individual parts again. This is a sign that perhaps we don’t have
-the right abstraction yet.
+می‌توانیم `parse_config` را یک قدم دیگر بهتر کنیم. فعلاً یک tuple برمی‌گردانیم و بلافاصله آن را دوباره به اجزای جدا تبدیل می‌کنیم. این نشانه‌ای است که شاید هنوز abstraction مناسبی انتخاب نکرده‌ایم.
 
-Another indicator that shows there’s room for improvement is the `config` part
-of `parse_config`, which implies that the two values we return are related and
-are both part of one configuration value. We’re not currently conveying this
-meaning in the structure of the data other than by grouping the two values into
-a tuple; we’ll instead put the two values into one struct and give each of the
-struct fields a meaningful name. Doing so will make it easier for future
-maintainers of this code to understand how the different values relate to each
-other and what their purpose is.
+بخش `config` از نام `parse_config` هم سرنخ دیگری است. دو مقدار برگشتی به هم مربوط‌اند و اجزای یک تنظیم مشترک هستند. الان تنها چیزی که در ساختار داده این رابطه را نشان می‌دهد، کنار هم بودن دو مقدار در tuple است. به‌جای آن، هر دو را در یک struct می‌گذاریم و برای هر field نامی روشن انتخاب می‌کنیم. این‌طوری کسانی که بعداً کد را نگه می‌دارند راحت‌تر می‌فهمند مقدارها چه رابطه و کاربردی دارند.
 
-Listing 12-6 shows the improvements to the `parse_config` function.
+نمونهٔ ۱۲-۶ تغییرهای `parse_config` را نشان می‌دهد.
 
-<Listing number="12-6" file-name="src/main.rs" caption="Refactoring `parse_config` to return an instance of a `Config` struct">
+<Listing number="12-6" file-name="src/main.rs" caption="بازآرایی `parse_config` برای برگرداندن یک instance از struct به نام `Config`">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-06/src/main.rs:here}}
@@ -122,65 +63,25 @@ Listing 12-6 shows the improvements to the `parse_config` function.
 
 </Listing>
 
-We’ve added a struct named `Config` defined to have fields named `query` and
-`file_path`. The signature of `parse_config` now indicates that it returns a
-`Config` value. In the body of `parse_config`, where we used to return
-string slices that reference `String` values in `args`, we now define `Config`
-to contain owned `String` values. The `args` variable in `main` is the owner of
-the argument values and is only letting the `parse_config` function borrow
-them, which means we’d violate Rust’s borrowing rules if `Config` tried to take
-ownership of the values in `args`.
+یک struct به نام `Config` با دو field به نام‌های `query` و `file_path` اضافه کرده‌ایم. signature مربوط به `parse_config` حالا می‌گوید که خروجی آن یک `Config` است. قبلاً در بدنهٔ `parse_config`، string slice هایی برمی‌گرداندیم که به مقدارهای `String` در `args` اشاره می‌کردند. حالا `Config` را طوری تعریف می‌کنیم که خودش owner مقدارهای `String` باشد. `args` در `main` مالک argument هاست و `parse_config` فقط آن‌ها را borrow می‌کند. اگر `Config` بخواهد ownership مقدارهای داخل `args` را بگیرد، قواعد borrowing در Rust را نقض می‌کنیم.
 
-There are a number of ways we could manage the `String` data; the easiest,
-though somewhat inefficient, route is to call the `clone` method on the values.
-This will make a full copy of the data for the `Config` instance to own, which
-takes more time and memory than storing a reference to the string data.
-However, cloning the data also makes our code very straightforward because we
-don’t have to manage the lifetimes of the references; in this circumstance,
-giving up a little performance to gain simplicity is a worthwhile trade-off.
+برای مدیریت داده‌های `String` چند راه داریم. ساده‌ترین راه این است که method به نام `clone` را روی مقدارها فراخوانی کنیم، هرچند بهینه‌ترین نیست. `clone` یک کپی کامل از داده‌ها می‌سازد تا instance مربوط به `Config` مالک آن باشد. این کار از نگه داشتن یک reference به string، وقت و حافظهٔ بیشتری می‌خواهد. در عوض، کد ساده می‌ماند چون نیازی به مدیریت lifetime مربوط به reference ها نداریم. در این موقعیت، کمی هزینهٔ بیشتر در برابر سادگی ارزشش را دارد.
 
-> ### The Trade-Offs of Using `clone`
+> ### هزینه و فایدهٔ `clone` { #the-trade-offs-of-using-clone }
 >
-> There’s a tendency among many Rustaceans to avoid using `clone` to fix
-> ownership problems because of its runtime cost. In
-> [Chapter 13][ch13]<!-- ignore -->, you’ll learn how to use more efficient
-> methods in this type of situation. But for now, it’s okay to copy a few
-> strings to continue making progress because you’ll make these copies only
-> once and your file path and query string are very small. It’s better to have
-> a working program that’s a bit inefficient than to try to hyperoptimize code
-> on your first pass. As you become more experienced with Rust, it’ll be
-> easier to start with the most efficient solution, but for now, it’s
-> perfectly acceptable to call `clone`.
+> خیلی از برنامه‌نویسان Rust برای رفع مسئله‌های ownership از `clone` دوری می‌کنند، چون در runtime هزینه دارد. در [فصل ۱۳][ch13]<!-- ignore --> روش‌های بهینه‌تری برای این موقعیت یاد می‌گیرید. فعلاً کپی کردن چند string اشکالی ندارد. این کار فقط یک بار انجام می‌شود و path فایل و عبارت جست‌وجو هم کوچک‌اند. بهتر است اول برنامه‌ای داشته باشید که کار می‌کند، حتی اگر کمی کندتر باشد. هرچه تجربه‌تان در Rust بیشتر شود، پیدا کردن راه بهینه از همان ابتدا آسان‌تر می‌شود. فعلاً استفاده از `clone` کاملاً قابل قبول است.
 
-We’ve updated `main` so that it places the instance of `Config` returned by
-`parse_config` into a variable named `config`, and we updated the code that
-previously used the separate `query` and `file_path` variables so that it now
-uses the fields on the `Config` struct instead.
+`main` را تغییر داده‌ایم تا instance مربوط به `Config` را که از `parse_config` می‌گیرد در variable به نام `config` بگذارد. بخش‌هایی از کد هم که قبلاً از `query` و `file_path` جداگانه استفاده می‌کردند، حالا field های struct به نام `Config` را می‌خوانند.
 
-Now our code more clearly conveys that `query` and `file_path` are related and
-that their purpose is to configure how the program will work. Any code that
-uses these values knows to find them in the `config` instance in the fields
-named for their purpose.
+حالا روشن‌تر است که `query` و `file_path` به هم مربوط‌اند و رفتار برنامه را تنظیم می‌کنند. کدی که به این مقدارها نیاز دارد، می‌داند آن‌ها را در instance به نام `config` و در field هایی با نام مشخص پیدا کند.
 
-#### Creating a Constructor for `Config`
+#### ساخت constructor برای `Config` { #creating-a-constructor-for-config }
 
-So far, we’ve extracted the logic responsible for parsing the command line
-arguments from `main` and placed it in the `parse_config` function. Doing so
-helped us see that the `query` and `file_path` values were related, and that
-relationship should be conveyed in our code. We then added a `Config` struct to
-name the related purpose of `query` and `file_path` and to be able to return the
-values’ names as struct field names from the `parse_config` function.
+تا اینجا logic مربوط به parse کردن argument های command line را از `main` بیرون آوردیم و در `parse_config` گذاشتیم. با این کار دیدیم که `query` و `file_path` به هم مربوط‌اند و بهتر است کد این رابطه را نشان دهد. بعد struct به نام `Config` را اضافه کردیم تا نقش مشترک این دو روشن باشد و بتوانیم آن‌ها را با نام field هایشان از `parse_config` برگردانیم.
 
-So, now that the purpose of the `parse_config` function is to create a `Config`
-instance, we can change `parse_config` from a plain function to a function
-named `new` that is associated with the `Config` struct. Making this change
-will make the code more idiomatic. We can create instances of types in the
-standard library, such as `String`, by calling `String::new`. Similarly, by
-changing `parse_config` into a `new` function associated with `Config`, we’ll
-be able to create instances of `Config` by calling `Config::new`. Listing 12-7
-shows the changes we need to make.
+حالا که وظیفهٔ `parse_config` ساختن یک instance از `Config` است، می‌توانیم آن را از یک function عادی به associated function به نام `new` برای struct به نام `Config` تبدیل کنیم. این شیوه در Rust رایج‌تر است. مثلاً در standard library با `String::new` یک instance از `String` می‌سازیم. اینجا هم با تبدیل `parse_config` به `new` مرتبط با `Config`، می‌توانیم با `Config::new` یک instance از `Config` بسازیم. نمونهٔ ۱۲-۷ تغییرها را نشان می‌دهد.
 
-<Listing number="12-7" file-name="src/main.rs" caption="Changing `parse_config` into `Config::new`">
+<Listing number="12-7" file-name="src/main.rs" caption="تبدیل `parse_config` به `Config::new`">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-07/src/main.rs:here}}
@@ -188,33 +89,23 @@ shows the changes we need to make.
 
 </Listing>
 
-We’ve updated `main` where we were calling `parse_config` to instead call
-`Config::new`. We’ve changed the name of `parse_config` to `new` and moved it
-within an `impl` block, which associates the `new` function with `Config`. Try
-compiling this code again to make sure it works.
+در `main`، به‌جای `parse_config` حالا `Config::new` را فراخوانی می‌کنیم. نام `parse_config` را به `new` تغییر داده‌ایم و آن را در یک block از نوع `impl` گذاشته‌ایم تا به `Config` مرتبط شود. دوباره کد را compile کنید تا مطمئن شوید درست کار می‌کند.
 
-### Fixing the Error Handling
+### بهتر کردن error handling { #fixing-the-error-handling }
 
-Now we’ll work on fixing our error handling. Recall that attempting to access
-the values in the `args` vector at index 1 or index 2 will cause the program to
-panic if the vector contains fewer than three items. Try running the program
-without any arguments; it will look like this:
+حالا به error handling می‌رسیم. اگر vector به نام `args` کمتر از سه عضو داشته باشد، دسترسی به index شمارهٔ ۱ یا ۲ باعث panic می‌شود. برنامه را بدون argument اجرا کنید. نتیجه شبیه این خواهد بود:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-07/output.txt}}
 ```
 
-The line `index out of bounds: the len is 1 but the index is 1` is an error
-message intended for programmers. It won’t help our end users understand what
-they should do instead. Let’s fix that now.
+عبارت `index out of bounds: the len is 1 but the index is 1` پیامی برای برنامه‌نویس است. به کاربر نهایی نمی‌گوید برای ادامه چه کاری باید انجام دهد. این را اصلاح می‌کنیم.
 
-#### Improving the Error Message
+#### بهتر کردن پیام خطا { #improving-the-error-message }
 
-In Listing 12-8, we add a check in the `new` function that will verify that the
-slice is long enough before accessing index 1 and index 2. If the slice isn’t
-long enough, the program panics and displays a better error message.
+در نمونهٔ ۱۲-۸ به `new` یک بررسی اضافه می‌کنیم تا پیش از دسترسی به index شمارهٔ ۱ و ۲، طول slice را بسنجیم. اگر slice به‌اندازهٔ کافی بلند نباشد، برنامه panic می‌کند و پیام روشن‌تری نشان می‌دهد.
 
-<Listing number="12-8" file-name="src/main.rs" caption="Adding a check for the number of arguments">
+<Listing number="12-8" file-name="src/main.rs" caption="بررسی تعداد argument ها پیش از دسترسی به آن‌ها">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-08/src/main.rs:here}}
@@ -222,50 +113,27 @@ long enough, the program panics and displays a better error message.
 
 </Listing>
 
-This code is similar to [the `Guess::new` function we wrote in Listing
-9-13][ch9-custom-types]<!-- ignore -->, where we called `panic!` when the
-`value` argument was out of the range of valid values. Instead of checking for
-a range of values here, we’re checking that the length of `args` is at least
-`3` and the rest of the function can operate under the assumption that this
-condition has been met. If `args` has fewer than three items, this condition
-will be `true`, and we call the `panic!` macro to end the program immediately.
+این شبیه [function به نام `Guess::new` در نمونهٔ ۹-۱۳][ch9-custom-types]<!-- ignore --> است. آنجا اگر argument به نام `value` خارج از محدوده بود، `panic!` را فراخوانی می‌کردیم. اینجا بررسی می‌کنیم طول `args` دست‌کم `3` باشد تا بقیهٔ function با خیال راحت به آن تکیه کند. اگر `args` کمتر از سه عضو داشته باشد، شرط `true` است و با فراخوانی macro به نام `panic!` برنامه را فوری پایان می‌دهیم.
 
-With these extra few lines of code in `new`, let’s run the program without any
-arguments again to see what the error looks like now:
+با چند خطی که به `new` اضافه کردیم، برنامه را دوباره بدون argument اجرا کنید تا پیام جدید را ببینید:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-08/output.txt}}
 ```
 
-This output is better: We now have a reasonable error message. However, we also
-have extraneous information we don’t want to give to our users. Perhaps the
-technique we used in Listing 9-13 isn’t the best one to use here: A call to
-`panic!` is more appropriate for a programming problem than a usage problem,
-[as discussed in Chapter 9][ch9-error-guidelines]<!-- ignore -->. Instead,
-we’ll use the other technique you learned about in Chapter 9—[returning a
-`Result`][ch9-result]<!-- ignore --> that indicates either success or an error.
+حالا پیام معقولی داریم، اما خروجی هنوز اطلاعات اضافه‌ای دارد که به کاربرمان کمکی نمی‌کند. روشی که در نمونهٔ ۹-۱۳ به کار بردیم شاید اینجا مناسب نباشد. همان‌طور که [در فصل ۹ گفتیم][ch9-error-guidelines]<!-- ignore -->، `panic!` بیشتر برای اشکال در کد مناسب است تا اشتباه موقع استفاده از برنامه. از روش دیگر فصل ۹ استفاده می‌کنیم: [برگرداندن `Result`][ch9-result]<!-- ignore --> برای نشان دادن موفقیت یا خطا.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="returning-a-result-from-new-instead-of-calling-panic"></a>
 
-#### Returning a `Result` Instead of Calling `panic!`
+#### برگرداندن `Result` به‌جای فراخوانی `panic!` { #returning-a-result-instead-of-calling-panic }
 
-We can instead return a `Result` value that will contain a `Config` instance in
-the successful case and will describe the problem in the error case. We’re also
-going to change the function name from `new` to `build` because many
-programmers expect `new` functions to never fail. When `Config::build` is
-communicating to `main`, we can use the `Result` type to signal there was a
-problem. Then, we can change `main` to convert an `Err` variant into a more
-practical error for our users without the surrounding text about `thread
-'main'` and `RUST_BACKTRACE` that a call to `panic!` causes.
+می‌توانیم `Result` برگردانیم که اگر کار موفق شد، یک instance از `Config` داشته باشد و اگر خطا رخ داد، مشکل را توضیح دهد. نام function را از `new` به `build` تغییر می‌دهیم، چون بسیاری از برنامه‌نویسان انتظار دارند `new` شکست نخورد. `Config::build` با `Result` به `main` خبر می‌دهد که مشکلی پیش آمده است. بعد `main` می‌تواند variant مربوط به `Err` را به پیامی تبدیل کند که به کاربر کمک کند، بدون توضیحات اضافی `thread 'main'` و `RUST_BACKTRACE` که `panic!` چاپ می‌کند.
 
-Listing 12-9 shows the changes we need to make to the return value of the
-function we’re now calling `Config::build` and the body of the function needed
-to return a `Result`. Note that this won’t compile until we update `main` as
-well, which we’ll do in the next listing.
+نمونهٔ ۱۲-۹ تغییرهای خروجی و بدنهٔ function را نشان می‌دهد. حالا نامش `Config::build` است و `Result` می‌دهد. تا وقتی `main` را در listing بعدی تغییر ندهیم، این کد compile نمی‌شود.
 
-<Listing number="12-9" file-name="src/main.rs" caption="Returning a `Result` from `Config::build`">
+<Listing number="12-9" file-name="src/main.rs" caption="برگرداندن `Result` از `Config::build`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-09/src/main.rs:here}}
@@ -273,33 +141,21 @@ well, which we’ll do in the next listing.
 
 </Listing>
 
-Our `build` function returns a `Result` with a `Config` instance in the success
-case and a string literal in the error case. Our error values will always be
-string literals that have the `'static` lifetime.
+در حالت موفق، `build` یک `Result` با instance از `Config` برمی‌گرداند و در صورت خطا، یک string literal دارد. مقدار خطا همیشه یک string literal با lifetime از نوع `'static` است.
 
-We’ve made two changes in the body of the function: Instead of calling `panic!`
-when the user doesn’t pass enough arguments, we now return an `Err` value, and
-we’ve wrapped the `Config` return value in an `Ok`. These changes make the
-function conform to its new type signature.
+در بدنه دو تغییر داده‌ایم. اگر کاربر argument کافی ندهد، به‌جای `panic!` یک `Err` برمی‌گردانیم. مقدار برگشتی `Config` را هم داخل `Ok` گذاشته‌ایم. به این ترتیب function با type signature جدید سازگار است.
 
-Returning an `Err` value from `Config::build` allows the `main` function to
-handle the `Result` value returned from the `build` function and exit the
-process more cleanly in the error case.
+با برگشتن `Err` از `Config::build`، `main` می‌تواند `Result` برگشتی را بررسی کند و در صورت خطا، process را مرتب‌تر پایان دهد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="calling-confignew-and-handling-errors"></a>
 
-#### Calling `Config::build` and Handling Errors
+#### فراخوانی `Config::build` و رسیدگی به خطاها { #calling-configbuild-and-handling-errors }
 
-To handle the error case and print a user-friendly message, we need to update
-`main` to handle the `Result` being returned by `Config::build`, as shown in
-Listing 12-10. We’ll also take the responsibility of exiting the command line
-tool with a nonzero error code away from `panic!` and instead implement it by
-hand. A nonzero exit status is a convention to signal to the process that
-called our program that the program exited with an error state.
+برای رسیدگی به خطا و نمایش یک پیام روشن، باید `main` را تغییر بدهیم تا `Result` برگشتی از `Config::build` را بررسی کند. این تغییر را در نمونهٔ ۱۲-۱۰ می‌بینید. تا اینجا `panic!` ابزار خط فرمان را با یک کد خطای غیرصفر می‌بست. حالا خودمان این کار را انجام می‌دهیم. طبق یک قرارداد رایج، exit status غیرصفر به process ای که برنامهٔ ما را اجرا کرده خبر می‌دهد که برنامه با خطا پایان یافته است.
 
-<Listing number="12-10" file-name="src/main.rs" caption="Exiting with an error code if building a `Config` fails">
+<Listing number="12-10" file-name="src/main.rs" caption="پایان دادن به برنامه با کد خطا وقتی ساختن `Config` ناموفق است">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-10/src/main.rs:here}}
@@ -307,52 +163,27 @@ called our program that the program exited with an error state.
 
 </Listing>
 
-In this listing, we’ve used a method we haven’t covered in detail yet:
-`unwrap_or_else`, which is defined on `Result<T, E>` by the standard library.
-Using `unwrap_or_else` allows us to define some custom, non-`panic!` error
-handling. If the `Result` is an `Ok` value, this method’s behavior is similar
-to `unwrap`: It returns the inner value that `Ok` is wrapping. However, if the
-value is an `Err` value, this method calls the code in the closure, which is
-an anonymous function we define and pass as an argument to `unwrap_or_else`.
-We’ll cover closures in more detail in [Chapter 13][ch13]<!-- ignore -->. For
-now, you just need to know that `unwrap_or_else` will pass the inner value of
-the `Err`, which in this case is the static string `"not enough arguments"`
-that we added in Listing 12-9, to our closure in the argument `err` that
-appears between the vertical pipes. The code in the closure can then use the
-`err` value when it runs.
+در این مثال از method ای استفاده کردیم که هنوز به‌تفصیل ندیده‌ایم. standard library، `unwrap_or_else` را روی `Result<T, E>` تعریف می‌کند. با آن می‌توانیم بدون `panic!` مشخص کنیم در صورت خطا چه اتفاقی بیفتد. اگر `Result` از نوع `Ok` باشد، رفتار این method مثل `unwrap` است و مقدار داخل `Ok` را برمی‌گرداند. اگر مقدار `Err` باشد، کد داخل closure را اجرا می‌کند. این closure یک function بی‌نام است که تعریف می‌کنیم و به‌عنوان argument به `unwrap_or_else` می‌دهیم. در [فصل ۱۳][ch13]<!-- ignore --> closure ها را دقیق‌تر بررسی می‌کنیم. فعلاً کافی است بدانید که `unwrap_or_else` مقدار داخل `Err` را به closure می‌دهد. اینجا آن مقدار همان string ثابت `"not enough arguments"` است که در نمونهٔ ۱۲-۹ اضافه کردیم. این مقدار به argument ای به نام `err` داده می‌شود که بین دو خط عمودی قرار دارد. کد داخل closure می‌تواند هنگام اجرا از `err` استفاده کند.
 
-We’ve added a new `use` line to bring `process` from the standard library into
-scope. The code in the closure that will be run in the error case is only two
-lines: We print the `err` value and then call `process::exit`. The
-`process::exit` function will stop the program immediately and return the
-number that was passed as the exit status code. This is similar to the
-`panic!`-based handling we used in Listing 12-8, but we no longer get all the
-extra output. Let’s try it:
+یک خط `use` اضافه کردیم تا `process` را از standard library به scope بیاوریم. کدی که در صورت خطا داخل closure اجرا می‌شود فقط دو خط است. مقدار `err` را چاپ می‌کنیم و بعد `process::exit` را فرا می‌خوانیم. این function برنامه را همان لحظه متوقف می‌کند و عددی را که به آن داده‌ایم به‌عنوان exit status برمی‌گرداند. رفتارش شبیه رسیدگی به خطا با `panic!` در نمونهٔ ۱۲-۸ است، با این تفاوت که خروجی اضافه را نمی‌بینیم. امتحانش کنیم:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-10/output.txt}}
 ```
 
-Great! This output is much friendlier for our users.
+این خروجی برای کاربر خواناتر است.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="extracting-logic-from-the-main-function"></a>
 
-### Extracting Logic from `main`
+### بیرون آوردن منطق برنامه از `main` { #extracting-logic-from-main }
 
-Now that we’ve finished refactoring the configuration parsing, let’s turn to
-the program’s logic. As we stated in [“Separating Concerns in Binary
-Projects”](#separation-of-concerns-for-binary-projects)<!-- ignore -->, we’ll
-extract a function named `run` that will hold all the logic currently in the
-`main` function that isn’t involved with setting up configuration or handling
-errors. When we’re done, the `main` function will be concise and easy to verify
-by inspection, and we’ll be able to write tests for all the other logic.
+حالا که refactoring مربوط به خواندن تنظیمات تمام شده، سراغ منطق برنامه برویم. همان‌طور که در [«تفکیک مسئولیت‌ها در پروژه‌های binary»](#separation-of-concerns-for-binary-projects)<!-- ignore --> گفتیم، یک function به نام `run` بیرون می‌کشیم. این function همهٔ بخش‌های فعلی `main` را که به آماده کردن تنظیمات یا رسیدگی به خطا مربوط نیستند در خودش جا می‌دهد. در پایان، `main` کوتاه می‌شود و با خواندن کد به‌راحتی می‌توان آن را بررسی کرد. برای بقیهٔ منطق هم می‌توانیم test بنویسیم.
 
-Listing 12-11 shows the small, incremental improvement of extracting a `run`
-function.
+نمونهٔ ۱۲-۱۱ این تغییر کوچک را نشان می‌دهد. یک function به نام `run` از `main` بیرون می‌کشیم.
 
-<Listing number="12-11" file-name="src/main.rs" caption="Extracting a `run` function containing the rest of the program logic">
+<Listing number="12-11" file-name="src/main.rs" caption="انتقال باقی منطق برنامه به function ای به نام `run`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-11/src/main.rs:here}}
@@ -360,25 +191,17 @@ function.
 
 </Listing>
 
-The `run` function now contains all the remaining logic from `main`, starting
-from reading the file. The `run` function takes the `Config` instance as an
-argument.
+حالا `run` همهٔ منطق باقی‌ماندهٔ `main` را دارد، از خواندن فایل به بعد. این function نمونهٔ `Config` را به‌عنوان argument می‌گیرد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="returning-errors-from-the-run-function"></a>
 
-#### Returning Errors from `run`
+#### برگرداندن خطا از `run` { #returning-errors-from-run }
 
-With the remaining program logic separated into the `run` function, we can
-improve the error handling, as we did with `Config::build` in Listing 12-9.
-Instead of allowing the program to panic by calling `expect`, the `run`
-function will return a `Result<T, E>` when something goes wrong. This will let
-us further consolidate the logic around handling errors into `main` in a
-user-friendly way. Listing 12-12 shows the changes we need to make to the
-signature and body of `run`.
+حالا که باقی منطق برنامه را به `run` منتقل کرده‌ایم، می‌توانیم مثل کاری که با `Config::build` در نمونهٔ ۱۲-۹ کردیم، رسیدگی به خطا را بهتر کنیم. در صورت بروز مشکل، `run` به‌جای آن‌که با فراخوانی `expect` باعث panic شود، یک `Result<T, E>` برمی‌گرداند. با این کار، بخش بیشتری از رسیدگی به خطا در `main` جمع می‌شود و کاربران پیام‌های خواناتری می‌بینند. نمونهٔ ۱۲-۱۲ تغییرات لازم در signature و بدنهٔ `run` را نشان می‌دهد.
 
-<Listing number="12-12" file-name="src/main.rs" caption="Changing the `run` function to return `Result`">
+<Listing number="12-12" file-name="src/main.rs" caption="تغییر function `run` برای برگرداندن `Result`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-12/src/main.rs:here}}
@@ -386,80 +209,45 @@ signature and body of `run`.
 
 </Listing>
 
-We’ve made three significant changes here. First, we changed the return type of
-the `run` function to `Result<(), Box<dyn Error>>`. This function previously
-returned the unit type, `()`, and we keep that as the value returned in the
-`Ok` case.
+اینجا سه تغییر مهم داده‌ایم. اول، return type تابع `run` را به `Result<(), Box<dyn Error>>` تغییر دادیم. این function پیش‌تر unit type، یعنی `()`، را برمی‌گرداند و همان را به‌عنوان مقدار حالت `Ok` نگه می‌داریم.
 
-For the error type, we used the trait object `Box<dyn Error>` (and we brought
-`std::error::Error` into scope with a `use` statement at the top). We’ll cover
-trait objects in [Chapter 18][ch18]<!-- ignore -->. For now, just know that
-`Box<dyn Error>` means the function will return a type that implements the
-`Error` trait, but we don’t have to specify what particular type the return
-value will be. This gives us flexibility to return error values that may be of
-different types in different error cases. The `dyn` keyword is short for
-_dynamic_.
+برای نوع خطا از trait object به شکل `Box<dyn Error>` استفاده کرده‌ایم و با دستور `use` در ابتدای فایل، `std::error::Error` را به scope آورده‌ایم. در [فصل ۱۸][ch18]<!-- ignore --> trait object ها را بررسی می‌کنیم. فعلاً کافی است بدانید `Box<dyn Error>` یعنی function می‌تواند مقداری از هر type ای که trait `Error` را implement کرده برگرداند، بدون اینکه مجبور باشیم type دقیق آن مقدار را مشخص کنیم. بنابراین در وضعیت‌های مختلف می‌توانیم خطاهایی با type های متفاوت برگردانیم. keyword `dyn` کوتاه‌شدهٔ _dynamic_ است.
 
-Second, we’ve removed the call to `expect` in favor of the `?` operator, as we
-talked about in [Chapter 9][ch9-question-mark]<!-- ignore -->. Rather than
-`panic!` on an error, `?` will return the error value from the current function
-for the caller to handle.
+دوم، فراخوانی `expect` را برداشته‌ایم و از عملگر `?` استفاده کرده‌ایم که در [فصل ۹][ch9-question-mark]<!-- ignore --> درباره‌اش صحبت کردیم. موقع خطا، `?` به‌جای `panic!` مقدار خطا را از function فعلی برمی‌گرداند تا کدی که آن را فراخوانده به خطا رسیدگی کند.
 
-Third, the `run` function now returns an `Ok` value in the success case.
-We’ve declared the `run` function’s success type as `()` in the signature,
-which means we need to wrap the unit type value in the `Ok` value. This
-`Ok(())` syntax might look a bit strange at first. But using `()` like this is
-the idiomatic way to indicate that we’re calling `run` for its side effects
-only; it doesn’t return a value we need.
+سوم، `run` حالا در حالت موفقیت مقدار `Ok` را برمی‌گرداند. در signature گفته‌ایم که type مقدار موفقیت `()` است، پس باید مقدار unit type را داخل `Ok` بگذاریم. syntax عبارت `Ok(())` شاید اول کمی عجیب به نظر برسد. استفاده از `()` به این شکل در Rust رایج است و نشان می‌دهد `run` را فقط برای side effect هایش، مثل چاپ کردن، فرا می‌خوانیم. مقدار برگشتی دیگری لازم نداریم.
 
-When you run this code, it will compile but will display a warning:
+وقتی این کد را اجرا کنید، compile می‌شود اما یک warning نمایش می‌دهد:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-12/output.txt}}
 ```
 
-Rust tells us that our code ignored the `Result` value and the `Result` value
-might indicate that an error occurred. But we’re not checking to see whether or
-not there was an error, and the compiler reminds us that we probably meant to
-have some error-handling code here! Let’s rectify that problem now.
+Rust به ما می‌گوید کد مقدار `Result` را کنار گذاشته، در حالی‌که ممکن است این مقدار از وقوع خطا خبر بدهد. ما بررسی نمی‌کنیم که خطایی رخ داده یا نه و compiler یادآوری می‌کند که احتمالاً می‌خواستیم اینجا به خطا رسیدگی کنیم. حالا این مشکل را برطرف کنیم.
 
-#### Handling Errors Returned from `run` in `main`
+#### رسیدگی به خطاهای برگشتی از `run` در `main` { #handling-errors-returned-from-run-in-main }
 
-We’ll check for errors and handle them using a technique similar to one we used
-with `Config::build` in Listing 12-10, but with a slight difference:
+برای بررسی و رسیدگی به خطاها تقریباً همان شیوهٔ `Config::build` در نمونهٔ ۱۲-۱۰ را دنبال می‌کنیم، با یک تفاوت کوچک:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/no-listing-01-handling-errors-in-main/src/main.rs:here}}
 ```
 
-We use `if let` rather than `unwrap_or_else` to check whether `run` returns an
-`Err` value and to call `process::exit(1)` if it does. The `run` function
-doesn’t return a value that we want to `unwrap` in the same way that
-`Config::build` returns the `Config` instance. Because `run` returns `()` in
-the success case, we only care about detecting an error, so we don’t need
-`unwrap_or_else` to return the unwrapped value, which would only be `()`.
+با `if let` بررسی می‌کنیم آیا `run` مقدار `Err` برگردانده است یا نه. اگر خطایی برگردد، `process::exit(1)` را فرا می‌خوانیم. در `Config::build` می‌خواستیم مقدار داخل `Ok` را با `unwrap_or_else` بگیریم چون آن مقدار نمونهٔ `Config` بود. اما `run` در حالت موفقیت فقط `()` برمی‌گرداند. برای ما همین که خطا را تشخیص بدهیم کافی است، پس نیازی نداریم `unwrap_or_else` مقدار موفقیت را بیرون بیاورد.
 
-The bodies of the `if let` and the `unwrap_or_else` functions are the same in
-both cases: We print the error and exit.
+بدنهٔ `if let` و بدنهٔ closure در `unwrap_or_else` در هر دو حالت یک کار می‌کنند. خطا را چاپ می‌کنیم و از برنامه خارج می‌شویم.
 
-### Splitting Code into a Library Crate
+### انتقال کد به یک library crate { #splitting-code-into-a-library-crate }
 
-Our `minigrep` project is looking good so far! Now we’ll split the
-_src/main.rs_ file and put some code into the _src/lib.rs_ file. That way, we
-can test the code and have a _src/main.rs_ file with fewer responsibilities.
+پروژهٔ `minigrep` تا اینجا به‌خوبی پیش رفته است. حالا بخشی از کد _src/main.rs_ را به _src/lib.rs_ منتقل می‌کنیم. به این ترتیب می‌توانیم کد را test کنیم و مسئولیت‌های _src/main.rs_ کمتر می‌شود.
 
-Let’s define the code responsible for searching text in _src/lib.rs_ rather
-than in _src/main.rs_, which will let us (or anyone else using our
-`minigrep` library) call the searching function from more contexts than our
-`minigrep` binary.
+کدی را که مسئول جست‌وجوی متن است در _src/lib.rs_ تعریف می‌کنیم. این‌طوری ما و هر کسی که از library `minigrep` استفاده کند می‌توانیم function جست‌وجو را بیرون از binary خودِ `minigrep` هم فرا بخوانیم.
 
-First, let’s define the `search` function signature in _src/lib.rs_ as shown in
-Listing 12-13, with a body that calls the `unimplemented!` macro. We’ll explain
-the signature in more detail when we fill in the implementation.
+ابتدا signature تابع `search` را در _src/lib.rs_ مطابق نمونهٔ ۱۲-۱۳ تعریف می‌کنیم و در بدنهٔ آن macro `unimplemented!` را فرا می‌خوانیم. وقتی implementation آن را کامل کنیم، signature را دقیق‌تر توضیح می‌دهیم.
 
-<Listing number="12-13" file-name="src/lib.rs" caption="Defining the `search` function in *src/lib.rs*">
+<Listing number="12-13" file-name="src/lib.rs" caption="تعریف function `search` در *src/lib.rs*">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-13/src/lib.rs}}
@@ -467,14 +255,11 @@ the signature in more detail when we fill in the implementation.
 
 </Listing>
 
-We’ve used the `pub` keyword on the function definition to designate `search`
-as part of our library crate’s public API. We now have a library crate that we
-can use from our binary crate and that we can test!
+در تعریف function از keyword `pub` استفاده کرده‌ایم تا `search` بخشی از public API این library crate باشد. حالا یک library crate داریم که می‌توانیم از binary crate خودمان آن را فرا بخوانیم و برایش test بنویسیم.
 
-Now we need to bring the code defined in _src/lib.rs_ into the scope of the
-binary crate in _src/main.rs_ and call it, as shown in Listing 12-14.
+حالا باید کد تعریف‌شده در _src/lib.rs_ را به scope مربوط به binary crate در _src/main.rs_ بیاوریم و آن را طبق نمونهٔ ۱۲-۱۴ فرا بخوانیم.
 
-<Listing number="12-14" file-name="src/main.rs" caption="Using the `minigrep` library crate’s `search` function in *src/main.rs*">
+<Listing number="12-14" file-name="src/main.rs" caption="استفاده از function `search` در library crate مربوط به `minigrep` از *src/main.rs*">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-14/src/main.rs:here}}
@@ -482,28 +267,13 @@ binary crate in _src/main.rs_ and call it, as shown in Listing 12-14.
 
 </Listing>
 
-We add a `use minigrep::search` line to bring the `search` function from
-the library crate into the binary crate’s scope. Then, in the `run` function,
-rather than printing out the contents of the file, we call the `search`
-function and pass the `config.query` value and `contents` as arguments. Then,
-`run` will use a `for` loop to print each line returned from `search` that
-matched the query. This is also a good time to remove the `println!` calls in
-the `main` function that displayed the query and the file path so that our
-program only prints the search results (if no errors occur).
+یک خط `use minigrep::search` اضافه می‌کنیم تا function `search` را از library crate به scope مربوط به binary crate بیاوریم. بعد در `run`، به‌جای چاپ کردن محتوای فایل، `search` را فرا می‌خوانیم و `config.query` و `contents` را به‌عنوان argument به آن می‌دهیم. سپس `run` با یک حلقهٔ `for` هر خطی را که `search` مطابق عبارت جست‌وجو تشخیص داده و برگردانده چاپ می‌کند. این فرصت خوبی است که فراخوانی‌های `println!` را از `main` برداریم؛ همان‌هایی که عبارت جست‌وجو و مسیر فایل را نشان می‌دادند. از این به بعد، اگر خطایی رخ ندهد، برنامه فقط نتیجهٔ جست‌وجو را چاپ می‌کند.
 
-Note that the search function will be collecting all the results into a vector
-it returns before any printing happens. This implementation could be slow to
-display results when searching large files, because results aren’t printed as
-they’re found; we’ll discuss a possible way to fix this using iterators in
-Chapter 13.
+function جست‌وجو قبل از اینکه چیزی چاپ شود همهٔ نتایج را در یک vector جمع می‌کند و آن را برمی‌گرداند. برای فایل‌های بزرگ، این implementation ممکن است نتایج را با تأخیر نشان دهد، چون هر نتیجه بلافاصله بعد از پیدا شدن چاپ نمی‌شود. در فصل ۱۳ یک راه احتمالی برای حل این مسئله با iterator ها بررسی می‌کنیم.
 
-Whew! That was a lot of work, but we’ve set ourselves up for success in the
-future. Now it’s much easier to handle errors, and we’ve made the code more
-modular. Almost all of our work will be done in _src/lib.rs_ from here on out.
+کار زیادی کردیم، اما این تغییرها کار بعدی را آسان‌تر می‌کنند. حالا هم رسیدگی به خطاها ساده‌تر است و هم کد از بخش‌های مستقل‌تری تشکیل شده است. از اینجا به بعد تقریباً همهٔ تغییرهای ما در _src/lib.rs_ انجام می‌شوند.
 
-Let’s take advantage of this newfound modularity by doing something that would
-have been difficult with the old code but is easy with the new code: We’ll
-write some tests!
+از این ساختار تازه استفاده می‌کنیم و سراغ کاری می‌رویم که با کد قبلی سخت بود و حالا ساده شده است. چند test می‌نویسیم.
 
 [ch13]: ch13-00-functional-features.html
 [ch9-custom-types]: ch09-03-to-panic-or-not-to-panic.html#creating-custom-types-for-validation

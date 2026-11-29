@@ -2,64 +2,37 @@
 
 <a id="writing-error-messages-to-standard-error-instead-of-standard-output"></a>
 
-## Redirecting Errors to Standard Error
+## هدایت خطاها به standard error { #redirecting-errors-to-standard-error }
 
-At the moment, we’re writing all of our output to the terminal using the
-`println!` macro. In most terminals, there are two kinds of output: _standard
-output_ (`stdout`) for general information and _standard error_ (`stderr`) for
-error messages. This distinction enables users to choose to direct the
-successful output of a program to a file but still print error messages to the
-screen.
+فعلاً با macro `println!` همهٔ خروجی را در terminal چاپ می‌کنیم. در بیشتر terminal ها دو مسیر خروجی وجود دارد. _standard output_ یا `stdout` برای اطلاعات معمول برنامه است و _standard error_ یا `stderr` برای پیام‌های خطا. با این تفکیک کاربر می‌تواند خروجی یک اجرای موفق را به فایل بفرستد و همچنان پیام‌های خطا را روی صفحه ببیند.
 
-The `println!` macro is only capable of printing to standard output, so we have
-to use something else to print to standard error.
+macro `println!` فقط روی standard output چاپ می‌کند، پس برای فرستادن متن به standard error باید راه دیگری داشته باشیم.
 
-### Checking Where Errors Are Written
+### بررسی مسیر خروجی خطاها { #checking-where-errors-are-written }
 
-First, let’s observe how the content printed by `minigrep` is currently being
-written to standard output, including any error messages we want to write to
-standard error instead. We’ll do that by redirecting the standard output stream
-to a file while intentionally causing an error. We won’t redirect the standard
-error stream, so any content sent to standard error will continue to display on
-the screen.
+اول ببینیم `minigrep` در شکل فعلی چطور همهٔ متن‌ها را به standard output می‌فرستد، حتی پیام‌هایی را که می‌خواهیم در standard error ببینیم. برای این بررسی عمداً خطایی ایجاد می‌کنیم و مسیر standard output را به یک فایل تغییر می‌دهیم. مسیر standard error را دست نمی‌زنیم، پس هرچه به آن فرستاده شود همچنان روی صفحه دیده می‌شود.
 
-Command line programs are expected to send error messages to the standard error
-stream so that we can still see error messages on the screen even if we
-redirect the standard output stream to a file. Our program is not currently
-well behaved: We’re about to see that it saves the error message output to a
-file instead!
+از برنامه‌های خط فرمان انتظار می‌رود پیام خطا را به جریان standard error بفرستند. این‌طوری حتی اگر مسیر standard output را به یک فایل تغییر دهیم، باز هم خطاها را روی صفحه می‌بینیم. برنامهٔ ما فعلاً این رفتار را ندارد و تا لحظه‌ای دیگر می‌بینیم که پیام خطا را در فایل می‌نویسد.
 
-To demonstrate this behavior, we’ll run the program with `>` and the file path,
-_output.txt_, that we want to redirect the standard output stream to. We won’t
-pass any arguments, which should cause an error:
+برای دیدن این رفتار، برنامه را با `>` و مسیر _output.txt_ اجرا می‌کنیم تا standard output به آن فایل برود. هیچ argument ای نمی‌دهیم تا برنامه به خطا بخورد:
 
 ```console
 $ cargo run > output.txt
 ```
 
-The `>` syntax tells the shell to write the contents of standard output to
-_output.txt_ instead of the screen. We didn’t see the error message we were
-expecting printed to the screen, so that means it must have ended up in the
-file. This is what _output.txt_ contains:
+syntax علامت `>` به shell می‌گوید محتوای standard output را در _output.txt_ بنویسد، به جای اینکه روی صفحه نمایش دهد. پیام خطایی که منتظرش بودیم روی صفحه نیامد، پس باید داخل فایل رفته باشد. محتوای _output.txt_ این است:
 
 ```text
 Problem parsing arguments: not enough arguments
 ```
 
-Yup, our error message is being printed to standard output. It’s much more
-useful for error messages like this to be printed to standard error so that
-only data from a successful run ends up in the file. We’ll change that.
+همان‌طور که دیدیم، برنامه پیام خطا را روی standard output چاپ می‌کند. بهتر است این پیام‌ها روی standard error چاپ شوند تا فقط داده‌های اجرای موفق داخل فایل بروند. حالا این رفتار را تغییر می‌دهیم.
 
-### Printing Errors to Standard Error
+### چاپ خطاها روی standard error { #printing-errors-to-standard-error }
 
-We’ll use the code in Listing 12-24 to change how error messages are printed.
-Because of the refactoring we did earlier in this chapter, all the code that
-prints error messages is in one function, `main`. The standard library provides
-the `eprintln!` macro that prints to the standard error stream, so let’s change
-the two places we were calling `println!` to print errors to use `eprintln!`
-instead.
+روش چاپ پیام‌های خطا را طبق نمونهٔ ۱۲-۲۴ تغییر می‌دهیم. به لطف refactoring قبلی، تمام کدی که پیام خطا چاپ می‌کند در یک function یعنی `main` قرار دارد. macro `eprintln!` در standard library روی جریان standard error چاپ می‌کند. پس در دو جایی که برای چاپ خطا `println!` را فرا می‌خواندیم، از `eprintln!` استفاده می‌کنیم.
 
-<Listing number="12-24" file-name="src/main.rs" caption="Writing error messages to standard error instead of standard output using `eprintln!`">
+<Listing number="12-24" file-name="src/main.rs" caption="فرستادن پیام‌های خطا به standard error با `eprintln!`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-24/src/main.rs:here}}
@@ -67,47 +40,34 @@ instead.
 
 </Listing>
 
-Let’s now run the program again in the same way, without any arguments and
-redirecting standard output with `>`:
+حالا برنامه را دوباره به همان شکل اجرا می‌کنیم. هیچ argument ای نمی‌دهیم و با `>` مسیر standard output را تغییر می‌دهیم:
 
 ```console
 $ cargo run > output.txt
 Problem parsing arguments: not enough arguments
 ```
 
-Now we see the error onscreen and _output.txt_ contains nothing, which is the
-behavior we expect of command line programs.
+حالا پیام خطا را روی صفحه می‌بینیم و _output.txt_ خالی است. از یک برنامهٔ خط فرمان همین رفتار را انتظار داریم.
 
-Let’s run the program again with arguments that don’t cause an error but still
-redirect standard output to a file, like so:
+این بار برنامه را با argument هایی اجرا می‌کنیم که باعث خطا نمی‌شوند. همچنان standard output را به فایل می‌فرستیم:
 
 ```console
 $ cargo run -- to poem.txt > output.txt
 ```
 
-We won’t see any output to the terminal, and _output.txt_ will contain our
-results:
+چیزی در terminal چاپ نمی‌شود و نتیجه‌ها در _output.txt_ نوشته می‌شوند:
 
-<span class="filename">Filename: output.txt</span>
+<span class="filename">نام فایل: output.txt</span>
 
 ```text
 Are you nobody, too?
 How dreary to be somebody!
 ```
 
-This demonstrates that we’re now using standard output for successful output
-and standard error for error output as appropriate.
+حالا برنامه خروجی اجرای موفق را به standard output و پیام خطا را به standard error می‌فرستد.
 
-## Summary
+## جمع‌بندی { #summary }
 
-This chapter recapped some of the major concepts you’ve learned so far and
-covered how to perform common I/O operations in Rust. By using command line
-arguments, files, environment variables, and the `eprintln!` macro for printing
-errors, you’re now prepared to write command line applications. Combined with
-the concepts in previous chapters, your code will be well organized, store data
-effectively in the appropriate data structures, handle errors nicely, and be
-well tested.
+در این فصل بعضی از مفاهیم اصلی فصل‌های قبل را مرور کردیم و دیدیم عملیات رایج I/O در Rust چطور انجام می‌شوند. با argument های خط فرمان، فایل‌ها، environment variable ها و macro `eprintln!` برای چاپ خطا کار کردیم. حالا می‌توانید برنامهٔ خط فرمان بنویسید. با استفاده از چیزهایی که در فصل‌های قبل یاد گرفتید، می‌توانید کد را مرتب نگه دارید، داده را در data structure مناسب بگذارید، به خطاها رسیدگی کنید و برای کدتان test بنویسید.
 
-Next, we’ll explore some Rust features that were influenced by functional
-languages: closures and iterators.
-
+در فصل بعد دو قابلیت Rust را بررسی می‌کنیم که از زبان‌های functional تأثیر گرفته‌اند. آن دو قابلیت closure و iterator هستند.
