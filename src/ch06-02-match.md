@@ -2,29 +2,15 @@
 
 <a id="the-match-control-flow-operator"></a>
 
-## The `match` Control Flow Construct
+## کنترل مسیر اجرا با match { #the-match-control-flow-construct }
 
-Rust has an extremely powerful control flow construct called `match` that
-allows you to compare a value against a series of patterns and then execute
-code based on which pattern matches. Patterns can be made up of literal values,
-variable names, wildcards, and many other things; [Chapter
-19][ch19-00-patterns]<!-- ignore --> covers all the different kinds of patterns
-and what they do. The power of `match` comes from the expressiveness of the
-patterns and the fact that the compiler confirms that all possible cases are
-handled.
+expression به نام `match` در Rust یک سازوکار control flow است. می‌توانید یک مقدار را با چند pattern مقایسه کنید و بر اساس patternی که با مقدار جور درمی‌آید، کد مناسب را اجرا کنید. در pattern می‌توان از literal، نام variable، wildcard و شکل‌های دیگری استفاده کرد. در [فصل ۱۹][ch19-00-patterns]<!-- ignore --> همهٔ این حالت‌ها را می‌بینید. دلیل مفید بودن `match` این است که حالت‌ها را دقیق بیان می‌کند و compiler هم بررسی می‌کند که هیچ حالت ممکنی جا نمانده باشد.
 
-Think of a `match` expression as being like a coin-sorting machine: Coins slide
-down a track with variously sized holes along it, and each coin falls through
-the first hole it encounters that it fits into. In the same way, values go
-through each pattern in a `match`, and at the first pattern the value “fits,”
-the value falls into the associated code block to be used during execution.
+`match` را می‌توانید مثل دستگاه جداکنندهٔ سکه در نظر بگیرید. سکه‌ها روی یک مسیر رد می‌شوند که چند سوراخ با اندازه‌های مختلف دارد. هر سکه از اولین سوراخی رد می‌شود که اندازه‌اش مناسب باشد. در `match` هم مقدار به‌ترتیب با patternها مقایسه می‌شود و به محض اینکه با یکی جور درآمد، block مربوط به همان pattern اجرا می‌شود.
 
-Speaking of coins, let’s use them as an example using `match`! We can write a
-function that takes an unknown US coin and, in a similar way as the counting
-machine, determines which coin it is and returns its value in cents, as shown
-in Listing 6-3.
+از همین سکه‌ها برای نمونهٔ `match` استفاده می‌کنیم. در Listing 6-3، functionی می‌نویسیم که یک سکهٔ آمریکایی را می‌گیرد، نوعش را مثل دستگاه جداکننده مشخص می‌کند و ارزشش را به سنت برمی‌گرداند.
 
-<Listing number="6-3" caption="An enum and a `match` expression that has the variants of the enum as its patterns">
+<Listing number="6-3" caption="یک enum و یک expression به نام `match` که variantهای enum را به‌عنوان pattern می‌گیرد">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-03/src/main.rs:here}}
@@ -32,53 +18,27 @@ in Listing 6-3.
 
 </Listing>
 
-Let’s break down the `match` in the `value_in_cents` function. First, we list
-the `match` keyword followed by an expression, which in this case is the value
-`coin`. This seems very similar to a conditional expression used with `if`, but
-there’s a big difference: With `if`, the condition needs to evaluate to a
-Boolean value, but here it can be any type. The type of `coin` in this example
-is the `Coin` enum that we defined on the first line.
+بیایید `match` در function به نام `value_in_cents` را بخش‌بخش بخوانیم. اول keyword به نام `match` را می‌نویسیم و بعد expression را می‌آوریم که در این مثال مقدار `coin` است. این شکل شبیه شرط `if` است، اما یک تفاوت دارد. شرط `if` باید یک Boolean بدهد، در حالی که اینجا مقدار از هر typeی می‌تواند باشد. type مربوط به `coin` در این مثال، همان enum به نام `Coin` است که در خط اول تعریف کردیم.
 
-Next are the `match` arms. An arm has two parts: a pattern and some code. The
-first arm here has a pattern that is the value `Coin::Penny` and then the `=>`
-operator that separates the pattern and the code to run. The code in this case
-is just the value `1`. Each arm is separated from the next with a comma.
+بعد از آن armهای `match` را داریم. هر arm یک pattern و مقداری کد دارد. در اولین arm، `Coin::Penny` همان pattern است. operator به‌شکل `=>` آن را از کدی که باید اجرا شود جدا می‌کند. اینجا کد فقط مقدار `1` است. هر arm را با ویرگول از بعدی جدا می‌کنیم.
 
-When the `match` expression executes, it compares the resultant value against
-the pattern of each arm, in order. If a pattern matches the value, the code
-associated with that pattern is executed. If that pattern doesn’t match the
-value, execution continues to the next arm, much as in a coin-sorting machine.
-We can have as many arms as we need: In Listing 6-3, our `match` has four arms.
+وقتی expression به نام `match` اجرا می‌شود، مقدار حاصل را به‌ترتیب با pattern هر arm مقایسه می‌کند. اگر pattern با مقدار جور باشد، کد آن اجرا می‌شود. اگر جور نباشد، سراغ arm بعدی می‌رود، مثل همان دستگاه جداکنندهٔ سکه. به تعداد لازم می‌توانیم arm داشته باشیم. در Listing 6-3، چهار arm داریم.
 
-The code associated with each arm is an expression, and the resultant value of
-the expression in the matching arm is the value that gets returned for the
-entire `match` expression.
+کد هر arm یک expression است. نتیجهٔ expression در armی که جور درآمده، نتیجهٔ کل expression به نام `match` می‌شود.
 
-We don’t typically use curly brackets if the match arm code is short, as it is
-in Listing 6-3 where each arm just returns a value. If you want to run multiple
-lines of code in a match arm, you must use curly brackets, and the comma
-following the arm is then optional. For example, the following code prints
-“Lucky penny!” every time the method is called with a `Coin::Penny`, but it
-still returns the last value of the block, `1`:
+اگر کد arm کوتاه باشد، معمولاً آکولاد نمی‌گذاریم. در Listing 6-3 هر arm فقط یک مقدار برمی‌گرداند. اگر در یک arm چند خط کد می‌خواهید، باید از آکولاد استفاده کنید و آن وقت ویرگول بعد از arm اختیاری است. برای مثال، کد زیر هر بار که با `Coin::Penny` صدا زده شود، پیام «Lucky penny!» را چاپ می‌کند و همچنان آخرین مقدار block، یعنی `1`، را برمی‌گرداند.
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-08-match-arm-multiple-lines/src/main.rs:here}}
 ```
 
-### Patterns That Bind to Values
+### گرفتن مقدار با pattern { #patterns-that-bind-to-values }
 
-Another useful feature of match arms is that they can bind to the parts of the
-values that match the pattern. This is how we can extract values out of enum
-variants.
+مزیت دیگر arm در match این است که می‌تواند به بخش‌های مقداری که با pattern جور درآمده bind شود. با این کار می‌توانیم داده‌ها را از داخل variantهای enum بیرون بیاوریم.
 
-As an example, let’s change one of our enum variants to hold data inside it.
-From 1999 through 2008, the United States minted quarters with different
-designs for each of the 50 states on one side. No other coins got state
-designs, so only quarters have this extra value. We can add this information to
-our `enum` by changing the `Quarter` variant to include a `UsState` value
-stored inside it, which we’ve done in Listing 6-4.
+در این مثال یکی از variantها را تغییر می‌دهیم تا داده‌ای را هم همراه خودش نگه دارد. از ۱۹۹۹ تا ۲۰۰۸ در آمریکا سکه‌های ۲۵ سنتی با طرحی متفاوت برای هر یک از ۵۰ ایالت ضرب شدند. هیچ سکهٔ دیگری طرح ایالتی نگرفت، پس فقط این سکه‌ها دادهٔ اضافی دارند. در Listing 6-4، این اطلاعات را به `enum` اضافه می‌کنیم تا variant به نام `Quarter` یک مقدار `UsState` هم نگه دارد.
 
-<Listing number="6-4" caption="A `Coin` enum in which the `Quarter` variant also holds a `UsState` value">
+<Listing number="6-4" caption="enum به نام `Coin` که variant به نام `Quarter` در آن یک مقدار `UsState` هم دارد">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-04/src/main.rs:here}}
@@ -86,49 +46,29 @@ stored inside it, which we’ve done in Listing 6-4.
 
 </Listing>
 
-Let’s imagine that a friend is trying to collect all 50 state quarters. While
-we sort our loose change by coin type, we’ll also call out the name of the
-state associated with each quarter so that if it’s one our friend doesn’t have,
-they can add it to their collection.
+فرض کنید دوستی می‌خواهد سکهٔ ۲۵ سنتی هر ۵۰ ایالت را جمع کند. وقتی سکه‌ها را بر اساس نوعشان جدا می‌کنیم، می‌توانیم نام ایالت روی هر سکهٔ ۲۵ سنتی را هم بلند بگوییم. اگر آن ایالت را نداشته باشد، می‌تواند سکه را به مجموعه‌اش اضافه کند.
 
-In the match expression for this code, we add a variable called `state` to the
-pattern that matches values of the variant `Coin::Quarter`. When a
-`Coin::Quarter` matches, the `state` variable will bind to the value of that
-quarter’s state. Then, we can use `state` in the code for that arm, like so:
+در expression به نام match، یک variable به نام `state` به pattern مربوط به variant به نام `Coin::Quarter` اضافه می‌کنیم. وقتی مقداری از `Coin::Quarter` با آن جور شود، `state` به مقدار ایالت آن سکه bind می‌شود. بعد می‌توانیم در کد همان arm از `state` استفاده کنیم.
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-09-variable-in-pattern/src/main.rs:here}}
 ```
 
-If we were to call `value_in_cents(Coin::Quarter(UsState::Alaska))`, `coin`
-would be `Coin::Quarter(UsState::Alaska)`. When we compare that value with each
-of the match arms, none of them match until we reach `Coin::Quarter(state)`. At
-that point, the binding for `state` will be the value `UsState::Alaska`. We can
-then use that binding in the `println!` expression, thus getting the inner
-state value out of the `Coin` enum variant for `Quarter`.
+فرض کنید `value_in_cents(Coin::Quarter(UsState::Alaska))` را صدا می‌زنیم. مقدار `coin` می‌شود `Coin::Quarter(UsState::Alaska)`. هیچ‌کدام از armها تا قبل از `Coin::Quarter(state)` با مقدار جور نمی‌شوند. آنجا `state` به `UsState::Alaska` bind می‌شود. بعد می‌توانیم از آن در expression به نام `println!` استفاده کنیم و به مقدار ایالت داخل variant به نام `Quarter` از enum به نام `Coin` دسترسی پیدا کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="matching-with-optiont"></a>
 
-### The `Option<T>` `match` Pattern
+### pattern مربوط به `Option<T>` در `match` { #the-optiont-match-pattern }
 
+در بخش قبل می‌خواستیم مقدار داخلی `T` را از حالت `Some` در `Option<T>` بیرون بیاوریم. می‌توانیم برای `Option<T>` هم از `match` استفاده کنیم، همان‌طور که برای enum به نام `Coin` کردیم. این بار به‌جای سکه‌ها، با variantهای `Option<T>` سروکار داریم و روش کار `match` همان است.
 
-In the previous section, we wanted to get the inner `T` value out of the `Some`
-case when using `Option<T>`; we can also handle `Option<T>` using `match`, as
-we did with the `Coin` enum! Instead of comparing coins, we’ll compare the
-variants of `Option<T>`, but the way the `match` expression works remains the
-same.
+فرض کنید می‌خواهیم functionی بنویسیم که `Option<i32>` بگیرد و اگر مقداری در آن هست، ۱ به آن اضافه کند. اگر مقداری در آن نباشد، function باید `None` برگرداند و محاسبه‌ای انجام ندهد.
 
-Let’s say we want to write a function that takes an `Option<i32>` and, if
-there’s a value inside, adds 1 to that value. If there isn’t a value inside,
-the function should return the `None` value and not attempt to perform any
-operations.
+با `match` نوشتن این function ساده است. Listing 6-5 نشان می‌دهد چطور آن را می‌نویسیم.
 
-This function is very easy to write, thanks to `match`, and will look like
-Listing 6-5.
-
-<Listing number="6-5" caption="A function that uses a `match` expression on an `Option<i32>`">
+<Listing number="6-5" caption="functionی که روی `Option<i32>` از expression به نام `match` استفاده می‌کند">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:here}}
@@ -136,133 +76,82 @@ Listing 6-5.
 
 </Listing>
 
-Let’s examine the first execution of `plus_one` in more detail. When we call
-`plus_one(five)`, the variable `x` in the body of `plus_one` will have the
-value `Some(5)`. We then compare that against each match arm:
+اولین اجرای `plus_one` را دقیق‌تر ببینیم. وقتی `plus_one(five)` را صدا بزنیم، مقدار variable به نام `x` در بدنهٔ `plus_one` برابر `Some(5)` است. این مقدار را به‌ترتیب با armها مقایسه می‌کنیم.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:first_arm}}
 ```
 
-The `Some(5)` value doesn’t match the pattern `None`, so we continue to the
-next arm:
+مقدار `Some(5)` با pattern به نام `None` جور نیست، پس سراغ arm بعدی می‌رویم.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:second_arm}}
 ```
 
-Does `Some(5)` match `Some(i)`? It does! We have the same variant. The `i`
-binds to the value contained in `Some`, so `i` takes the value `5`. The code in
-the match arm is then executed, so we add 1 to the value of `i` and create a
-new `Some` value with our total `6` inside.
+آیا `Some(5)` با `Some(i)` جور است؟ بله، variant یکی است. عبارت `i` به مقدار داخل `Some` bind می‌شود، پس مقدار `i` برابر `5` است. بعد کد arm اجرا می‌شود. ۱ به مقدار `i` اضافه می‌کنیم و یک `Some` تازه می‌سازیم که عدد `6` را در خود دارد.
 
-Now let’s consider the second call of `plus_one` in Listing 6-5, where `x` is
-`None`. We enter the `match` and compare to the first arm:
+حالا به دومین فراخوانی `plus_one` در Listing 6-5 نگاه کنید که در آن `x` برابر `None` است. وارد `match` می‌شویم و آن را با اولین arm مقایسه می‌کنیم.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:first_arm}}
 ```
 
-It matches! There’s no value to add to, so the program stops and returns the
-`None` value on the right side of `=>`. Because the first arm matched, no other
-arms are compared.
+این بار جور درمی‌آید. عددی برای جمع کردن نداریم، پس همان `None` سمت راست `=>` برمی‌گردد. چون اولین arm جور درآمده، arm دیگری بررسی نمی‌شود.
 
-Combining `match` and enums is useful in many situations. You’ll see this
-pattern a lot in Rust code: `match` against an enum, bind a variable to the
-data inside, and then execute code based on it. It’s a bit tricky at first, but
-once you get used to it, you’ll wish you had it in all languages. It’s
-consistently a user favorite.
+ترکیب `match` و enum در خیلی از موقعیت‌ها مفید است. این الگو را در کد Rust زیاد می‌بینید. با `match` روی یک enum حالت‌ها را بررسی می‌کنیم، variableی به دادهٔ داخلش bind می‌کنیم و بر اساس آن کد مناسب را اجرا می‌کنیم. شاید اول کمی پیچیده به نظر برسد، اما وقتی به آن عادت کنید می‌بینید چرا بسیاری از برنامه‌نویس‌ها از این قابلیت استفاده می‌کنند.
 
-### Matches Are Exhaustive
+### پوشش همهٔ حالت‌ها در match { #matches-are-exhaustive }
 
-There’s one other aspect of `match` we need to discuss: The arms’ patterns must
-cover all possibilities. Consider this version of our `plus_one` function,
-which has a bug and won’t compile:
+یک نکتهٔ دیگر دربارهٔ `match` مانده است. patternهای armها باید همهٔ حالت‌های ممکن را پوشش دهند. برای مثال، نسخهٔ زیر از `plus_one` اشکال دارد و compile نمی‌شود.
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-10-non-exhaustive-match/src/main.rs:here}}
 ```
 
-We didn’t handle the `None` case, so this code will cause a bug. Luckily, it’s
-a bug Rust knows how to catch. If we try to compile this code, we’ll get this
-error:
+حالت `None` را پوشش نداده‌ایم. Rust می‌تواند این اشکال را پیدا کند. اگر این کد را compile کنیم، خطای زیر را می‌بینیم.
 
 ```console
 {{#include ../listings/ch06-enums-and-pattern-matching/no-listing-10-non-exhaustive-match/output.txt}}
 ```
 
-Rust knows that we didn’t cover every possible case and even knows which
-pattern we forgot! Matches in Rust are _exhaustive_: We must exhaust every last
-possibility in order for the code to be valid. Especially in the case of
-`Option<T>`, when Rust prevents us from forgetting to explicitly handle the
-`None` case, it protects us from assuming that we have a value when we might
-have null, thus making the billion-dollar mistake discussed earlier impossible.
+Rust می‌فهمد که همهٔ حالت‌ها را نپوشانده‌ایم و حتی می‌گوید کدام pattern جا افتاده است. match در Rust باید _exhaustive_ باشد؛ یعنی هیچ حالت ممکنی جا نماند تا کد معتبر باشد. این نکته به‌خصوص برای `Option<T>` مفید است. وقتی Rust مجبورمان می‌کند برای `None` هم تصمیم بگیریم، دیگر همان اشتباه میلیارددلاری پیش نمی‌آید که فکر کنیم مقدار داریم، در حالی که چیزی در دسترس نیست.
 
-### Catch-All Patterns and the `_` Placeholder
+### catch-all pattern و placeholder به‌شکل `_` { #catch-all-patterns-and-the-_-placeholder }
 
-Using enums, we can also take special actions for a few particular values, but
-for all other values take one default action. Imagine we’re implementing a game
-where, if you roll a 3 on a dice roll, your player doesn’t move but instead
-gets a fancy new hat. If you roll a 7, your player loses a fancy hat. For all
-other values, your player moves that number of spaces on the game board. Here’s
-a `match` that implements that logic, with the result of the dice roll
-hardcoded rather than a random value, and all other logic represented by
-functions without bodies because actually implementing them is out of scope for
-this example:
+می‌توانیم برای چند مقدار مشخص رفتار ویژه‌ای در نظر بگیریم و برای همهٔ مقدارهای دیگر یک رفتار پیش‌فرض داشته باشیم. فرض کنید در بازی‌ای که می‌نویسیم، اگر تاس ۳ بیاورد، بازیکن به‌جای حرکت یک کلاه قشنگ می‌گیرد. اگر ۷ بیاورد، یک کلاه از دست می‌دهد. در حالت‌های دیگر به تعداد عدد روی تاس خانه جلو می‌رود. `match` زیر این قاعده‌ها را اجرا می‌کند. برای تمرکز روی مثال، نتیجهٔ تاس را ثابت نوشته‌ایم و بدنهٔ functionهای مربوط به کارهای دیگر را خالی گذاشته‌ایم.
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-15-binding-catchall/src/main.rs:here}}
 ```
 
-For the first two arms, the patterns are the literal values `3` and `7`. For
-the last arm that covers every other possible value, the pattern is the
-variable we’ve chosen to name `other`. The code that runs for the `other` arm
-uses the variable by passing it to the `move_player` function.
+در دو arm اول، patternها literalهای `3` و `7` هستند. آخرین arm همهٔ مقدارهای دیگر را پوشش می‌دهد و pattern آن variableی به نام `other` است. کد این arm مقدار `other` را به function به نام `move_player` می‌دهد.
 
-This code compiles, even though we haven’t listed all the possible values a
-`u8` can have, because the last pattern will match all values not specifically
-listed. This catch-all pattern meets the requirement that `match` must be
-exhaustive. Note that we have to put the catch-all arm last because the
-patterns are evaluated in order. If we had put the catch-all arm earlier, the
-other arms would never run, so Rust will warn us if we add arms after a
-catch-all!
+هرچند همهٔ مقدارهای ممکن یک `u8` را فهرست نکردیم، کد compile می‌شود. آخرین pattern با هر مقداری که جداگانه نیاورده‌ایم جور درمی‌آید. به این نوع، catch-all pattern می‌گوییم؛ یعنی patternی که همهٔ حالت‌های باقی‌مانده را می‌پوشاند. با آن شرط پوشش کامل `match` برقرار می‌شود. چون patternها به‌ترتیب امتحان می‌شوند، catch-all باید آخر باشد. اگر آن را زودتر بگذاریم، armهای بعدی هیچ‌وقت اجرا نمی‌شوند و Rust هشدار می‌دهد.
 
-Rust also has a pattern we can use when we want a catch-all but don’t want to
-_use_ the value in the catch-all pattern: `_` is a special pattern that matches
-any value and does not bind to that value. This tells Rust we aren’t going to
-use the value, so Rust won’t warn us about an unused variable.
+اگر یک catch-all بخواهیم و به خود مقدار نیاز نداشته باشیم، از `_` استفاده می‌کنیم. `_` یک pattern ویژه است که با هر مقداری جور درمی‌آید و آن را به variableی bind نمی‌کند. Rust می‌فهمد قصد نداریم مقدار را به کار ببریم و دربارهٔ variable استفاده‌نشده هشدار نمی‌دهد.
 
-Let’s change the rules of the game: Now, if you roll anything other than a 3 or
-a 7, you must roll again. We no longer need to use the catch-all value, so we
-can change our code to use `_` instead of the variable named `other`:
+قانون بازی را تغییر بدهیم. اگر تاس چیزی جز ۳ یا ۷ آورد، بازیکن باید دوباره تاس بیندازد. دیگر لازم نیست مقدار catch-all را به کار ببریم، پس به‌جای variable به نام `other` از `_` استفاده می‌کنیم.
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-16-underscore-catchall/src/main.rs:here}}
 ```
 
-This example also meets the exhaustiveness requirement because we’re explicitly
-ignoring all other values in the last arm; we haven’t forgotten anything.
+این مثال هم همهٔ حالت‌ها را پوشش می‌دهد. در آخرین arm صریحاً از همهٔ مقدارهای دیگر صرف‌نظر کرده‌ایم و هیچ حالتی جا نیفتاده است.
 
-Finally, we’ll change the rules of the game one more time so that nothing else
-happens on your turn if you roll anything other than a 3 or a 7. We can express
-that by using the unit value (the empty tuple type we mentioned in [“The Tuple
-Type”][tuples]<!-- ignore --> section) as the code that goes with the `_` arm:
+یک بار دیگر قانون بازی را عوض کنیم. اگر عدد تاس ۳ یا ۷ نباشد، در آن نوبت هیچ اتفاقی نمی‌افتد. برای کد مربوط به arm آخر، `_`، از مقدار unit استفاده می‌کنیم؛ همان tuple خالی که در بخش [«نوع tuple»][tuples]<!-- ignore --> دیدیم.
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-17-underscore-unit/src/main.rs:here}}
 ```
 
-Here, we’re telling Rust explicitly that we aren’t going to use any other value
-that doesn’t match a pattern in an earlier arm, and we don’t want to run any
-code in this case.
+صریحاً به Rust می‌گوییم از مقدارهایی که با patternهای قبلی جور درنیامده‌اند استفاده نمی‌کنیم و برایشان کدی اجرا نمی‌کنیم.
 
-There’s more about patterns and matching that we’ll cover in [Chapter
-19][ch19-00-patterns]<!-- ignore -->.
+در [فصل ۱۹][ch19-00-patterns]<!-- ignore --> دربارهٔ pattern و matching بیشتر می‌خوانید.
 
 <!-- BEGIN INTERVENTION: 1e4f082c-ffa4-4d33-8726-2dbcd72e1aa2 -->
-### How Matches Interact with Ownership
+### تأثیر match بر ownership { #how-matches-interact-with-ownership }
 
-If an enum contains non-copyable data like a String, then you should be careful with whether a match will move or borrow that data. For example, this program using an `Option<String>` will compile:
+اگر یک enum داده‌ای داشته باشد که قابلیت copy ندارد، مثل String، باید دقت کنید که match آن داده را move می‌کند یا borrow. برای نمونه، برنامهٔ زیر که از `Option<String>` استفاده می‌کند، compile می‌شود.
 
 ```aquascope,permissions,stepper,boundaries
 # fn main() {
@@ -278,7 +167,7 @@ println!("{:?}", opt);
 # }
 ```
 
-But if we replace the placeholder in `Some(_)` with a variable name, like `Some(s)`, then the program will NOT compile:
+اما اگر در `Some(_)` به‌جای placeholder یک نام variable بگذاریم، مثلاً `Some(s)`، برنامه compile نمی‌شود.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -295,10 +184,9 @@ println!("{:?}", opt);`{}`
 #}
 ```
 
+مقدار `opt` یک enum است. type آن `Option<String>` است و reference مثل `&Option<String>` نیست. در نتیجه، match روی `opt` داده‌ای را که در field نادیده نگرفته‌ایم move می‌کند، مثل داده‌ای که به `s` می‌دهیم. دقت کنید که `opt` در برنامهٔ دوم زودتر از برنامهٔ اول permissionهای read و own را از دست می‌دهد. بعد از expression به نام match، دادهٔ داخل `opt` منتقل شده است و نمی‌توانیم آن را در `println` بخوانیم.
 
-`opt` is a plain enum &mdash; its type is `Option<String>` and not a reference like `&Option<String>`. Therefore a match on `opt` will move non-ignored fields like `s`. Notice how `opt` loses read and own permission sooner in the second program compared to the first. After the match expression, the data within `opt` has been moved, so it is illegal to read `opt` in the `println`.
-
-If we want to peek into `opt` without moving its contents, the idiomatic solution is to match on a reference:
+اگر بخواهیم دادهٔ داخل `opt` را بدون move کردن ببینیم، روش رایج این است که match را روی یک reference انجام دهیم.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -315,7 +203,7 @@ println!("{:?}", opt);
 #}
 ```
 
-Rust will “push down” the reference from the outer enum, `&Option<String>`, to the inner field, `&String`. Therefore `s` has type `&String`, and `opt` can be used after the match. To better understand this “pushing down” mechanism, see the section about [binding modes](https://doc.rust-lang.org/reference/patterns.html#binding-modes) in the Rust Reference.
+Rust اثر reference را از enum بیرونی، `&Option<String>`، به field درونی، `&String`، می‌رساند. در نتیجه، type مربوط به `s` همان `&String` می‌شود و بعد از match هنوز می‌توانیم از `opt` استفاده کنیم. برای جزئیات این رفتار، [بخش binding modes](https://doc.rust-lang.org/reference/patterns.html#binding-modes) را در Rust Reference ببینید.
 <!-- END INTERVENTION -->
 
 {{#quiz ../quizzes/ch06-02-match.toml}}

@@ -1,16 +1,15 @@
-## Ownership Inventory #1
+## خودآزمایی ownership شمارهٔ ۱ { #ownership-inventory-1 }
 
-The Ownership Inventory is a series of quizzes that check your understanding of ownership in real-world scenarios. These scenarios are inspired by common StackOverflow questions about Rust. You can use these questions to test how well you understand ownership so far.
+Ownership Inventory مجموعه‌ای از quizهاست که درک شما از ownership را در موقعیت‌های واقعی می‌سنجد. سؤال‌ها از پرسش‌های رایج دربارهٔ Rust در Stack Overflow الهام گرفته‌اند. با آن‌ها می‌توانید ببینید تا اینجا ownership را چقدر فهمیده‌اید.
 
-### A new technology: the in-browser IDE
+### آشنایی با IDE در مرورگر { #a-new-technology-the-in-browser-ide }
 
-These questions will involve Rust programs which use functions you haven't seen before. Therefore we will use an experimental technology that supports IDE features in the browser. The IDE lets you get information about unfamiliar functions and types. For example, try doing the following actions in the program below:
+در سؤال‌ها به برنامه‌های Rust برمی‌خورید که functionهای تازه‌ای دارند. برای همین از یک ابزار آزمایشی کمک می‌گیریم که امکانات IDE را در مرورگر در اختیارتان می‌گذارد. می‌توانید با این IDE دربارهٔ function و type ناآشنا اطلاعات بگیرید. برای شروع، در برنامهٔ زیر این کارها را امتحان کنید.
 
-* Hover your mouse over `replace` to see its type and description.
-* Hover your mouse over `s2` to see its inferred type.
+* نشانگر ماوس را روی `replace` نگه دارید تا type و توضیحش را ببینید.
+* نشانگر را روی `s2` نگه دارید تا ببینید Rust چه typeی برایش تشخیص داده است.
 
 ---------
-
 
 <pre>
 <code class="ide">
@@ -25,16 +24,16 @@ fn make_exciting(s: &str) -> String {
 
 ---------
 
-A few important caveats about this experimental technology:
+دربارهٔ این ابزار آزمایشی چند نکته هست.
 
-**PLATFORM COMPATIBILITY:** the in-browser IDE does not work on touch-screens. The in-browser IDE has only been tested to work on Google Chrome 109 and Firefox 107. It might not work in older versions of Safari.
+**سازگاری:** IDE در مرورگر روی صفحهٔ لمسی کار نمی‌کند. آن را فقط در Google Chrome نسخهٔ ۱۰۹ و Firefox نسخهٔ ۱۰۷ امتحان کرده‌اند. ممکن است در نسخه‌های قدیمی‌تر Safari کار نکند.
 
-**MEMORY USAGE:** the in-browser IDE uses a [WebAssembly](https://rustwasm.github.io/book/) build of [rust-analyzer](https://github.com/rust-lang/rust-analyzer), which can take up a fair amount of memory. Each instance of the IDE appears to take around ~300 MB. (Note: we have also received some reports of >10GB memory usage.)
+**مصرف حافظه:** IDE در مرورگر از نسخهٔ [WebAssembly](https://rustwasm.github.io/book/) مربوط به [rust-analyzer](https://github.com/rust-lang/rust-analyzer) استفاده می‌کند و ممکن است حافظهٔ زیادی بخواهد. مصرف هر instance از IDE حدود ۳۰۰ مگابایت گزارش شده است. چند گزارش مصرف بیش از ۱۰ گیگابایت هم دریافت شده.
 
-**SCROLLING:** the in-browser IDE will "eat" your cursor if your cursor intersects with the editor while scrolling. If you're having trouble scrolling the page, try moving your cursor onto the rightmost scrollbar.
+**اسکرول:** اگر موقع اسکرول نشانگر ماوس روی editor باشد، ممکن است صفحه دیگر حرکت نکند. در این صورت نشانگر را به نوار اسکرولِ سمت راست ببرید.
 
-**LOAD TIMES:** the IDE may take up to 15 seconds to initialize for a new program. It will say "Loading..." as you interact with code in the editor.
+**زمان بارگذاری:** IDE ممکن است برای یک برنامهٔ تازه تا ۱۵ ثانیه زمان لازم داشته باشد. در این فاصله، وقتی با کد کار کنید، پیام «Loading...» را می‌بینید.
 
-### The Quiz
+### آزمون { #the-quiz }
 
 {{#quiz ../quizzes/ch06-04-inventory.toml}}
