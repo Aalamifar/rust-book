@@ -1,30 +1,16 @@
-## Storing Keys with Associated Values in Hash Maps
+## نگه داشتن key و مقدار مربوط به آن در hash map { #storing-keys-with-associated-values-in-hash-maps }
 
-The last of our common collections is the hash map. The type `HashMap<K, V>`
-stores a mapping of keys of type `K` to values of type `V` using a _hashing
-function_, which determines how it places these keys and values into memory.
-Many programming languages support this kind of data structure, but they often
-use a different name, such as _hash_, _map_, _object_, _hash table_,
-_dictionary_, or _associative array_, just to name a few.
+آخرین collection پرکاربرد این فصل، hash map است. type به نام `HashMap<K, V>`، keyهایی از نوع `K` را به مقدارهایی از نوع `V` وصل می‌کند. برای تعیین جای key و مقدار در حافظه از _hashing function_ استفاده می‌کند. خیلی از زبان‌ها data structure مشابهی دارند، ولی ممکن است نامش در آن‌ها _hash_، _map_، _object_، _hash table_، _dictionary_ یا _associative array_ باشد.
 
-Hash maps are useful when you want to look up data not by using an index, as
-you can with vectors, but by using a key that can be of any type. For example,
-in a game, you could keep track of each team’s score in a hash map in which
-each key is a team’s name and the values are each team’s score. Given a team
-name, you can retrieve its score.
+در vector برای پیدا کردن داده از index استفاده می‌کنیم. hash map وقتی به کار می‌آید که بخواهیم با key دنبال داده بگردیم. key لازم نیست عدد باشد. مثلاً در یک بازی می‌توانید امتیاز تیم‌ها را در hash map نگه دارید. نام هر تیم key است و امتیازش مقدار مربوط به همان key. اگر نام تیم را داشته باشید، می‌توانید امتیازش را پیدا کنید.
 
-We’ll go over the basic API of hash maps in this section, but many more goodies
-are hiding in the functions defined on `HashMap<K, V>` by the standard library.
-As always, check the standard library documentation for more information.
+در این بخش با API پایهٔ hash map آشنا می‌شویم. برای دیدن قابلیت‌های بیشتر، به مستندات standard library و functionهای تعریف‌شده برای `HashMap<K, V>` سر بزنید.
 
-### Creating a New Hash Map
+### ساختن hash map جدید { #creating-a-new-hash-map }
 
-One way to create an empty hash map is to use `new` and to add elements with
-`insert`. In Listing 8-20, we’re keeping track of the scores of two teams whose
-names are _Blue_ and _Yellow_. The Blue team starts with 10 points, and the
-Yellow team starts with 50.
+برای ساختن hash map خالی می‌توانیم از `new` استفاده کنیم و بعد با `insert` به آن element اضافه کنیم. در Listing 8-20 امتیاز دو تیم _Blue_ و _Yellow_ را نگه می‌داریم. تیم Blue با ۱۰ امتیاز و تیم Yellow با ۵۰ امتیاز شروع می‌کند.
 
-<Listing number="8-20" caption="Creating a new hash map and inserting some keys and values">
+<Listing number="8-20" caption="ساختن hash map جدید و اضافه کردن چند key و مقدار">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-20/src/main.rs:here}}
@@ -32,23 +18,15 @@ Yellow team starts with 50.
 
 </Listing>
 
-Note that we need to first `use` the `HashMap` from the collections portion of
-the standard library. Of our three common collections, this one is the least
-often used, so it’s not included in the features brought into scope
-automatically in the prelude. Hash maps also have less support from the
-standard library; there’s no built-in macro to construct them, for example.
+دقت کنید که اول باید با `use`، `HashMap` را از بخش collections در standard library به scope بیاوریم. بین سه collection این فصل، hash map کمتر به کار می‌رود، پس در prelude نیست که خودبه‌خود وارد scope شود. standard library ابزارهای کمتری هم برای آن دارد. مثلاً macro داخلی برای ساختنش ندارد.
 
-Just like vectors, hash maps store their data on the heap. This `HashMap` has
-keys of type `String` and values of type `i32`. Like vectors, hash maps are
-homogeneous: All of the keys must have the same type, and all of the values
-must have the same type.
+hash map مثل vector داده‌اش را روی heap ذخیره می‌کند. در این `HashMap`، type مربوط به keyها `String` و type مقدارها `i32` است. hash map هم مثل vector همگن است. همهٔ keyها باید از یک type باشند و همهٔ مقدارها هم باید یک type مشترک داشته باشند.
 
-### Accessing Values in a Hash Map
+### خواندن مقدار از hash map { #accessing-values-in-a-hash-map }
 
-We can get a value out of the hash map by providing its key to the `get`
-method, as shown in Listing 8-21.
+برای خواندن مقدار از hash map، key آن را به method به نام `get` می‌دهیم. Listing 8-21 این کار را نشان می‌دهد.
 
-<Listing number="8-21" caption="Accessing the score for the Blue team stored in the hash map">
+<Listing number="8-21" caption="خواندن امتیاز تیم Blue از hash map">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-21/src/main.rs:here}}
@@ -56,21 +34,15 @@ method, as shown in Listing 8-21.
 
 </Listing>
 
-Here, `score` will have the value that’s associated with the Blue team, and the
-result will be `10`. The `get` method returns an `Option<&V>`; if there’s no
-value for that key in the hash map, `get` will return `None`. This program
-handles the `Option` by calling `copied` to get an `Option<i32>` rather than an
-`Option<&i32>`, then `unwrap_or` to set `score` to zero if `scores` doesn’t
-have an entry for the key.
+اینجا `score` امتیاز تیم Blue، یعنی `10` را می‌گیرد. `get` یک `Option<&V>` برمی‌گرداند. اگر در hash map مقداری برای key پیدا نشود، نتیجه `None` است. برنامه اول `copied` را فراخوانی می‌کند تا `Option<&i32>` به `Option<i32>` تبدیل شود. بعد از `unwrap_or` استفاده می‌کند تا اگر `scores` برای key موردنظر مقداری نداشت، `score` صفر شود.
 
-We can iterate over each key-value pair in a hash map in a similar manner as we
-do with vectors, using a `for` loop:
+همان‌طور که روی elementهای vector پیمایش می‌کردیم، می‌توانیم با حلقهٔ `for` روی هر جفت key و مقدار در hash map پیمایش کنیم:
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/no-listing-03-iterate-over-hashmap/src/main.rs:here}}
 ```
 
-This code will print each pair in an arbitrary order:
+این کد جفت‌ها را بدون ترتیب مشخص چاپ می‌کند:
 
 ```text
 Yellow: 50
@@ -81,13 +53,11 @@ Blue: 10
 
 <a id="hash-maps-and-ownership"></a>
 
-### Managing Ownership in Hash Maps
+### مدیریت ownership در hash map { #managing-ownership-in-hash-maps }
 
-For types that implement the `Copy` trait, like `i32`, the values are copied
-into the hash map. For owned values like `String`, the values will be moved and
-the hash map will be the owner of those values, as demonstrated in Listing 8-22.
+برای typeهایی که trait به نام `Copy` را پیاده می‌کنند، مثل `i32`، مقدار در hash map کپی می‌شود. برای مقدارهایی که ownership دارند، مثل `String`، مقدار به hash map منتقل می‌شود و hash map مالک آن خواهد بود. این رفتار را در Listing 8-22 می‌بینید.
 
-<Listing number="8-22" caption="Showing that keys and values are owned by the hash map once they’re inserted">
+<Listing number="8-22" caption="بعد از insert، ownership مربوط به key و مقدار به hash map منتقل می‌شود.">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-22/src/main.rs:here}}
@@ -95,38 +65,21 @@ the hash map will be the owner of those values, as demonstrated in Listing 8-22.
 
 </Listing>
 
-We aren’t able to use the variables `field_name` and `field_value` after
-they’ve been moved into the hash map with the call to `insert`.
+بعد از اینکه `field_name` و `field_value` با فراخوانی `insert` به hash map منتقل شدند، دیگر نمی‌توانیم از این variableها استفاده کنیم.
 
-If we insert references to values into the hash map, the values won’t be moved
-into the hash map. The values that the references point to must be valid for at
-least as long as the hash map is valid. We’ll talk more about these issues in
-[“Validating References with
-Lifetimes”][validating-references-with-lifetimes]<!-- ignore --> in Chapter 10.
+اگر در hash map به‌جای خود مقدارها، reference آن‌ها را قرار بدهیم، ownership مقدارها منتقل نمی‌شود. مقداری که هر reference به آن اشاره می‌کند باید دست‌کم تا وقتی hash map معتبر است، معتبر بماند. در بخش [«معتبر نگه داشتن referenceها با lifetime»][validating-references-with-lifetimes]<!-- ignore --> در فصل ۱۰ بیشتر به این موضوع می‌پردازیم.
 
-### Updating a Hash Map
+### به‌روزرسانی hash map { #updating-a-hash-map }
 
-Although the number of key and value pairs is growable, each unique key can
-only have one value associated with it at a time (but not vice versa: For
-example, both the Blue team and the Yellow team could have the value `10`
-stored in the `scores` hash map).
+تعداد جفت‌های key و مقدار می‌تواند بیشتر شود، اما هر key یکتا در هر لحظه فقط می‌تواند یک مقدار داشته باشد. در مقابل، چند key می‌توانند مقدار یکسانی داشته باشند. مثلاً در hash map به نام `scores`، تیم Blue و تیم Yellow هر دو می‌توانند مقدار `10` داشته باشند.
 
-When you want to change the data in a hash map, you have to decide how to
-handle the case when a key already has a value assigned. You could replace the
-old value with the new value, completely disregarding the old value. You could
-keep the old value and ignore the new value, only adding the new value if the
-key _doesn’t_ already have a value. Or you could combine the old value and the
-new value. Let’s look at how to do each of these!
+وقتی می‌خواهید دادهٔ hash map را تغییر دهید، باید مشخص کنید اگر یک key از قبل مقدار داشته باشد چه اتفاقی می‌افتد. می‌توانید مقدار تازه را جای مقدار قبلی بگذارید. می‌توانید در صورت وجود مقدار قبلی، آن را نگه دارید و فقط وقتی key مقداری ندارد مقدار تازه را اضافه کنید. همچنین می‌توانید مقدار قبلی و تازه را با هم ترکیب کنید. هر سه روش را بررسی می‌کنیم.
 
-#### Overwriting a Value
+#### جایگزین کردن مقدار { #overwriting-a-value }
 
-If we insert a key and a value into a hash map and then insert that same key
-with a different value, the value associated with that key will be replaced.
-Even though the code in Listing 8-23 calls `insert` twice, the hash map will
-only contain one key-value pair because we’re inserting the value for the Blue
-team’s key both times.
+اگر در hash map یک key را با یک مقدار بگذاریم و بعد همان key را با مقداری دیگر دوباره insert کنیم، مقدار پیشین جایگزین می‌شود. در Listing 8-23، دو بار `insert` را فراخوانی می‌کنیم، اما hash map فقط یک جفت key و مقدار خواهد داشت، چون هر دو بار برای key تیم Blue مقدار می‌گذاریم.
 
-<Listing number="8-23" caption="Replacing a value stored with a particular key">
+<Listing number="8-23" caption="جایگزین کردن مقدارِ ذخیره‌شده برای یک key">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-23/src/main.rs:here}}
@@ -134,28 +87,19 @@ team’s key both times.
 
 </Listing>
 
-This code will print `{"Blue": 25}`. The original value of `10` has been
-overwritten.
+خروجی این کد `{"Blue": 25}` است. مقدار قبلی، یعنی `10`، جایگزین شده است.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="only-inserting-a-value-if-the-key-has-no-value"></a>
 
-#### Adding a Key and Value Only If a Key Isn’t Present
+#### اضافه کردن key و مقدار فقط اگر key وجود نداشته باشد { #adding-a-key-and-value-only-if-a-key-isnt-present }
 
-It’s common to check whether a particular key already exists in the hash map
-with a value and then to take the following actions: If the key does exist in
-the hash map, the existing value should remain the way it is; if the key
-doesn’t exist, insert it and a value for it.
+یکی از کارهای رایج این است که ببینیم key مورد نظر از قبل در hash map هست یا نه. اگر هست، مقدارش را نگه می‌داریم. اگر نیست، key و مقدار تازه را اضافه می‌کنیم.
 
-Hash maps have a special API for this called `entry` that takes the key you
-want to check as a parameter. The return value of the `entry` method is an enum
-called `Entry` that represents a value that might or might not exist. Let’s say
-we want to check whether the key for the Yellow team has a value associated
-with it. If it doesn’t, we want to insert the value `50`, and the same for the
-Blue team. Using the `entry` API, the code looks like Listing 8-24.
+hash map برای این کار API به نام `entry` دارد. این method، key موردنظر را به‌عنوان parameter می‌گیرد و یک enum به نام `Entry` برمی‌گرداند. این enum هر دو حالت وجود داشتن و نداشتن مقدار را نمایش می‌دهد. فرض کنید می‌خواهیم ببینیم key تیم Yellow مقداری دارد یا نه. اگر نداشت، مقدار `50` را اضافه کنیم. همین کار را برای تیم Blue هم انجام می‌دهیم. Listing 8-24 شکل کد با API مربوط به `entry` را نشان می‌دهد.
 
-<Listing number="8-24" caption="Using the `entry` method to only insert if the key does not already have a value">
+<Listing number="8-24" caption="استفاده از `entry` برای اضافه کردن مقدار فقط در صورتی که key از قبل مقداری نداشته باشد">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-24/src/main.rs:here}}
@@ -163,28 +107,15 @@ Blue team. Using the `entry` API, the code looks like Listing 8-24.
 
 </Listing>
 
-The `or_insert` method on `Entry` is defined to return a mutable reference to
-the value for the corresponding `Entry` key if that key exists, and if not, it
-inserts the parameter as the new value for this key and returns a mutable
-reference to the new value. This technique is much cleaner than writing the
-logic ourselves and, in addition, plays more nicely with the borrow checker.
+اگر key مربوط به `Entry` وجود داشته باشد، method به نام `or_insert` یک mutable reference به مقدار فعلی آن می‌دهد. اگر key وجود نداشته باشد، parameter را به‌عنوان مقدار تازه وارد می‌کند و یک mutable reference به همان مقدار می‌دهد. این روش از نوشتن دستی منطق تمیزتر است و کار را برای borrow checker هم ساده‌تر می‌کند.
 
-Running the code in Listing 8-24 will print `{"Yellow": 50, "Blue": 10}`. The
-first call to `entry` will insert the key for the Yellow team with the value
-`50` because the Yellow team doesn’t have a value already. The second call to
-`entry` will not change the hash map, because the Blue team already has the
-value `10`.
+با اجرای کد Listing 8-24، `{"Yellow": 50, "Blue": 10}` چاپ می‌شود. اولین فراخوانی `entry`، key تیم Yellow را با مقدار `50` اضافه می‌کند، چون Yellow هنوز مقداری ندارد. دومین فراخوانی `entry` چیزی را تغییر نمی‌دهد، چون Blue از قبل مقدار `10` را دارد.
 
-#### Updating a Value Based on the Old Value
+#### به‌روزرسانی مقدار با استفاده از مقدار قبلی { #updating-a-value-based-on-the-old-value }
 
-Another common use case for hash maps is to look up a key’s value and then
-update it based on the old value. For instance, Listing 8-25 shows code that
-counts how many times each word appears in some text. We use a hash map with
-the words as keys and increment the value to keep track of how many times we’ve
-seen that word. If it’s the first time we’ve seen a word, we’ll first insert
-the value `0`.
+کاربرد رایج دیگری هم هست. مقدار یک key را پیدا می‌کنیم و مقدار تازه را بر اساس آن می‌سازیم. مثلاً در Listing 8-25 می‌شماریم هر واژه چند بار در یک متن آمده است. واژه‌ها را key می‌گیریم و هر بار واژه‌ای را می‌بینیم مقدار مربوط به آن را زیاد می‌کنیم. اگر اولین بار است که واژه را می‌بینیم، اول مقدار `0` را برایش می‌گذاریم.
 
-<Listing number="8-25" caption="Counting occurrences of words using a hash map that stores words and counts">
+<Listing number="8-25" caption="شمردن دفعات تکرار واژه‌ها با hash map که واژه و تعدادش را نگه می‌دارد">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-25/src/main.rs:here}}
@@ -192,62 +123,29 @@ the value `0`.
 
 </Listing>
 
-This code will print `{"world": 2, "hello": 1, "wonderful": 1}`. You might see
-the same key-value pairs printed in a different order: Recall from [“Accessing
-Values in a Hash Map”][access]<!-- ignore --> that iterating over a hash map
-happens in an arbitrary order.
+خروجی این کد `{"world": 2, "hello": 1, "wonderful": 1}` است. ممکن است همین جفت‌ها را به ترتیبی دیگر ببینید. همان‌طور که در بخش [«خواندن مقدار از hash map»][access]<!-- ignore --> دیدیم، ترتیب پیمایش hash map مشخص نیست.
 
-The `split_whitespace` method returns an iterator over subslices, separated by
-whitespace, of the value in `text`. The `or_insert` method returns a mutable
-reference (`&mut V`) to the value for the specified key. Here, we store that
-mutable reference in the `count` variable, so in order to assign to that value,
-we must first dereference `count` using the asterisk (`*`). The mutable
-reference goes out of scope at the end of the `for` loop, so all of these
-changes are safe and allowed by the borrowing rules.
+method به نام `split_whitespace` یک iterator از sliceهای کوچک‌ترِ `text` می‌دهد که با whitespace از هم جدا شده‌اند. `or_insert` یک mutable reference به‌شکل `&mut V` به مقدار key مورد نظر می‌دهد. این reference را در variable به نام `count` می‌گذاریم. برای تغییر مقدار پشت `count` باید اول آن را با ستاره (`*`) dereference کنیم. mutable reference در پایان هر دور حلقهٔ `for` از scope خارج می‌شود، پس این تغییرها ایمن‌اند و طبق قواعد borrowing مجازند.
 
-### Hashing Functions
+### Hashing function { #hashing-functions }
 
-By default, `HashMap` uses a hashing function called _SipHash_ that can provide
-resistance to denial-of-service (DoS) attacks involving hash
-tables[^siphash]<!-- ignore -->. This is not the fastest hashing algorithm
-available, but the trade-off for better security that comes with the drop in
-performance is worth it. If you profile your code and find that the default
-hash function is too slow for your purposes, you can switch to another function
-by specifying a different hasher. A _hasher_ is a type that implements the
-`BuildHasher` trait. We’ll talk about traits and how to implement them in
-[Chapter 10][traits]<!-- ignore -->. You don’t necessarily have to implement
-your own hasher from scratch; [crates.io](https://crates.io/)<!-- ignore -->
-has libraries shared by other Rust users that provide hashers implementing many
-common hashing algorithms.
+`HashMap` به‌طور پیش‌فرض از hashing function به نام _SipHash_ استفاده می‌کند که می‌تواند در برابر حمله‌های denial-of-service یا DoS به hash tableها مقاومت ایجاد کند[^siphash]<!-- ignore -->. سریع‌ترین الگوریتم hashing موجود نیست، اما در برابر افت کارایی، امنیت بیشتری فراهم می‌کند. اگر با profiling دیدید hashing function پیش‌فرض برای کارتان خیلی کند است، می‌توانید با مشخص کردن hasher دیگری آن را عوض کنید. _Hasher_ یک type است که trait به نام `BuildHasher` را پیاده می‌کند. در [فصل ۱۰][traits]<!-- ignore --> دربارهٔ trait و روش پیاده‌سازی آن صحبت می‌کنیم. لازم نیست hasher را از صفر بنویسید. برنامه‌نویس‌های دیگر Rust در [crates.io](https://crates.io/)<!-- ignore --> libraryهایی منتشر کرده‌اند که برای بسیاری از الگوریتم‌های رایج hashing، hasher آماده دارند.
 
 [^siphash]: [https://en.wikipedia.org/wiki/SipHash](https://en.wikipedia.org/wiki/SipHash)
 
 {{#quiz ../quizzes/ch08-03-hashmap.toml}}
 
-## Summary
+## جمع‌بندی { #summary }
 
-Vectors, strings, and hash maps will provide a large amount of functionality
-necessary in programs when you need to store, access, and modify data. Here are
-some exercises you should now be equipped to solve:
+برای ذخیره کردن، خواندن و تغییر داده در برنامه‌ها، vector و string و hash map خیلی از نیازها را پوشش می‌دهند. حالا می‌توانید چند تمرین را امتحان کنید:
 
-1. Given a list of integers, use a vector and return the median (when sorted,
-   the value in the middle position) and mode (the value that occurs most
-   often; a hash map will be helpful here) of the list.
-1. Convert strings to Pig Latin. The first consonant of each word is moved to
-   the end of the word and _ay_ is added, so _first_ becomes _irst-fay_. Words
-   that start with a vowel have _hay_ added to the end instead (_apple_ becomes
-   _apple-hay_). Keep in mind the details about UTF-8 encoding!
-1. Using a hash map and vectors, create a text interface to allow a user to add
-   employee names to a department in a company; for example, “Add Sally to
-   Engineering” or “Add Amir to Sales.” Then, let the user retrieve a list of
-   all people in a department or all people in the company by department, sorted
-   alphabetically.
+1. فهرستی از عددهای صحیح بگیرید. با استفاده از vector، _median_ یعنی مقدار وسط پس از مرتب کردن و _mode_ یعنی پرتکرارترین مقدار را برگردانید. برای پیدا کردن mode می‌توانید از hash map کمک بگیرید.
+1. stringها را به Pig Latin تبدیل کنید. در هر واژه‌ای که با حرف بی‌صدا شروع می‌شود، آن حرف را به انتها ببرید و _ay_ را اضافه کنید. مثلاً _first_ به _irst-fay_ تبدیل می‌شود. اگر واژه با حرف صدادار شروع می‌شود، فقط _hay_ را به آخر واژه اضافه کنید. مثلاً _apple_ به _apple-hay_ تبدیل می‌شود. جزئیات encoding از نوع UTF-8 را در نظر داشته باشید.
+1. با hash map و vector یک رابط متنی بسازید که کاربر بتواند یک کارمند را به بخشی از شرکت اضافه کند. برای مثال، «Add Sally to Engineering» یا «Add Amir to Sales». بعد به کاربر امکان بدهید فهرست افرادِ یک بخش، یا فهرست همهٔ افراد شرکت را به تفکیک بخش و به ترتیب الفبا ببیند.
 
-The standard library API documentation describes methods that vectors, strings,
-and hash maps have that will be helpful for these exercises!
+در مستندات API مربوط به standard library، methodهای vector، string و hash map را پیدا می‌کنید که در حل این تمرین‌ها به کار می‌آیند.
 
-We’re getting into more complex programs in which operations can fail, so it’s
-a perfect time to discuss error handling. We’ll do that next!
+از اینجا به بعد برنامه‌های پیچیده‌تری می‌نویسیم که ممکن است بعضی عملیاتشان با شکست روبه‌رو شود. وقت آن رسیده که سراغ error handling برویم.
 
 [validating-references-with-lifetimes]: ch10-03-lifetime-syntax.html#validating-references-with-lifetimes
 [access]: #accessing-values-in-a-hash-map

@@ -1,65 +1,27 @@
 [[questions]]
 id = "1665d1ef-961f-4451-a988-ec46121531f9"
 type = "MultipleChoice"
-prompt.prompt = """
-Which call to this `find_until` function will cause a runtime panic?
-
-```
-fn find_until(v: &Vec<i32>, n: i32, til: usize) -> Option<usize> {
-  for i in 0 .. til {
-    if v[i] == n {
-      return Some(i);
-    }
-  }
-  return None;
-}
-```
-"""
-answer.answer = "`find_until(&vec![1, 2, 3], 4, 4)`"
+prompt.prompt = "کدام فراخوانی از function به نام `find_until` در runtime، panic می‌کند؟\n\n```\nfn find_until(v: &Vec<i32>, n: i32, til: usize) -> Option<usize> {\n  for i in 0 .. til {\n    if v[i] == n {\n      return Some(i);\n    }\n  }\n  return None;\n}\n```"
 prompt.distractors = [
   "`find_until(&vec![1, 2, 3], 0, 0)`",
   "`find_until(&vec![1, 2, 3], 3, 3)`",
   "`find_until(&vec![1, 2, 3], 1, 4)`"
 ]
-context = """
-If `til = 4`, then for a vector of length 3, the for-loop will attempt to index the vector with `i = 3`, which is out of bounds.
-This function does not panic if `n = 1` because it returns before reaching the out-of-bounds index.
-"""
+answer.answer = "`find_until(&vec![1, 2, 3], 4, 4)`"
+context = "اگر `til = 4` باشد و طول vector سه باشد، `for` سعی می‌کند به index خارج از بازه، یعنی `i = 3`، دسترسی پیدا کند. اگر `n = 1` باشد، function زودتر برمی‌گردد و به آن index نمی‌رسد."
 
 [[questions]]
 id = "789dfffc-7556-443d-98ab-5d0a4db5c162"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let mut v = Vec::new();
-  let s = String::from("Hello ");
-  v.push(s);
-  v[0].push_str("world");
-  println!("original: {}", s);
-  println!("new: {}", v[0]);
-}
-"""
+prompt.program = "fn main() {\n  let mut v = Vec::new();\n  let s = String::from(\"Hello \");\n  v.push(s);\n  v[0].push_str(\"world\");\n  println!(\"original: {}\", s);\n  println!(\"new: {}\", v[0]);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 6
-context = """
-`Vec::push` moves its argument, so `s` is not usable after calling `v.push(s)`. Therefore calling `println!("original: {}", s)` is not ownership-safe.
-"""
+context = "`Vec::push`، argument را move می‌کند. پس بعد از `v.push(s)` دیگر `s` قابل استفاده نیست و `println!(\"original: {}\", s)` قواعد ownership را رعایت نمی‌کند."
 
 [[questions]]
 id = "66270f68-3ad6-4e79-8c73-c04d2daf9792"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let v = vec![String::from("Hello ")];
-  let mut s = v[0];
-  s.push_str("world");
-  println!("{s}");
-}
-"""
+prompt.program = "fn main() {\n  let v = vec![String::from(\"Hello \")];\n  let mut s = v[0];\n  s.push_str(\"world\");\n  println!(\"{s}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 3
-context = """
-Non-copyable types cannot be moved out of a vector by indexing. Only methods such as `Vec::remove` permit moving out of a vector. See Section 4.3 
-["Copying vs. Moving Out of a Collection"](ch04-03-fixing-ownership-errors.html#fixing-an-unsafe-program-copying-vs-moving-out-of-a-collection)
-for a deeper explanation of why.
-"""
+context = "مقدارهای غیرقابل‌کپی را نمی‌شود با indexing از vector بیرون move کرد. برای این کار methodهایی مانند `Vec::remove` وجود دارد. برای دلیلش به [بخش ۴.۳](ch04-03-fixing-ownership-errors.html#fixing-an-unsafe-program-copying-vs-moving-out-of-a-collection) برگردید."

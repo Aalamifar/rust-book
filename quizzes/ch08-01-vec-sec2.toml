@@ -1,41 +1,15 @@
 [[questions]]
 id = "5af7c045-95dc-4bd0-9318-7204732e3ed5"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let mut v = vec![1, 2, 3];
-  for i in &mut v {
-    v.push(*i);
-  }
-  println!("{} {} {}", v[3], v[4], v[5]);
-}
-"""
+prompt.program = "fn main() {\n  let mut v = vec![1, 2, 3];\n  for i in &mut v {\n    v.push(*i);\n  }\n  println!(\"{} {} {}\", v[3], v[4], v[5]);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 4
-context = """
-Even though `v` is mutably borrowed, that only allows `i` to be mutated inside the for-loop, not `v`. Therefore calling `v.push` is an ownership error.
-"""
+context = "با اینکه `v` را به‌صورت mutable قرض گرفته‌ایم، این کار درون `for` اجازه می‌دهد مقدار اشاره‌شده توسط `i` را عوض کنیم. به خود `v` دسترسی mutable جداگانه نداریم. برای همین `v.push` خطای ownership می‌دهد."
 
 [[questions]]
 id = "e8da8773-8df2-4279-8c27-b7e9eda1dddd"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let mut v: Vec<i32> = vec![1, 2, 3];
-  let mut v2: Vec<&mut i32> = Vec::new();
-  for i in &mut v {
-    v2.push(i);
-  }
-  *v2[0] = 5;
-
-  let a = *v2[0];
-  let b = v[0];
-  println!("{a} {b}");
-}
-"""
+prompt.program = "fn main() {\n  let mut v: Vec<i32> = vec![1, 2, 3];\n  let mut v2: Vec<&mut i32> = Vec::new();\n  for i in &mut v {\n    v2.push(i);\n  }\n  *v2[0] = 5;\n\n  let a = *v2[0];\n  let b = v[0];\n  println!(\"{a} {b}\");\n}\n"
 answer.doesCompile = true
 answer.stdout = "5 5"
-context = """
-`i` has type `&mut i32`, meaning it is a pointer to a number within `v`. So if we push `i` into `v2`, then `v2` contains pointers to `v`. Therefore
-mutating `v2[0]` actually mutates `v[0]`.
-"""
+context = "`i` از نوع `&mut i32` است و به عددی داخل `v` اشاره می‌کند. اگر `i` را به `v2` اضافه کنیم، `v2` referenceهایی به عضوهای `v` نگه می‌دارد. پس تغییر مقدار از طریق `v2[0]` در عمل `v[0]` را عوض می‌کند."

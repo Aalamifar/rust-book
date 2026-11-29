@@ -1,25 +1,13 @@
-# Common Collections
+# Collectionهای رایج { #common-collections }
 
-Rust’s standard library includes a number of very useful data structures called
-_collections_. Most other data types represent one specific value, but
-collections can contain multiple values. Unlike the built-in array and tuple
-types, the data that these collections point to is stored on the heap, which
-means the amount of data does not need to be known at compile time and can grow
-or shrink as the program runs. Each kind of collection has different
-capabilities and costs, and choosing an appropriate one for your current
-situation is a skill you’ll develop over time. In this chapter, we’ll discuss
-three collections that are used very often in Rust programs:
+در standard library زبان Rust چند data structure کاربردی به نام _collection_ داریم. بیشتر data typeها یک مقدار مشخص را نمایش می‌دهند، ولی collection می‌تواند چند مقدار را نگه دارد. برخلاف typeهای داخلی array و tuple، داده‌ای که این collectionها به آن اشاره می‌کنند روی heap ذخیره می‌شود. پس لازم نیست اندازهٔ داده در compile time مشخص باشد. مقدار داده می‌تواند هنگام اجرای برنامه کم یا زیاد شود. هر collection قابلیت‌ها و هزینهٔ خودش را دارد. با تمرین می‌توانید تشخیص بدهید کدام گزینه برای کارتان مناسب است. در این فصل سه collection پرکاربرد در Rust را بررسی می‌کنیم:
 
-- A _vector_ allows you to store a variable number of values next to each other.
-- A _string_ is a collection of characters. We’ve mentioned the `String` type
-  previously, but in this chapter, we’ll talk about it in depth.
-- A _hash map_ allows you to associate a value with a specific key. It’s a
-  particular implementation of the more general data structure called a _map_.
+- در _vector_ می‌توانید تعداد متغیری از مقدارها را کنار هم نگه دارید.
+- _String_ یک collection از characterهاست. قبلاً نام type به شکل `String` را دیده‌ایم، اما در این فصل دقیق‌تر سراغش می‌رویم.
+- با _hash map_ می‌توانید مقداری را به یک key مشخص وصل کنید. hash map یکی از روش‌های پیاده‌سازی data structure عمومی‌تری به نام _map_ است.
 
-To learn about the other kinds of collections provided by the standard library,
-see [the documentation][collections].
+برای آشنایی با collectionهای دیگرِ standard library، [مستندات][collections] را ببینید.
 
-We’ll discuss how to create and update vectors, strings, and hash maps, as well
-as what makes each special.
+می‌بینیم چطور vector، string و hash map بسازیم، چطور آن‌ها را به‌روز کنیم و هر کدام برای چه کاری مناسب‌اند.
 
 [collections]: https://doc.rust-lang.org/std/collections/index.html

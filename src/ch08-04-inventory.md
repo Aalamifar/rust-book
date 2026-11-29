@@ -1,5 +1,5 @@
-## Ownership Inventory #2
+## آزمون سنجش ownership، شمارهٔ ۲ { #ownership-inventory-2 }
 
-The Ownership Inventory is a series of quizzes that test your understanding of ownership in real-world scenarios. These scenarios are inspired by common StackOverflow questions about Rust.
+در آزمون‌های Ownership Inventory، دانسته‌هایتان دربارهٔ ownership را در موقعیت‌های واقعی می‌سنجید. این موقعیت‌ها از پرسش‌های رایج دربارهٔ Rust در Stack Overflow الهام گرفته‌اند.
 
 {{#quiz ../quizzes/ch08-04-inventory.toml}}
