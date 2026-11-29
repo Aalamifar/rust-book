@@ -1,46 +1,19 @@
-# Smart Pointers
+# smart pointerها { #smart-pointers }
 
-A pointer is a general concept for a variable that contains an address in
-memory. This address refers to, or “points at,” some other data. The most
-common kind of pointer in Rust is a reference, which you learned about in
-Chapter 4. References are indicated by the `&` symbol and borrow the value they
-point to. They don’t have any special capabilities other than referring to
-data, and they have no overhead.
+pointer مفهومی عمومی برای متغیری است که یک Address در حافظه را نگه می‌دارد و به داده‌ای دیگر اشاره می‌کند. رایج‌ترین pointer در Rust، reference است که در فصل ۴ با آن آشنا شدید. referenceها با نماد `&` مشخص می‌شوند و مقدار مورد اشاره را borrow می‌کنند. آن‌ها قابلیت ویژه‌ای فراتر از اشاره به داده ندارند و سربار (overhead) نیز ایجاد نمی‌کنند.
 
-_Smart pointers_, on the other hand, are data structures that act like a
-pointer but also have additional metadata and capabilities. The concept of
-smart pointers isn’t unique to Rust: Smart pointers originated in C++ and exist
-in other languages as well. Rust has a variety of smart pointers defined in the
-standard library that provide functionality beyond that provided by references.
-To explore the general concept, we’ll look at a couple of different examples of
-smart pointers, including a _reference counting_ smart pointer type. This
-pointer enables you to allow data to have multiple owners by keeping track of
-the number of owners and, when no owners remain, cleaning up the data.
+در مقابل، **smart pointerها** ساختارهای داده‌ای هستند که مانند pointer عمل می‌کنند، اما metadata و قابلیت‌های بیشتری دارند. این مفهوم مختص Rust نیست و در زبان‌هایی مانند C++ نیز وجود دارد. Rust چندین smart pointer در standard library ارائه می‌کند که امکاناتی فراتر از referenceها دارند. یکی از نمونه‌ها، smart pointer مبتنی بر reference counting است که تعداد مالک‌های یک داده را دنبال می‌کند و وقتی دیگر مالکی باقی نماند، داده را پاک‌سازی می‌کند.
 
-In Rust, with its concept of ownership and borrowing, there is an additional
-difference between references and smart pointers: While references only borrow
-data, in many cases smart pointers _own_ the data they point to.
+در Rust، به‌دلیل وجود ownership و borrowing، تفاوت دیگری نیز میان referenceها و smart pointerها وجود دارد: referenceها فقط داده را borrow می‌کنند، اما smart pointerها در بسیاری از موارد مالک داده‌ای هستند که به آن اشاره می‌کنند.
 
-Smart pointers are usually implemented using structs. Unlike an ordinary
-struct, smart pointers implement the `Deref` and `Drop` traits. The `Deref`
-trait allows an instance of the smart pointer struct to behave like a reference
-so that you can write your code to work with either references or smart
-pointers. The `Drop` trait allows you to customize the code that’s run when an
-instance of the smart pointer goes out of scope. In this chapter, we’ll discuss
-both of these traits and demonstrate why they’re important to smart pointers.
+smart pointerها معمولاً با structها پیاده‌سازی می‌شوند. برخلاف struct معمولی، آن‌ها traitهای `Deref` و `Drop` را پیاده‌سازی می‌کنند. trait `Deref` اجازه می‌دهد نمونه‌ای از smart pointer مانند reference رفتار کند؛ بنابراین می‌توانید کدی بنویسید که هم با referenceها و هم با smart pointerها کار کند. trait `Drop` نیز امکان سفارشی‌سازی کدی را فراهم می‌کند که هنگام خارج شدن یک نمونه از scope اجرا می‌شود. در این فصل هر دو trait و نقش آن‌ها را بررسی می‌کنیم.
 
-Given that the smart pointer pattern is a general design pattern used
-frequently in Rust, this chapter won’t cover every existing smart pointer. Many
-libraries have their own smart pointers, and you can even write your own. We’ll
-cover the most common smart pointers in the standard library:
+از آنجا که الگوی smart pointer یک design pattern عمومی و پرکاربرد در Rust است، این فصل تمام smart pointerهای موجود را پوشش نمی‌دهد. بسیاری از libraryها smart pointerهای مخصوص خود را دارند و شما نیز می‌توانید نوع خودتان را پیاده‌سازی کنید. در این فصل رایج‌ترین smart pointerهای standard library را بررسی می‌کنیم:
 
-- `Box<T>`, for allocating values on the heap
-- `Rc<T>`, a reference counting type that enables multiple ownership
-- `Ref<T>` and `RefMut<T>`, accessed through `RefCell<T>`, a type that enforces
-  the borrowing rules at runtime instead of compile time
+- `Box<T>` برای تخصیص مقدار روی heap
+- `Rc<T>`، نوعی مبتنی بر reference counting که امکان Multiple ownership را فراهم می‌کند
+- `Ref<T>` و `RefMut<T>` که از طریق `RefCell<T>` در دسترس‌اند؛ نوعی که قوانین borrowing را به‌جای compile time در runtime بررسی می‌کند
 
-In addition, we’ll cover the _interior mutability_ pattern where an immutable
-type exposes an API for mutating an interior value. We’ll also discuss
-reference cycles: how they can leak memory and how to prevent them.
+همچنین الگوی **interior mutability** را بررسی می‌کنیم؛ الگویی که در آن یک type تغییرناپذیر (immutable) APIای برای تغییر مقدار داخلی خود ارائه می‌دهد. در پایان دربارهٔ reference cycleها، نشت حافظه‌ای که ممکن است ایجاد کنند و روش جلوگیری از آن‌ها صحبت خواهیم کرد.
 
-Let’s dive in!
+بیایید شروع کنیم!

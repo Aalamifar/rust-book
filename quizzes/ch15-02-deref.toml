@@ -1,34 +1,7 @@
 [[questions]]
 id = "f4971d37-55d5-48c5-9966-a28b54ed3bee"
 type = "Tracing"
-prompt.program = """
-use std::ops::Deref;
-
-#[derive(Clone, Copy)]
-struct AccessLogger(i32);
-
-impl Deref for AccessLogger {
-    type Target = i32;
-    fn deref(&self) -> &Self::Target {
-        println!("deref");
-        &self.0
-    }
-}
-
-fn main() {
-  let n = AccessLogger(-1);
-  let x = *n + 1;
-  let n2 = n;
-  println!("{} {}", x, *n)
-}
-"""
+prompt.program = "use std::ops::Deref;\n\n#[derive(Clone, Copy)]\nstruct AccessLogger(i32);\n\nimpl Deref for AccessLogger {\n    type Target = i32;\n    fn deref(&self) -> &Self::Target {\n        println!(\"deref\");\n        &self.0\n    }\n}\n\nfn main() {\n  let n = AccessLogger(-1);\n  let x = *n + 1;\n  let n2 = n;\n  println!(\"{} {}\", x, *n)\n}\n"
 answer.doesCompile = true
-answer.stdout = """
-deref
-deref
-0 -1
-"""
-context = """
-The `AccessLogger` will print "deref" every time `n` is dereferenced, which occurs twice.
-Note that copying `n` to `n2` does not dereference `n`.
-"""
+answer.stdout = "deref\nderef\n0 -1\n"
+context = "`AccessLogger` هر بار که `n` را dereference کنیم، \"deref\" چاپ می‌کند. اینجا دو بار رخ می‌دهد. کپی کردن `n` در `n2` باعث dereference شدن `n` نمی‌شود."
