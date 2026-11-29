@@ -1,55 +1,23 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "If you want to wait on a future in non-async code, you should do which of the following?"
+prompt.prompt = "اگر بخواهید در کدی که async نیست منتظر یک future بمانید، کدام کار درست است؟"
 prompt.distractors = [
-  "Put an `.await` directly after the future",
-  "Give the future to Rust's built-in async runtime",
-  "Wrap the future in an `async` block and `.await` the block",  
+  "درست بعد از future، `.await` بنویسید.",
+  "future را به async runtime داخلی Rust بدهید.",
+  "future را داخل یک block از نوع `async` بگذارید و روی همان block، `.await` بزنید."
 ]
-answer.answer = "Give the future to a third-party async runtime" 
-context = """
-Rust does not let you use `.await` outside of `async` blocks or functions. Rust also does not have a built-in async runtime.
-You should use a third-party async runtime like `tokio` or `trpl`. 
-"""
+answer.answer = "future را به یک async runtime بیرونی بدهید."
+context = "در Rust فقط داخل block یا function از نوع `async` می‌توان از `.await` استفاده کرد. خود زبان async runtime داخلی ندارد. از runtimeی مثل `tokio` یا `trpl` کمک بگیرید."
 id = "de2a5023-dd5c-412e-8425-c8ed638f18f0"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """
-The async function below desugars into which type signature?
-
-```rust
-async fn calculate(nums: &[i32]) -> i32 {
-  /* ... */
-}
-```
-"""
+prompt.prompt = "اگر شکل کوتاه این async function را باز کنیم، به کدام type signature می‌رسیم؟\n\n```rust\nasync fn calculate(nums: &[i32]) -> i32 {\n  /* ... */\n}\n```"
 prompt.distractors = [
-  """
-```rust
-fn calculate<'a>(nums: &'a [i32], output: &mut impl Future<Output = i32> + 'a);
-```
-  """,
-  """
-```rust
-fn calculate(nums: &'_ [i32]) -> i32 as Future;
-```
-  """,
-  """
-```rust
-fn calculate() -> impl for<'a> Future<Input = &'a [i32], Output = i32> + 'a;
-```
-  """
+  "```rust\nfn calculate<'a>(nums: &'a [i32], output: &mut impl Future<Output = i32> + 'a);\n```\n  ",
+  "```rust\nfn calculate(nums: &'_ [i32]) -> i32 as Future;\n```\n  ",
+  "```rust\nfn calculate() -> impl for<'a> Future<Input = &'a [i32], Output = i32> + 'a;\n```\n  "
 ]
-answer.answer = """
-```rust
-fn calculate<'a>(nums: &'a [i32]) -> impl Future<Output = i32> + 'a;
-```
-"""
-context = """
-An async function returns an anonymous type that implements the `Future` trait whose output is the function's return type. 
-So here, that is represented as `impl Future<Output = i32>`. The future captures any lifetimes in the function's arguments.
-Therefore the returned type has the bound `+ 'a` and the input slice has the type `&'a [i32]`. This indicates that the slice 
-must live at least as long as the future which captures it.
-"""
+answer.answer = "```rust\nfn calculate<'a>(nums: &'a [i32]) -> impl Future<Output = i32> + 'a;\n```\n"
+context = "نتیجهٔ async function یک type بی‌نام است که trait به نام `Future` را پیاده می‌کند. خروجی آن همان return type مربوط به function است، پس اینجا `impl Future<Output = i32>` داریم. future، lifetimeهای argumentها را هم capture می‌کند. به همین دلیل type برگشتی bound به‌شکل `+ 'a` دارد و slice ورودی از نوع `&'a [i32]` است. slice باید دست‌کم به‌اندازهٔ future معتبر بماند."
 id = "9c000322-464b-4d34-9e30-55591f9283d2"
