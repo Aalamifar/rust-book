@@ -1,34 +1,11 @@
-# Writing Automated Tests
+# نوشتن test خودکار { #writing-automated-tests }
 
-In his 1972 essay “The Humble Programmer,” Edsger W. Dijkstra said that “program
-testing can be a very effective way to show the presence of bugs, but it is
-hopelessly inadequate for showing their absence.” That doesn’t mean we shouldn’t
-try to test as much as we can!
+Edsger W. Dijkstra در مقالهٔ «The Humble Programmer» در سال ۱۹۷۲ گفت test کردن برنامه به‌خوبی می‌تواند نشان دهد bug داریم، اما برای ثابت کردن اینکه هیچ bug ی نداریم کافی نیست. این محدودیت از فایدهٔ نوشتن test کم نمی‌کند.
 
-_Correctness_ in our programs is the extent to which our code does what we
-intend it to do. Rust is designed with a high degree of concern about the
-correctness of programs, but correctness is complex and not easy to prove.
-Rust’s type system shoulders a huge part of this burden, but the type system
-cannot catch everything. As such, Rust includes support for writing automated
-software tests.
+_درستی_ برنامه یعنی کد تا چه اندازه همان کاری را انجام می‌دهد که انتظار داریم. Rust به درستی برنامه اهمیت زیادی می‌دهد، اما اثبات آن سخت است. type system بخش زیادی از بررسی را به عهده می‌گیرد و با این‌حال همه‌چیز را نمی‌بیند. برای همین Rust از نوشتن test خودکار پشتیبانی می‌کند.
 
-Say we write a function `add_two` that adds 2 to whatever number is passed to
-it. This function’s signature accepts an integer as a parameter and returns an
-integer as a result. When we implement and compile that function, Rust does all
-the type checking and borrow checking that you’ve learned so far to ensure
-that, for instance, we aren’t passing a `String` value or an invalid reference
-to this function. But Rust _can’t_ check that this function will do precisely
-what we intend, which is return the parameter plus 2 rather than, say, the
-parameter plus 10 or the parameter minus 50! That’s where tests come in.
+فرض کنید `add_two` را نوشته‌ایم تا به عدد ورودی ۲ اضافه کند. امضای آن یک عدد صحیح می‌گیرد و یک عدد صحیح برمی‌گرداند. هنگام compile، Rust type checking و borrow checking را که تا اینجا دیدید انجام می‌دهد تا مثلاً `String` یا reference نامعتبر به function ندهیم. ولی Rust نمی‌تواند تشخیص دهد خروجی دقیقاً ورودی به‌اضافهٔ ۲ است، نه به‌اضافهٔ ۱۰ یا منهای ۵۰. اینجاست که test به کار می‌آید.
 
-We can write tests that assert, for example, that when we pass `3` to the
-`add_two` function, the returned value is `5`. We can run these tests whenever
-we make changes to our code to make sure any existing correct behavior has not
-changed.
+می‌توانیم test بنویسیم که بررسی کند وقتی `3` را به `add_two` می‌دهیم، خروجی `5` است. هر بار کد را عوض کردیم، test را دوباره اجرا می‌کنیم تا مطمئن شویم رفتار درستی که داشتیم از بین نرفته است.
 
-Testing is a complex skill: Although we can’t cover in one chapter every detail
-about how to write good tests, in this chapter we will discuss the mechanics of
-Rust’s testing facilities. We’ll talk about the annotations and macros
-available to you when writing your tests, the default behavior and options
-provided for running your tests, and how to organize tests into unit tests and
-integration tests.
+test نوشتن مهارتی گسترده است و همهٔ جزئیاتش در یک فصل جا نمی‌شود. اینجا روی امکانات test در Rust تمرکز می‌کنیم: annotation و macro های کاربردی، رفتار پیش‌فرض و گزینه‌های اجرای test، و سازمان‌دهی آن‌ها به unit test و integration test.

@@ -1,67 +1,36 @@
-## Test Organization
+## سازمان‌دهی test ها { #test-organization }
 
-As mentioned at the start of the chapter, testing is a complex discipline, and
-different people use different terminology and organization. The Rust community
-thinks about tests in terms of two main categories: unit tests and integration
-tests. _Unit tests_ are small and more focused, testing one module in isolation
-at a time, and can test private interfaces. _Integration tests_ are entirely
-external to your library and use your code in the same way any other external
-code would, using only the public interface and potentially exercising multiple
-modules per test.
+همان‌طور که اول فصل گفتیم، testing موضوع گسترده‌ای است و همه از نام‌ها و شیوهٔ سازمان‌دهی یکسانی استفاده نمی‌کنند. جامعهٔ Rust معمولاً test ها را به دو دسته تقسیم می‌کند: unit test و integration test. یک _unit test_ کوچک و متمرکز است، هر بار یک module را جداگانه بررسی می‌کند و می‌تواند interface های private را هم امتحان کند. یک _integration test_ کاملاً بیرون از library قرار دارد. مثل هر کد بیرونی دیگری فقط از interface عمومی استفاده می‌کند و ممکن است در یک test چند module را درگیر کند.
 
-Writing both kinds of tests is important to ensure that the pieces of your
-library are doing what you expect them to, separately and together.
+هر دو نوع test لازم‌اند تا مطمئن شوید بخش‌های library هم جداگانه و هم در کنار هم طبق انتظار کار می‌کنند.
 
-### Unit Tests
+### Unit test ها { #unit-tests }
 
-The purpose of unit tests is to test each unit of code in isolation from the
-rest of the code to quickly pinpoint where code is and isn’t working as
-expected. You’ll put unit tests in the _src_ directory in each file with the
-code that they’re testing. The convention is to create a module named `tests`
-in each file to contain the test functions and to annotate the module with
-`cfg(test)`.
+هدف unit test این است که هر بخش کد را جدا از بقیه بررسی کنیم تا زود بفهمیم کجای کد طبق انتظار رفتار می‌کند و کجا اشکال دارد. unit test را در directory به نام _src_، در همان فایلی می‌گذارید که کد مورد آزمایش در آن است. طبق قرارداد، در هر فایل یک module به نام `tests` می‌سازیم، function های test را در آن می‌گذاریم و module را با `cfg(test)` علامت می‌زنیم.
 
-#### The `tests` Module and `#[cfg(test)]`
+#### module به نام `tests` و `#[cfg(test)]` { #the-tests-module-and-cfgtest }
 
-The `#[cfg(test)]` annotation on the `tests` module tells Rust to compile and
-run the test code only when you run `cargo test`, not when you run `cargo
-build`. This saves compile time when you only want to build the library and
-saves space in the resultant compiled artifact because the tests are not
-included. You’ll see that because integration tests go in a different
-directory, they don’t need the `#[cfg(test)]` annotation. However, because unit
-tests go in the same files as the code, you’ll use `#[cfg(test)]` to specify
-that they shouldn’t be included in the compiled result.
+attribute به نام `#[cfg(test)]` روی module مربوط به `tests` به Rust می‌گوید کد test را فقط هنگام اجرای `cargo test`، compile و اجرا کند. در اجرای `cargo build` این کد وارد build نمی‌شود. وقتی فقط library را می‌سازید، هم compile سریع‌تر است و هم خروجی فضای کمتری می‌گیرد. integration test ها در directory دیگری قرار دارند و به این attribute نیاز ندارند. unit test ها کنار کد اصلی هستند، پس با `#[cfg(test)]` مشخص می‌کنیم که در خروجی build عادی قرار نگیرند.
 
-Recall that when we generated the new `adder` project in the first section of
-this chapter, Cargo generated this code for us:
+به یاد بیاورید که در بخش اول فصل وقتی پروژهٔ `adder` را ساختیم، Cargo این کد را برایمان ایجاد کرد:
 
-<span class="filename">Filename: src/lib.rs</span>
+<span class="filename">نام فایل: src/lib.rs</span>
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-01/src/lib.rs}}
 ```
 
-On the automatically generated `tests` module, the attribute `cfg` stands for
-_configuration_ and tells Rust that the following item should only be included
-given a certain configuration option. In this case, the configuration option is
-`test`, which is provided by Rust for compiling and running tests. By using the
-`cfg` attribute, Cargo compiles our test code only if we actively run the tests
-with `cargo test`. This includes any helper functions that might be within this
-module, in addition to the functions annotated with `#[test]`.
+در module تولیدشدهٔ `tests`، نام `cfg` کوتاه‌شدهٔ _configuration_ است. این attribute می‌گوید item بعدی فقط در یک configuration مشخص وارد build شود. اینجا گزینهٔ `test` را داریم که Rust برای compile و اجرای test ها فراهم می‌کند. به این ترتیب Cargo فقط وقتی `cargo test` را اجرا می‌کنیم، کد test را compile می‌کند. این قاعده هم function های علامت‌خورده با `#[test]` را شامل می‌شود، هم هر helper function دیگری را که داخل module گذاشته‌ایم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="testing-private-functions"></a>
 
-#### Private Function Tests
+#### test کردن function های private { #private-function-tests }
 
-There’s debate within the testing community about whether or not private
-functions should be tested directly, and other languages make it difficult or
-impossible to test private functions. Regardless of which testing ideology you
-adhere to, Rust’s privacy rules do allow you to test private functions.
-Consider the code in Listing 11-12 with the private function `internal_adder`.
+دربارهٔ اینکه function های private را باید مستقیم test کرد یا نه اختلاف نظر وجود دارد. در بعضی زبان‌ها این کار دشوار یا ناممکن است. هر روشی که برای testing ترجیح می‌دهید، قواعد privacy در Rust اجازه می‌دهد function های private را هم test کنید. در نمونهٔ ۱۱-۱۲، function خصوصی `internal_adder` را در نظر بگیرید.
 
-<Listing number="11-12" file-name="src/lib.rs" caption="Testing a private function">
+<Listing number="11-12" file-name="src/lib.rs" caption="test کردن یک function از نوع private">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-12/src/lib.rs}}
@@ -69,35 +38,17 @@ Consider the code in Listing 11-12 with the private function `internal_adder`.
 
 </Listing>
 
-Note that the `internal_adder` function is not marked as `pub`. Tests are just
-Rust code, and the `tests` module is just another module. As we discussed in
-[“Paths for Referring to an Item in the Module Tree”][paths]<!-- ignore -->,
-items in child modules can use the items in their ancestor modules. In this
-test, we bring all of the items belonging to the `tests` module’s parent into
-scope with `use super::*`, and then the test can call `internal_adder`. If you
-don’t think private functions should be tested, there’s nothing in Rust that
-will compel you to do so.
+دقت کنید `internal_adder` با `pub` علامت نخورده است. test ها هم کد Rust هستند و `tests` هم مثل هر module دیگری است. همان‌طور که در [«path برای اشاره به یک item در درخت module»][paths]<!-- ignore --> دیدیم، item های یک module فرزند می‌توانند از item های module های بالاتر استفاده کنند. اینجا با `use super::*` همهٔ item های module والد را وارد scope مربوط به `tests` می‌کنیم و بعد test می‌تواند `internal_adder` را فراخوانی کند. اگر ترجیح می‌دهید function های private را مستقیم test نکنید، Rust شما را به این کار ملزم نمی‌کند.
 
-### Integration Tests
+### Integration test ها { #integration-tests }
 
-In Rust, integration tests are entirely external to your library. They use your
-library in the same way any other code would, which means they can only call
-functions that are part of your library’s public API. Their purpose is to test
-whether many parts of your library work together correctly. Units of code that
-work correctly on their own could have problems when integrated, so test
-coverage of the integrated code is important as well. To create integration
-tests, you first need a _tests_ directory.
+در Rust، integration test کاملاً بیرون از library است و مثل هر کد دیگری از library استفاده می‌کند. پس می‌تواند فقط function هایی را فراخوانی کند که بخشی از API عمومی library هستند. هدف این است که ببینیم چند بخش library در کنار هم درست کار می‌کنند یا نه. ممکن است قطعه‌های کد جداگانه درست باشند، اما ترکیبشان مشکل پیدا کند. به همین دلیل بررسی رفتار کد یکپارچه هم مهم است. برای ساخت integration test اول یک directory به نام _tests_ لازم داریم.
 
-#### The _tests_ Directory
+#### directory به نام _tests_ { #the-_tests_-directory }
 
-We create a _tests_ directory at the top level of our project directory, next
-to _src_. Cargo knows to look for integration test files in this directory. We
-can then make as many test files as we want, and Cargo will compile each of the
-files as an individual crate.
+در سطح اول پروژه و کنار _src_، یک directory به نام _tests_ می‌سازیم. Cargo فایل‌های integration test را در اینجا پیدا می‌کند. می‌توانیم هر تعداد فایل test بسازیم و Cargo هر فایل را به صورت یک crate جداگانه compile می‌کند.
 
-Let’s create an integration test. With the code in Listing 11-12 still in the
-_src/lib.rs_ file, make a _tests_ directory, and create a new file named
-_tests/integration_test.rs_. Your directory structure should look like this:
+بیایید یک integration test بسازیم. کد نمونهٔ ۱۱-۱۲ را در _src/lib.rs_ نگه دارید، directory به نام _tests_ را بسازید و در آن فایل _tests/integration_test.rs_ را ایجاد کنید. ساختار directory باید این‌طور باشد:
 
 ```text
 adder
@@ -109,9 +60,9 @@ adder
     └── integration_test.rs
 ```
 
-Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
+کد نمونهٔ ۱۱-۱۳ را در فایل _tests/integration_test.rs_ وارد کنید.
 
-<Listing number="11-13" file-name="tests/integration_test.rs" caption="An integration test of a function in the `adder` crate">
+<Listing number="11-13" file-name="tests/integration_test.rs" caption="یک integration test برای function داخل crate به نام `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-13/tests/integration_test.rs}}
@@ -119,85 +70,49 @@ Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
 
 </Listing>
 
-Each file in the _tests_ directory is a separate crate, so we need to bring our
-library into each test crate’s scope. For that reason, we add `use
-adder::add_two;` at the top of the code, which we didn’t need in the unit tests.
+هر فایل در _tests_ یک crate جداست. بنابراین باید library خودمان را وارد scope هر crate آزمایشی کنیم. برای همین بالای کد `use adder::add_two;` را اضافه می‌کنیم. در unit test به این کار نیاز نداشتیم.
 
-We don’t need to annotate any code in _tests/integration_test.rs_ with
-`#[cfg(test)]`. Cargo treats the _tests_ directory specially and compiles files
-in this directory only when we run `cargo test`. Run `cargo test` now:
+در _tests/integration_test.rs_ نیازی به `#[cfg(test)]` نیست. Cargo برای directory به نام _tests_ رفتار خاصی دارد و فایل‌های آن را فقط وقتی `cargo test` را اجرا می‌کنیم، compile می‌کند. حالا `cargo test` را اجرا کنید:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-13/output.txt}}
 ```
 
-The three sections of output include the unit tests, the integration test, and
-the doc tests. Note that if any test in a section fails, the following sections
-will not be run. For example, if a unit test fails, there won’t be any output
-for integration and doc tests, because those tests will only be run if all unit
-tests are passing.
+خروجی سه بخش دارد: unit test ها، integration test و doc test ها. اگر test یکی از بخش‌ها شکست بخورد، بخش‌های بعدی اجرا نمی‌شوند. مثلاً اگر یک unit test شکست بخورد، خروجی integration test و doc test را نمی‌بینید. آن‌ها فقط وقتی اجرا می‌شوند که همهٔ unit test ها موفق باشند.
 
-The first section for the unit tests is the same as we’ve been seeing: one line
-for each unit test (one named `internal` that we added in Listing 11-12) and
-then a summary line for the unit tests.
+بخش اول، یعنی unit test ها، همان ساختاری را دارد که تا اینجا دیده‌ایم. برای هر unit test یک خط می‌بینیم، از جمله `internal` که در نمونهٔ ۱۱-۱۲ اضافه کردیم، و بعد یک خط جمع‌بندی برای unit test ها.
 
-The integration tests section starts with the line `Running
-tests/integration_test.rs`. Next, there is a line for each test function in
-that integration test and a summary line for the results of the integration
-test just before the `Doc-tests adder` section starts.
+بخش integration test با خط `Running tests/integration_test.rs` شروع می‌شود. بعد برای هر function آزمایشی آن یک خط داریم و درست پیش از شروع بخش `Doc-tests adder`، نتیجهٔ کلی همان integration test را می‌بینیم.
 
-Each integration test file has its own section, so if we add more files in the
-_tests_ directory, there will be more integration test sections.
+هر فایل integration test بخش خودش را در خروجی دارد. اگر فایل‌های بیشتری به _tests_ اضافه کنیم، بخش‌های بیشتری هم در خروجی خواهیم داشت.
 
-We can still run a particular integration test function by specifying the test
-function’s name as an argument to `cargo test`. To run all the tests in a
-particular integration test file, use the `--test` argument of `cargo test`
-followed by the name of the file:
+هنوز می‌شود یک function مشخص از integration test را با دادن نام آن به `cargo test` اجرا کرد. برای اجرای همهٔ test های یک فایل، argument به نام `--test` را به `cargo test` بدهید و نام فایل را بعد از آن بنویسید:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-05-single-integration/output.txt}}
 ```
 
-This command runs only the tests in the _tests/integration_test.rs_ file.
+این دستور فقط test های فایل _tests/integration_test.rs_ را اجرا می‌کند.
 
-#### Submodules in Integration Tests
+#### submodule ها در integration test { #submodules-in-integration-tests }
 
-As you add more integration tests, you might want to make more files in the
-_tests_ directory to help organize them; for example, you can group the test
-functions by the functionality they’re testing. As mentioned earlier, each file
-in the _tests_ directory is compiled as its own separate crate, which is useful
-for creating separate scopes to more closely imitate the way end users will be
-using your crate. However, this means files in the _tests_ directory don’t
-share the same behavior as files in _src_ do, as you learned in Chapter 7
-regarding how to separate code into modules and files.
+وقتی integration test های بیشتری اضافه می‌کنید، شاید بخواهید چند فایل در _tests_ بسازید و test ها را بر اساس قابلیتی که بررسی می‌کنند گروه‌بندی کنید. هر فایل داخل _tests_ یک crate جداگانه است. scope های جدا باعث می‌شوند شیوهٔ استفادهٔ واقعی کاربران از crate را بهتر شبیه‌سازی کنیم. همین رفتار یعنی فایل‌های _tests_ مثل فایل‌های _src_ عمل نمی‌کنند، برخلاف سازوکاری که برای تفکیک module ها و فایل‌ها در فصل ۷ یاد گرفتید.
 
-The different behavior of _tests_ directory files is most noticeable when you
-have a set of helper functions to use in multiple integration test files, and
-you try to follow the steps in the [“Separating Modules into Different
-Files”][separating-modules-into-files]<!-- ignore --> section of Chapter 7 to
-extract them into a common module. For example, if we create _tests/common.rs_
-and place a function named `setup` in it, we can add some code to `setup` that
-we want to call from multiple test functions in multiple test files:
+این تفاوت وقتی بیشتر به چشم می‌آید که چند helper function مشترک برای چند فایل integration test دارید و می‌خواهید مثل بخش [«جدا کردن module ها در فایل‌های مختلف»][separating-modules-into-files]<!-- ignore --> فصل ۷، آن‌ها را در یک module مشترک بگذارید. مثلاً می‌توانیم _tests/common.rs_ را بسازیم و function به نام `setup` را در آن بگذاریم. بعد کدی را که چند function آزمایشی در چند فایل به آن نیاز دارند، داخل `setup` می‌نویسیم:
 
-<span class="filename">Filename: tests/common.rs</span>
+<span class="filename">نام فایل: tests/common.rs</span>
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/tests/common.rs}}
 ```
 
-When we run the tests again, we’ll see a new section in the test output for the
-_common.rs_ file, even though this file doesn’t contain any test functions nor
-did we call the `setup` function from anywhere:
+وقتی test ها را دوباره اجرا کنیم، برای _common.rs_ یک بخش جدید در خروجی می‌بینیم. با اینکه این فایل function آزمایشی ندارد و از هیچ‌جا `setup` را فراخوانی نکرده‌ایم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/output.txt}}
 ```
 
-Having `common` appear in the test results with `running 0 tests` displayed for
-it is not what we wanted. We just wanted to share some code with the other
-integration test files. To avoid having `common` appear in the test output,
-instead of creating _tests/common.rs_, we’ll create _tests/common/mod.rs_. The
-project directory now looks like this:
+قرار نبود `common` با پیام `running 0 tests` در نتایج ظاهر شود. فقط می‌خواستیم مقداری کد را بین فایل‌های integration test به اشتراک بگذاریم. برای اینکه `common` در خروجی test نیاید، به‌جای _tests/common.rs_، فایل _tests/common/mod.rs_ را می‌سازیم. حالا ساختار پروژه این‌طور است:
 
 ```text
 ├── Cargo.lock
@@ -210,56 +125,29 @@ project directory now looks like this:
     └── integration_test.rs
 ```
 
-This is the older naming convention that Rust also understands that we mentioned
-in [“Alternate File Paths”][alt-paths]<!-- ignore --> in Chapter 7. Naming the
-file this way tells Rust not to treat the `common` module as an integration test
-file. When we move the `setup` function code into _tests/common/mod.rs_ and
-delete the _tests/common.rs_ file, the section in the test output will no longer
-appear. Files in subdirectories of the _tests_ directory don’t get compiled as
-separate crates or have sections in the test output.
+این همان قرارداد قدیمی نام‌گذاری است که Rust هنوز آن را می‌شناسد و در [«file path های جایگزین»][alt-paths]<!-- ignore --> فصل ۷ دیدیم. با این نام، Rust با module به نام `common` مثل یک فایل integration test رفتار نمی‌کند. وقتی کد `setup` را به _tests/common/mod.rs_ منتقل و _tests/common.rs_ را حذف کنیم، آن بخش دیگر در نتایج ظاهر نمی‌شود. فایل‌های داخل زیرشاخه‌های _tests_ به صورت crate جدا compile نمی‌شوند و بخش جداگانه‌ای در خروجی test ندارند.
 
-After we’ve created _tests/common/mod.rs_, we can use it from any of the
-integration test files as a module. Here’s an example of calling the `setup`
-function from the `it_adds_two` test in _tests/integration_test.rs_:
+بعد از ساخت _tests/common/mod.rs_، در هر فایل integration test می‌توانیم از آن به‌عنوان module استفاده کنیم. اینجا فراخوانی `setup` را از test به نام `it_adds_two` در _tests/integration_test.rs_ می‌بینید:
 
-<span class="filename">Filename: tests/integration_test.rs</span>
+<span class="filename">نام فایل: tests/integration_test.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-13-fix-shared-test-code-problem/tests/integration_test.rs}}
 ```
 
-Note that the `mod common;` declaration is the same as the module declaration
-we demonstrated in Listing 7-21. Then, in the test function, we can call the
-`common::setup()` function.
+تعریف `mod common;` همان الگوی تعریف module است که در Listing 7-21 نشان دادیم. بعد می‌توانیم داخل function آزمایشی، `common::setup()` را فراخوانی کنیم.
 
-#### Integration Tests for Binary Crates
+#### integration test برای binary crate ها { #integration-tests-for-binary-crates }
 
-If our project is a binary crate that only contains a _src/main.rs_ file and
-doesn’t have a _src/lib.rs_ file, we can’t create integration tests in the
-_tests_ directory and bring functions defined in the _src/main.rs_ file into
-scope with a `use` statement. Only library crates expose functions that other
-crates can use; binary crates are meant to be run on their own.
+اگر پروژه یک binary crate باشد که فقط _src/main.rs_ دارد و _src/lib.rs_ ندارد، نمی‌توانیم در _tests_ یک integration test بسازیم و از طریق `use`، function های تعریف‌شده در _src/main.rs_ را وارد scope آن کنیم. فقط library crate ها function هایی در اختیار crate های دیگر می‌گذارند. binary crate برای اجرا شدن ساخته می‌شود.
 
-This is one of the reasons Rust projects that provide a binary have a
-straightforward _src/main.rs_ file that calls logic that lives in the
-_src/lib.rs_ file. Using that structure, integration tests _can_ test the
-library crate with `use` to make the important functionality available. If the
-important functionality works, the small amount of code in the _src/main.rs_
-file will work as well, and that small amount of code doesn’t need to be tested.
+به همین دلیل در بسیاری از پروژه‌های Rust که binary دارند، _src/main.rs_ ساده است و logic اصلی را از _src/lib.rs_ فراخوانی می‌کند. در این ساختار، integration test می‌تواند با `use` به قابلیت‌های اصلی library crate دسترسی داشته باشد و آن‌ها را test کند. اگر آن قابلیت‌ها درست کار کنند، چند خط سادهٔ باقی‌مانده در _src/main.rs_ هم کار می‌کند و نیازی به test مستقیم آن بخش کوچک نیست.
 
-## Summary
+## جمع‌بندی { #summary }
 
-Rust’s testing features provide a way to specify how code should function to
-ensure that it continues to work as you expect, even as you make changes. Unit
-tests exercise different parts of a library separately and can test private
-implementation details. Integration tests check that many parts of the library
-work together correctly, and they use the library’s public API to test the code
-in the same way external code will use it. Even though Rust’s type system and
-ownership rules help prevent some kinds of bugs, tests are still important to
-reduce logic bugs having to do with how your code is expected to behave.
+امکانات testing در Rust به شما اجازه می‌دهد رفتار مورد انتظار کد را مشخص کنید و مطمئن شوید بعد از تغییرات هم همان رفتار حفظ می‌شود. unit test بخش‌های مختلف library را جداگانه بررسی می‌کند و می‌تواند جزئیات private پیاده‌سازی را هم test کند. integration test بررسی می‌کند که بخش‌ها کنار هم درست کار می‌کنند و از API عمومی library، درست مثل کد بیرونی، استفاده می‌کند. type system و قواعد ownership در Rust از بعضی bug ها جلوگیری می‌کنند، اما test ها همچنان برای کم کردن logic bug هایی که رفتار برنامه را از انتظار ما دور می‌کنند مهم‌اند.
 
-Let’s combine the knowledge you learned in this chapter and in previous
-chapters to work on a project!
+حالا آموخته‌های این فصل و فصل‌های قبلی را کنار هم می‌گذاریم و یک پروژه انجام می‌دهیم.
 
 {{#quiz ../quizzes/ch11-03-test-organization.toml}}
 

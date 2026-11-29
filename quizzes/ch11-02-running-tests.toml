@@ -2,23 +2,23 @@
 id = "affe428d-0a8e-430b-9567-99e6b7563c0f"
 type = "MultipleChoice"
 prompt.prompt = """
-When running `cargo test` with no additional configuration, which of the following actions may not work correctly if done by multiple tests?
+وقتی `cargo test` را بدون تنظیمات اضافه اجرا می‌کنید، کدام کار ممکن است درست پیش نرود اگر چند test آن را انجام دهند؟
 """
-answer.answer = "Writing text to a single file"
+answer.answer = "نوشتن متن در یک فایل مشترک"
 prompt.distractors = [
-  "Logging strings to stdout",
-  "Failing via panics",
-  "Reading data from a single database"
+  "نوشتن log در stdout",
+  "شکست خوردن test در اثر panic",
+  "خواندن داده از یک database مشترک",
 ]
 context = """
-Tests are run in parallel by default, so actions which are not thread-safe (like writing to a single file) may cause a race condition.
+test ها به‌صورت پیش‌فرض موازی اجرا می‌شوند. پس کارهایی که thread-safe نیستند، مثل نوشتن در یک فایل مشترک، ممکن است race condition ایجاد کنند.
 """
 
 [[questions]]
 id = "19e292f4-4bc4-4868-a58a-edf62c3e3b2a"
 type = "ShortAnswer"
 prompt.prompt = """
-Consider a program with the following unit test:
+برنامه‌ای با unit test های زیر در نظر بگیرید:
 
 ```
 #[test]
@@ -31,10 +31,9 @@ fn test_the_database() { /* ... */ }
 fn test_logger_and_database() { /* ... */ }
 ```
 
-What is the *shortest* string you can pass to `cargo test <the_string>` such that *only* `test_the_logger` and `test_the_database` are executed?
+*کوتاه‌ترین* string ای که می‌توانید به `cargo test <the_string>` بدهید تا *فقط* `test_the_logger` و `test_the_database` اجرا شوند چیست؟
 """
 answer.answer = "h"
 context = """
-The shortest substring string that is not contained in `test_logger_and_database` but is contained in `test_the_logger` and `test_the_database`
-is "h" (the middle character of "the").
+کوتاه‌ترین بخشی از نام که در `test_the_logger` و `test_the_database` هست ولی در `test_logger_and_database` نیست، «h» است. این همان حرف وسط «the» است.
 """

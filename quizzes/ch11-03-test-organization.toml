@@ -2,14 +2,14 @@
 id = "3da96b29-d975-4cd8-a8eb-b1a6bd9b5c0a"
 type = "MultipleChoice"
 prompt.prompt = """
-Which of the following is NOT a good reason to wrap unit tests in `#[cfg(test)] mod tests { ... }`?
+کدام گزینه دلیل خوبی برای قرار دادن unit test ها داخل `#[cfg(test)] mod tests { ... }` **نیست**؟
 """
-answer.answer = "It gives your tests access to private functions"
+answer.answer = "به test ها اجازهٔ دسترسی به function های private را می‌دهد."
 prompt.distractors = [
-  "It can reduce the size of generated compiler artifacts",
-  "It can improve compile times",
-  "It separates test helper functions from library code"
+  "می‌تواند اندازهٔ خروجی‌های تولیدشده توسط compiler را کم کند.",
+  "می‌تواند زمان compile را کم کند.",
+  "function های کمکی test را از کد library جدا می‌کند.",
 ]
 context = """
-All unit tests in a given file have access to that file's private functions, regardless of being in a `mod tests` or not.
+همهٔ unit test های یک فایل به function های private همان فایل دسترسی دارند، چه داخل `mod tests` باشند و چه بیرون آن.
 """

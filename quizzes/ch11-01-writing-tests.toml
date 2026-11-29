@@ -1,24 +1,23 @@
 [[questions]]
 id = "7a7bb518-b06e-4756-9510-6a8d0d1c84fa"
 type = "ShortAnswer"
-prompt.prompt = "What is the annotation you add to a function to indicate that it's a unit test?"
+prompt.prompt = "برای اینکه Cargo یک function را به‌عنوان unit test تشخیص دهد، چه attribute ای به آن اضافه می‌کنید؟"
 answer.answer = "#[test]"
 context = """
-This informs the cargo testing harness to treat the function as a test and not library code.
+این attribute به test harness در Cargo می‌گوید با این function مثل یک test رفتار کند، نه مثل کد library.
 """
 
 [[questions]]
 id = "cd77485f-723a-4978-8da6-c4ca3df44c44"
 type = "MultipleChoice"
 prompt.prompt = """
-Let's say you have a function with the type signature:
+فرض کنید یک function با type signature زیر دارید:
 
 ```
 fn f(x: usize) -> Result<usize, String>;
 ```
 
-And you want to test that `f(0)` should return `Err(_)`. 
-Which of the following is NOT a valid way to test that?
+می‌خواهید بررسی کنید که `f(0)` مقدار `Err(_)` برمی‌گرداند. کدام گزینه روش معتبری برای این test **نیست**؟
 """
 answer.answer = """
 ```
@@ -60,5 +59,5 @@ fn test() {
   """
 ]
 context = """
-`should_err` does not exist in Rust &mdash; any test that returns a `Result` must return `Ok` to pass.
+در Rust، attribute ای به نام `should_err` وجود ندارد &mdash; هر test ای که `Result` برمی‌گرداند، برای موفق شدن باید `Ok` برگرداند.
 """
