@@ -1,10 +1,10 @@
 [multipart]
 q = """
-**Context:** You are designing a simple user interface framework that consists of a tree of widgets, such as text and buttons.
+**زمینهٔ مسئله** — دارید یک framework ساده برای رابط کاربری طراحی می‌کنید. رابط از یک درخت از widget ها مثل متن و دکمه تشکیل می‌شود.
 
-**Functionality:** The API provides a `Widget` trait that defines how a widget works. The API client implements the `Widget` trait, and calls it to render a UI.
+**رفتار مورد انتظار** — API یک trait به نام `Widget` می‌دهد که رفتار یک widget را مشخص می‌کند. کلاینت API این trait را پیاده می‌کند و با فراخوانی method آن، رابط کاربری را render می‌کند.
 
-**Designs:** Below are several proposed designs to implement the functionality.
+**طرح‌ها** — چند راه برای پیاده‌سازی این رفتار در ادامه آمده است.
 
 ```
 // Option 1: children must be Self
@@ -39,15 +39,15 @@ pub trait Widget {
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** The API client is expected to provide a single `WidgetImpl` enum representing all possible widgets, and implement the `Widget` trait for `WidgetImpl`.
+**شرط طراحی** — کلاینت API باید همهٔ widget های ممکن را با یک `enum` به نام `WidgetImpl` نشان دهد و trait به نام `Widget` را برای `WidgetImpl` پیاده کند.
 """
 prompt.distractors = ["2", "3", "4", "5"]
 prompt.sortAnswers = true
 answer.answer = ["1"]
 context = """
-If we represent all possible widgets as a single enum, like this:
+اگر همهٔ widget های ممکن را با یک `enum` نشان دهیم، به این شکل می‌رسیم:
 
 ```
 enum WidgetImpl {
@@ -59,8 +59,9 @@ enum WidgetImpl {
 impl Widget for WidgetImpl { /* .. */ }
 ```
 
-Then we have a "closed world" system where there is a non-extensible set of possible widgets. There is only one implementation of `Widget`, and no need for dynamic dispatch. 
-Therefore only Option 1 makes sense, because `render` would only ever return other `WidgetImpl` types. All other designs contain unnecessary complexity under this requirement.
+در این طراحی، مجموعهٔ widget های ممکن ثابت است و نمی‌توان آن را گسترش داد. فقط یک implementation از `Widget` داریم و به dynamic dispatch نیازی نیست.
+
+پس فقط گزینهٔ ۱ برای این طراحی مناسب است. `render` همیشه از همان type به نام `WidgetImpl` برمی‌گرداند. با این شرط، گزینه‌های دیگر پیچیدگی اضافه دارند.
 """
 id = "e529cabf-a14c-4f1b-865f-1f376b704df8"
 
@@ -68,16 +69,15 @@ id = "e529cabf-a14c-4f1b-865f-1f376b704df8"
 type = "MultipleChoice"
 multipart = "q"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** The API client is expected to provide a unique struct for each possible widget, and implement the `Widget` trait for each struct. 
-Each widget can return a vector containing widgets of any possible type.
+**شرط طراحی** — کلاینت API باید برای هر widget ممکن یک `struct` جدا داشته باشد و trait به نام `Widget` را برای هرکدام پیاده کند. هر widget می‌تواند یک vector برگرداند که در آن widget هایی از هر type ممکنی قرار بگیرند.
 """
 prompt.distractors = ["1", "2", "3"]
 prompt.sortAnswers = true
 answer.answer = ["4", "5"]
 context = """
-Unlike the previous question, now we expect to have a distinct type for each widget, like:
+این بار هر widget باید type جداگانه‌ای داشته باشد، مثلاً:
 
 ```
 struct Button { /* .. */ }
@@ -87,9 +87,9 @@ struct Text { /* .. */ }
 impl Widget for Text { /* .. */ }
 ```
 
-Therefore a vector of widgets needs to be heterogeneous, i.e., it could contain widgets of distinct types.
-Options 1, 2, and 3 all constrain each `Widget::render` implementation to return a vector of a single widget type.
-Options 4 and 5 use dynamic dispatch via trait objects to permit heterogeneous widget vectors.
+پس یک vector از widget ها باید بتواند widget هایی با type های مختلف را در خودش جا دهد. در گزینه‌های ۱، ۲ و ۳ هر implementation از `Widget::render` مجبور است vector ای برگرداند که همهٔ widget هایش یک type دارند.
+
+گزینه‌های ۴ و ۵ با استفاده از dynamic dispatch و trait object اجازه می‌دهند widget های مختلف را در یک vector بگذاریم.
 """
 id = "0fdd5ca0-835f-4999-8d24-37841cb0a1a7"
 
@@ -98,15 +98,14 @@ id = "0fdd5ca0-835f-4999-8d24-37841cb0a1a7"
 multipart = "q"
 type = "MultipleChoice"
 prompt.prompt = """
-Select each design option that satisfies the following requirement:
+همهٔ گزینه‌هایی را انتخاب کنید که این شرط طراحی را برآورده می‌کنند.
 
-**Requirement:** Only types that implement the `Widget` trait should be returned from `render`.
+**شرط طراحی** — `render` فقط باید type هایی را برگرداند که trait به نام `Widget` را پیاده می‌کنند.
 """
 prompt.distractors = ["2"]
 prompt.sortAnswers = true
 answer.answer = ["1", "3", "4", "5"]
 context = """
-The `Widget` trait in Option 2 does not constrain that `Children: Widget`. 
-All other options do ensure return a `Vec<W>` for some `W` where `W: Widget`.
+در گزینهٔ ۲، trait به نام `Widget` شرط `Children: Widget` را ندارد. همهٔ گزینه‌های دیگر تضمین می‌کنند که خروجی از نوع `Vec<W>` است و `W` شرط `W: Widget` را دارد.
 """
 id = "fbed1c75-737c-49f5-8f11-66d25391079b"

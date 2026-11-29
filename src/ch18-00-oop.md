@@ -1,17 +1,7 @@
-# Object-Oriented Programming Features
+# قابلیت‌های برنامه‌نویسی object-oriented { #object-oriented-programming-features }
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="object-oriented-programming-features-of-rust"></a>
 
-Object-oriented programming (OOP) is a way of modeling programs. Objects as a
-programmatic concept were introduced in the programming language Simula in the
-1960s. Those objects influenced Alan Kay’s programming architecture in which
-objects pass messages to each other. To describe this architecture, he coined
-the term _object-oriented programming_ in 1967. Many competing definitions
-describe what OOP is, and by some of these definitions Rust is object oriented
-but by others it is not. In this chapter, we’ll explore certain characteristics
-that are commonly considered object oriented and how those characteristics
-translate to idiomatic Rust. We’ll then show you how to implement an
-object-oriented design pattern in Rust and discuss the trade-offs of doing so
-versus implementing a solution using some of Rust’s strengths instead.
+برنامه‌نویسی object-oriented یا OOP یکی از روش‌های مدل کردن برنامه است. مفهوم object در برنامه‌نویسی، در دههٔ ۱۹۶۰ در زبان Simula معرفی شد. آن objectها روی معماری Alan Kay اثر گذاشتند که در آن objectها برای هم پیام می‌فرستادند. او در سال ۱۹۶۷ برای توصیف این معماری اصطلاح _object-oriented programming_ را ساخت. تعریف واحدی برای OOP وجود ندارد. Rust طبق بعضی تعریف‌ها object-oriented هست و طبق بعضی دیگر نیست. در این فصل می‌بینیم ویژگی‌هایی که معمولاً object-oriented به حساب می‌آیند، با روش رایج Rust چه ارتباطی دارند. بعد یک design pattern از نوع object-oriented را در Rust پیاده می‌کنیم و هزینه‌ها و مزایای آن را با راه‌حلی که از نقاط قوت Rust استفاده می‌کند می‌سنجیم.
