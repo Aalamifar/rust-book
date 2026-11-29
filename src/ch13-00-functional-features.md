@@ -1,24 +1,14 @@
-# Functional Language Features: Iterators and Closures
+# امکانات functional: iterator و closure { #functional-language-features-iterators-and-closures }
 
-Rust’s design has taken inspiration from many existing languages and
-techniques, and one significant influence is _functional programming_.
-Programming in a functional style often includes using functions as values by
-passing them in arguments, returning them from other functions, assigning them
-to variables for later execution, and so forth.
+Rust در طراحی خود از زبان‌ها و روش‌های زیادی الهام گرفته است. یکی از مهم‌ترین آن‌ها _functional programming_ است. در این روش اغلب با function مثل یک مقدار رفتار می‌کنیم. مثلاً آن را به‌عنوان argument می‌فرستیم، از یک function دیگر برمی‌گردانیم یا در یک variable می‌گذاریم تا بعداً اجرا شود.
 
-In this chapter, we won’t debate the issue of what functional programming is or
-isn’t but will instead discuss some features of Rust that are similar to
-features in many languages often referred to as functional.
+اینجا قرار نیست دربارهٔ تعریف functional programming بحث کنیم. سراغ امکاناتی در Rust می‌رویم که نمونهٔ مشابهشان را در زبان‌های معروف به functional می‌بینیم.
 
-More specifically, we’ll cover:
+در این فصل با این موضوع‌ها آشنا می‌شوید:
 
-- _Closures_, a function-like construct you can store in a variable
-- _Iterators_, a way of processing a series of elements
-- How to use closures and iterators to improve the I/O project in Chapter 12
-- The performance of closures and iterators (spoiler alert: They’re faster than
-  you might think!)
+- _closure_، ساختاری شبیه function که می‌توان آن را در یک variable نگه داشت
+- _iterator_، راهی برای پردازش عنصرهای یک دنباله
+- بهبود پروژهٔ I/O فصل ۱۲ با closure و iterator
+- عملکرد closure و iterator، که احتمالاً سریع‌تر از چیزی است که انتظار دارید
 
-We’ve already covered some other Rust features, such as pattern matching and
-enums, that are also influenced by the functional style. Because mastering
-closures and iterators is an important part of writing fast, idiomatic, Rust
-code, we’ll devote this entire chapter to them.
+پیش از این هم با امکاناتی مثل pattern matching و enum آشنا شدیم که از سبک functional تأثیر گرفته‌اند. کار با closure و iterator بخش مهمی از نوشتن کد سریع به شیوهٔ رایج Rust است. برای همین این فصل را به آن‌ها اختصاص داده‌ایم.
