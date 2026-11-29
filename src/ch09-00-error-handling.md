@@ -1,24 +1,7 @@
-# Error Handling
+# مدیریت خطا { #error-handling }
 
-Errors are a fact of life in software, so Rust has a number of features for
-handling situations in which something goes wrong. In many cases, Rust requires
-you to acknowledge the possibility of an error and take some action before your
-code will compile. This requirement makes your program more robust by ensuring
-that you’ll discover errors and handle them appropriately before deploying your
-code to production!
+خطا بخشی از کار با نرم‌افزار است. Rust چند امکان دارد تا وقتی مشکلی پیش می‌آید بدانید چه‌کار کنید. در خیلی از موقعیت‌ها، تا احتمال خطا را در نظر نگیرید و برایش کاری نکنید، کد compile نمی‌شود. این الزام باعث می‌شود پیش از انتشار برنامه، خطاها را پیدا کنید و برای هرکدام واکنش مناسبی در نظر بگیرید.
 
-Rust groups errors into two major categories: recoverable and unrecoverable
-errors. For a _recoverable error_, such as a _file not found_ error, we most
-likely just want to report the problem to the user and retry the operation.
-_Unrecoverable errors_ are always symptoms of bugs, such as trying to access a
-location beyond the end of an array, and so we want to immediately stop the
-program.
+Rust خطاها را به دو دسته تقسیم می‌کند: recoverable و unrecoverable. برای یک _recoverable error_، مثل _file not found_، معمولاً می‌خواهیم مشکل را به کاربر بگوییم و دوباره عملیات را امتحان کنیم. _Unrecoverable error_ نشانهٔ یک bug است، مثلاً وقتی به خانه‌ای بیرون از محدودهٔ array دسترسی می‌خواهیم. در این موقعیت می‌خواهیم برنامه همان لحظه متوقف شود.
 
-Most languages don’t distinguish between these two kinds of errors and handle
-both in the same way, using mechanisms such as exceptions. Rust doesn’t have
-exceptions. Instead, it has the type `Result<T, E>` for recoverable errors and
-the `panic!` macro that stops execution when the program encounters an
-unrecoverable error. This chapter covers calling `panic!` first and then talks
-about returning `Result<T, E>` values. Additionally, we’ll explore
-considerations when deciding whether to try to recover from an error or to stop
-execution.
+بیشتر زبان‌ها این دو نوع خطا را با سازوکاری مثل exception یکسان مدیریت می‌کنند. Rust exception ندارد. برای خطای قابل‌جبران type به نام `Result<T, E>` را دارد و وقتی برنامه به خطای غیرقابل‌جبران می‌رسد، macro به نام `panic!` اجرا را متوقف می‌کند. در این فصل اول `panic!` و بعد برگرداندن مقدارهای `Result<T, E>` را می‌بینیم. همچنین بررسی می‌کنیم چه وقت بهتر است خطا را جبران کنیم و چه وقت باید اجرا را متوقف کنیم.
