@@ -1,57 +1,15 @@
 [[questions]]
 id = "8ef2f170-71d9-4f17-a688-b99d8c8072a8"
 type = "Tracing"
-prompt.program = """
-pub mod a {
-  pub mod b {
-    pub fn f() { println!("b1"); }
-    pub mod c {
-      pub fn f() { println!("c1"); }
-    }
-  }
-  pub fn entry() { super::b::c::f(); }
-}
-
-pub mod b {
-  pub fn f() { println!("b2"); }
-  pub mod c {
-    pub fn f() { println!("c2"); }
-  }
-}
-
-fn main() {
-  crate::a::entry();
-}
-"""
+prompt.program = "pub mod a {\n  pub mod b {\n    pub fn f() { println!(\"b1\"); }\n    pub mod c {\n      pub fn f() { println!(\"c1\"); }\n    }\n  }\n  pub fn entry() { super::b::c::f(); }\n}\n\npub mod b {\n  pub fn f() { println!(\"b2\"); }\n  pub mod c {\n    pub fn f() { println!(\"c2\"); }\n  }\n}\n\nfn main() {\n  crate::a::entry();\n}\n"
 answer.doesCompile = true
 answer.stdout = "c2"
-context = """
-`entry` uses the path `super::b::c::f`. `entry` is within the module `a`, so `super` refers to the parent module of `a`, which is the root crate. 
-Then the child `b` of the root is the outermost module `b`, whose child `c` contains a function `f` that prints `"c2"`.
-"""
+context = "`entry` از مسیر `super::b::c::f` استفاده می‌کند. چون داخل module به نام `a` است، `super` به والد `a` یعنی crate root اشاره می‌کند. از آنجا به module بیرونی `b` می‌رویم که module فرزندش، `c`، یک function به نام `f` دارد که `\"c2\"` را چاپ می‌کند."
 
 [[questions]]
 id = "153b12b3-4fbc-449c-99a6-7a2cd469df0f"
 type = "Tracing"
-prompt.program = """
-pub mod point {
-  #[derive(Debug)]
-  pub struct Point(i32, i32);
-
-  impl Point {
-    pub fn origin() -> Self { Point(0, 0) }
-  }
-}
-
-fn main() {
-  let mut p = point::Point::origin();
-  p.0 += 1;
-  println!("{p:?}");
-}
-"""
+prompt.program = "pub mod point {\n  #[derive(Debug)]\n  pub struct Point(i32, i32);\n\n  impl Point {\n    pub fn origin() -> Self { Point(0, 0) }\n  }\n}\n\nfn main() {\n  let mut p = point::Point::origin();\n  p.0 += 1;\n  println!(\"{p:?}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 12
-context = """
-While the `Point` structure and the `origin` static method are both public, the field `i32` is not marked as pub. Therefore directly accessing `p.0` outside of
-the `point` module is not allowed. This program would compile if line 3 were changed to `pub struct Point(pub i32, pub i32)`.
-"""
+context = "تعریف struct به نام `Point` و associated function به نام `origin` هر دو public هستند، اما field از نوع `i32` با `pub` مشخص نشده است. پس خارج از module به نام `point` نمی‌توان مستقیم `p.0` را خواند. اگر خط ۳ به `pub struct Point(pub i32, pub i32)` تغییر کند، برنامه compile می‌شود."
