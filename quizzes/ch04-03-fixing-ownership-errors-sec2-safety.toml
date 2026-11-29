@@ -1,162 +1,57 @@
 [[questions]]
 id = "cbe8ef63-4f7e-45fd-b11f-e6eba40587b0"
 type = "MultipleChoice"
-prompt.prompt = """
-Which of the following best explains why an `i32` can be copied without a move, but a `String` cannot?
-"""
-answer.answer = "A `String` owns data on the heap, while an `i32` does not"
+prompt.prompt = "چرا `i32` بدون move کپی می‌شود ولی `String` نه؟"
 prompt.distractors = [
-    "An `i32` is smaller in memory than a `String`",
-    "An `i32` is a primitive type in Rust, while a `String` is not",
-    "A `String` can be placed on the heap, while an `i32` can only be placed on the stack"
+  "`i32` در حافظه کوچک‌تر از `String` است.",
+  "`i32` یک type از دستهٔ primitive است و `String` نیست.",
+  "`String` می‌تواند روی heap باشد ولی `i32` فقط روی stack قرار می‌گیرد."
 ]
-context = """
-If a `String` could be copied without a move, then two variables could think they own
-the same string, leading to a double-free.
-"""
+answer.answer = "`String` مالک داده‌ای روی heap است، ولی `i32` دادهٔ جداگانه‌ای روی heap ندارد."
+context = "اگر `String` بدون move کپی شود، دو variable ممکن است خودشان را مالک همان متن بدانند و هر دو بخواهند حافظه را آزاد کنند. به این خطا double-free می‌گوییم."
 
 [[questions]]
 id = "512e1ec0-cd7b-4a90-949b-d7b08b4009a8"
 type = "MultipleChoice"
-prompt.prompt = """
-The following code snippet does not compile:
-
-```rust
-let s = String::from("Hello world");
-let s_ref = &s;
-let s2 = *s_ref;
-println!("{s2}");
-```
-
-Which of the following best describes the undefined behavior that could occur if this program were allowed to execute?
-"""
-answer.answer = "The string is freed twice at the end of the program"
+prompt.prompt = "این کد compile نمی‌شود.\n\n```rust\nlet s = String::from(\"Hello world\");\nlet s_ref = &s;\nlet s2 = *s_ref;\nprintln!(\"{s2}\");\n```\n\nاگر اجازهٔ اجرا داشت، کدام گزینه undefined behavior احتمالی را درست توضیح می‌داد؟"
 prompt.distractors = [
-  "The read of `s2` in `println` is a use of freed memory",
-  "The dereference `*s_ref` is a use of freed memory",
-  "There is no undefined behavior in this program"
+  "خواندن `s2` در `println` یعنی استفاده از حافظهٔ آزادشده.",
+  "dereference به شکل `*s_ref` یعنی استفاده از حافظهٔ آزادشده.",
+  "این برنامه undefined behavior ندارد."
 ]
-context = """
-The `println` is technically safe, since the string won't be deallocated until the end
-of the current scope. But then undefined behavior occurs, when the string is freed twice
-on behalf of `s` and `s2`.
-"""
+answer.answer = "حافظهٔ string در پایان برنامه دو بار آزاد می‌شود."
+context = "`println` از نظر دسترسی امن است، چون حافظهٔ string تا پایان scope آزاد نمی‌شود. خطا بعد از آن رخ می‌دهد، وقتی حافظه یک بار برای `s` و یک بار برای `s2` آزاد می‌شود."
 
 [[questions]]
 id = "1e31e163-5bd4-4385-b222-33c19058bf6a"
 type = "MultipleChoice"
-prompt.prompt = """
-The following program does not compile:
-
-```rust
-fn copy_to_prev(v: &mut Vec<i32>, i: usize) {
-  let n = &mut v[i];
-  *n = v[i - 1];
-}
-fn main() {
-  let mut v = vec![1, 2, 3];
-  copy_to_prev(&mut v, 1);
-}
-```
-
-Which of the following best describes the undefined behavior that could occur if this program were allowed to execute?
-"""
-answer.answer = "There is no undefined behavior in this program"
+prompt.prompt = "این برنامه compile نمی‌شود.\n\n```rust\nfn copy_to_prev(v: &mut Vec<i32>, i: usize) {\n  let n = &mut v[i];\n  *n = v[i - 1];\n}\nfn main() {\n  let mut v = vec![1, 2, 3];\n  copy_to_prev(&mut v, 1);\n}\n```\n\nاگر اجازهٔ اجرا داشت، کدام گزینه وضعیت undefined behavior را درست توضیح می‌داد؟"
 prompt.distractors = [
-  "The assignment `*n` is a use of freed memory",
-  "The borrow `&mut v[i]` creates a pointer to freed memory",
-  "The read of `v[i - 1]` is a use of freed memory"
+  "assignment به `*n` از حافظهٔ آزادشده استفاده می‌کند.",
+  "borrow به شکل `&mut v[i]` یک pointer به حافظهٔ آزادشده می‌سازد.",
+  "خواندن `v[i - 1]` یعنی استفاده از حافظهٔ آزادشده."
 ]
-context = """
-This program is safe. No undefined behavior could occur if it were executed. (If `i` was outside
-the bounds of `v`, then Rust will panic at runtime rather than cause undefined behavior.)
-
-The issue is that Rust doesn't know for sure that `v[i]` and `v[i - 1]` are referring to different elements.
-"""
-
+answer.answer = "این برنامه undefined behavior ندارد."
+context = "برنامه از نظر حافظه امن است. اگر `i` بیرون از محدودهٔ `v` بود، Rust در runtime با panic متوقف می‌شد. مسئله این است که Rust نمی‌تواند مطمئن شود `v[i]` و `v[i - 1]` دو عضو متفاوت‌اند."
 
 [[questions]]
 id = "4df75888-2cd5-4259-8629-46a307429fd0"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider this function that is a simplified variant of the function from the previous quiz:
-
-```
-/// Adds "Ph.D." to a person's name
-fn award_phd(name: &String) {
-    let mut name = *name;
-    name.push_str(", Ph.D.");
-}
-```
-
-The Rust compiler rejects this function with the following error:
-
-```text
-error[E0507]: cannot move out of `*name` which is behind a shared reference
- --> test.rs:3:20
-  |
-3 |     let mut name = *name;
-  |                    ^^^^^
-  |                    |
-  |                    move occurs because `*name` has type `String`, which does not implement the `Copy` trait
-  |                    help: consider borrowing here: `&*name`
-```
-
-Assume that the compiler did NOT reject this function. Select each (if any) of the following programs that could
-possibly cause undefined behavior if executed. If none of these programs could cause undefined behavior, 
-then check "None of these programs" .
-"""
-answer.answer = [
-"""
-```
-let name = String::from("Ferris");
-award_phd(&name);
-```
-""",
-"""
-```
-let name = String::from("Ferris");
-award_phd(&name);
-println!("{}", name);
-```
-""",
-"""
-```
-let name = String::from("Ferris");
-let name_ref = &name;
-award_phd(&name);
-println!("{}", name_ref);
-```
-""",
-
-]
+prompt.prompt = "این function نسخهٔ ساده‌شدهٔ نمونهٔ سؤال قبلی است.\n\n```\n/// Adds \"Ph.D.\" to a person's name\nfn award_phd(name: &String) {\n    let mut name = *name;\n    name.push_str(\", Ph.D.\");\n}\n```\n\ncompiler آن را با خطای زیر رد می‌کند.\n\n```text\nerror[E0507]: cannot move out of `*name` which is behind a shared reference\n --> test.rs:3:20\n  |\n3 |     let mut name = *name;\n  |                    ^^^^^\n  |                    |\n  |                    move occurs because `*name` has type `String`, which does not implement the `Copy` trait\n  |                    help: consider borrowing here: `&*name`\n```\n\nاگر compiler قبولش می‌کرد، کدام برنامه‌های زیر ممکن بود undefined behavior داشته باشند؟ اگر هیچ‌کدام، همان گزینه را بزنید."
 prompt.distractors = [
-  "None of these programs"
+  "هیچ‌کدام از این برنامه‌ها"
 ]
-context = """
-The statement `let mut name = *name` makes `name` take ownership of the input string.
-However, the caller also still retains ownership of the string. Therefore after `award_phd`
-finishes, the string is deallocated. Therefore every program above has undefined behavior, 
-because `name` will eventually be deallocated a second time. It does not matter whether `name`
-or a reference to `name` is read after calling `award_phd`.
-"""
+answer.answer = [
+  "```\nlet name = String::from(\"Ferris\");\naward_phd(&name);\n```\n",
+  "```\nlet name = String::from(\"Ferris\");\naward_phd(&name);\nprintln!(\"{}\", name);\n```\n",
+  "```\nlet name = String::from(\"Ferris\");\nlet name_ref = &name;\naward_phd(&name);\nprintln!(\"{}\", name_ref);\n```\n"
+]
+context = "با `let mut name = *name`، کد می‌خواهد ownership مربوط به string ورودی را به `name` بدهد، ولی کد فراخواننده هنوز خودش را مالک می‌داند. پس بعد از پایان `award_phd` حافظه آزاد می‌شود و در هر برنامه دوباره آزاد خواهد شد. فرقی نمی‌کند بعد از فراخوانی `award_phd` مقدار `name` یا reference به آن را بخوانیم یا نه."
 
 [[questions]]
 id = "1f48fda5-afc6-440b-a9aa-53dc8d54efaa"
 type = "Tracing"
-prompt.program = """
-fn main() {
-    let mut point = [0, 1];
-    let mut x = point[0];
-    let y = &mut point[1];
-    x += 1;
-    *y += 1;
-    println!("{} {}", point[0], point[1]);
-}
-"""
+prompt.program = "fn main() {\n    let mut point = [0, 1];\n    let mut x = point[0];\n    let y = &mut point[1];\n    x += 1;\n    *y += 1;\n    println!(\"{} {}\", point[0], point[1]);\n}\n"
 answer.doesCompile = true
 answer.stdout = "0 2"
-context = """
-This program does compile, as the binding of `x` copies `point[0]`, allowing `y` to mutably borrow `point[1]`.
-The mutation `x += 1` does not affect `point`, while the mutation `*y += 1` does, so the final result is `0 2`.
-"""
+context = "کد compile می‌شود. مقداردهی `x` از `point[0]` کپی می‌گیرد و به `y` اجازه می‌دهد از `point[1]` یک mutable borrow بگیرد. `x += 1` روی `point` اثر ندارد، ولی `*y += 1` آن را تغییر می‌دهد. خروجی `0 2` است."

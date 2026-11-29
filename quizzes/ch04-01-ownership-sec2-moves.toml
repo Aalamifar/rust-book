@@ -1,119 +1,42 @@
 [[questions]]
 id = "889ca9ac-0f4b-4abf-82c4-be9cd4d4f7ad"
 type = "MultipleChoice"
-prompt.prompt = "Which of the following is NOT a kind of undefined behavior?"
-answer.answer = "Having a pointer to freed memory in a stack frame"
+prompt.prompt = "کدام گزینه نمونه‌ای از undefined behavior **نیست**؟"
 prompt.distractors = [
-  "Using a pointer that points to freed memory",
-  "Freeing the same memory a second time",
-  "Using a non-boolean value as an `if` condition"
+  "استفاده از pointerی که به حافظهٔ آزادشده اشاره می‌کند",
+  "آزاد کردن دوبارهٔ همان حافظه",
+  "استفاده از مقدار غیر Boolean به‌عنوان شرط `if`"
 ]
-context = """
-It can be perfectly safe to have a pointer to freed memory in a stack frame. 
-The important thing is to not *use* that pointer again, e.g. by reading it or freeing it.
-"""
+answer.answer = "نگه داشتن pointer به حافظهٔ آزادشده در یک stack frame"
+context = "صرفِ داشتن pointer به حافظهٔ آزادشده می‌تواند امن باشد. مهم این است که دیگر از آن استفاده نکنید، مثلاً داده را از طریق آن نخوانید یا دوباره آزاد نکنید."
 
 [[questions]]
 id = "94425a4e-043e-47f8-9fba-c5b09fb60aa3"
 type = "Tracing"
-prompt.program = """
-fn add_suffix(mut s: String) -> String {
-  s.push_str(" world");
-  s
-}
-
-fn main() {
-  let s = String::from("hello");
-  let s2 = add_suffix(s);
-  println!("{}", s2);
-}
-"""
+prompt.program = "fn add_suffix(mut s: String) -> String {\n  s.push_str(\" world\");\n  s\n}\n\nfn main() {\n  let s = String::from(\"hello\");\n  let s2 = add_suffix(s);\n  println!(\"{}\", s2);\n}\n"
 answer.doesCompile = true
 answer.stdout = "hello world"
-context = """
-This program is valid because `s` is not used after moving it into `add_suffix`.
-"""
+context = "برنامه معتبر است، چون بعد از move کردن `s` به `add_suffix` دوباره از `s` استفاده نمی‌کنیم."
 
 [[questions]]
 id = "c00e3638-861b-4f9e-a55c-bfb67af79280"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let s = String::from("hello");
-  let s2;
-  let b = false;
-  if b {
-    s2 = s;
-  }
-  println!("{}", s);
-}
-"""
+prompt.program = "fn main() {\n  let s = String::from(\"hello\");\n  let s2;\n  let b = false;\n  if b {\n    s2 = s;\n  }\n  println!(\"{}\", s);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 8
-context = """
-Because `s` could be moved inside of the if-statement, it is illegal to use it on line 8.
-While the if-statement will never execute in this program because `b` is always `false`,
-Rust does not in general try to determine whether if-statements will or won't execute. Rust just
-assumes that it *might* be executed, and therefore `s` *might* be moved.
-"""
+context = "چون ممکن است `s` داخل `if` منتقل شود، نمی‌توان خط ۸ از آن استفاده کرد. در این برنامه `b` همیشه `false` است و آن شاخه اجرا نمی‌شود. Rust به‌طور کلی اجرا شدن یا نشدن شاخه‌ها را پیش‌بینی نمی‌کند. فرض می‌کند شاخه ممکن است اجرا شود و `s` ممکن است move شود."
 
 [[questions]]
 id = "f7d67c11-60bb-4d92-8cc2-8ce82cf4c974"
 type = "MultipleChoice"
-prompt.prompt = """
-Say we have a function that moves a box, like this:
-```
-fn move_a_box(b: Box<i32>) {
-  // This space intentionally left blank
-}
-```
-
-Below are four snippets which are rejected by the Rust compiler. 
-Imagine that Rust instead allowed these snippets to compile and run. 
-Select each snippet that would cause undefined behavior, or select 
-"None of these snippets" if none of these snippets would cause undefined behavior.
-"""
-answer.answer = [
-"""
-```
-let b = Box::new(0);
-let b2 = b;
-move_a_box(b);
-```
-""",
-"""
-```
-let b = Box::new(0);
-move_a_box(b);
-println!("{}", b);
-```
-""",
-"""
-```
-let b = Box::new(0);
-move_a_box(b);
-let b2 = b;
-```
-"""
-]
+prompt.prompt = "فرض کنید این function یک Box را move می‌کند.\n\n```\nfn move_a_box(b: Box<i32>) {\n  // This space intentionally left blank\n}\n```\n\ncompiler همهٔ قطعه‌های زیر را رد می‌کند. اگر Rust اجازهٔ compile و اجرای آن‌ها را می‌داد، کدام قطعه‌ها undefined behavior داشتند؟ همهٔ گزینه‌های درست را انتخاب کنید. اگر هیچ موردی نیست، «هیچ‌کدام» را بزنید."
 prompt.distractors = [
-"""
-```
-let b = Box::new(0);
-let b2 = b;
-println!("{}", b);
-move_a_box(b2);
-```
-""",
-"None of these snippets"
+  "```\nlet b = Box::new(0);\nlet b2 = b;\nprintln!(\"{}\", b);\nmove_a_box(b2);\n```",
+  "هیچ‌کدام از این قطعه‌ها"
 ]
-context = """
-The key idea is that when a box is passed to `move_a_box`, its memory is deallocated after `move_a_box` ends.
-Therefore:
-* Reading `b` via `println` after `move_a_box` is undefined behavior, as it reads freed memory.
-* Giving `b` a second owner is undefined behavior, as it would cause Rust to free the box a second time on behalf of `b2`. It doesn't matter whether the `let b2 = b` binding happens
-  before or after `move_a_box`.
-
-However, doing `let b2 = b` and then `println` is not undefined behavior. Although `b` is moved, its data is not deallocated until `move_a_box` is called at the end. Therefore 
-this program is technically safe, although still rejected by Rust.
-"""
+answer.answer = [
+  "```\nlet b = Box::new(0);\nlet b2 = b;\nmove_a_box(b);\n```\n",
+  "```\nlet b = Box::new(0);\nmove_a_box(b);\nprintln!(\"{}\", b);\n```\n",
+  "```\nlet b = Box::new(0);\nmove_a_box(b);\nlet b2 = b;\n```\n"
+]
+context = "حافظهٔ Box بعد از پایان `move_a_box` آزاد می‌شود. خواندن `b` با `println` بعد از آن، خواندن حافظهٔ آزادشده است. اگر `b` مالک دوم پیدا کند، Rust حافظه را از طرف `b2` دوباره آزاد می‌کند. فرقی ندارد `let b2 = b` قبل از `move_a_box` باشد یا بعدش. ولی اگر اول `let b2 = b` و بعد `println` را اجرا کنیم، داده در زمان خواندن هنوز آزاد نشده است. پس آن برنامه از نظر حافظه امن است، هرچند Rust آن را رد می‌کند."

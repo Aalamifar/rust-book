@@ -1,10 +1,10 @@
-## What Is Ownership?
+## ownership چیست؟ { #what-is-ownership }
 
-Ownership is a discipline for ensuring the **safety** of Rust programs. To understand ownership, we first need to understand what makes a Rust program safe (or unsafe).
+ownership مجموعه‌ای از قواعد است که به **ایمنی** برنامه‌های Rust کمک می‌کند. برای فهم این قواعد، اول باید بدانیم چه چیزی یک برنامهٔ Rust را امن یا ناامن می‌کند.
 
-### Safety is the Absence of Undefined Behavior
+### ایمنی و undefined behavior { #safety-is-the-absence-of-undefined-behavior }
 
-Let's start with an example. This program is safe to execute:
+بیایید از یک مثال شروع کنیم. اجرای این برنامه امن است.
 
 ```rust
 fn read(y: bool) {
@@ -19,7 +19,7 @@ fn main() {
 }
 ```
 
-We can make this program unsafe to execute by moving the call to `read` before the definition of `x`:
+اگر فراخوانی `read` را به قبل از تعریف `x` ببریم، برنامه دیگر امن نیست.
 
 ```rust,ignore,does_not_compile
 fn read(y: bool) {
@@ -34,13 +34,13 @@ fn main() {
 }
 ```
 
-> *Note*: in this chapter, we will use many code examples that do not compile. Make sure to look for the question mark crab if you are not sure whether a program should compile or not.
+> **نکته** در این فصل مثال‌های زیادی داریم که compile نمی‌شوند. اگر نمی‌دانید قرار است یک مثال compile شود یا نه، دنبال نماد خرچنگ با علامت سؤال بگردید.
 
-This second program is unsafe because `read(x)` expects `x` to have a value of type `bool`, but `x` doesn't have a value yet.
+برنامهٔ دوم ناامن است، چون `read(x)` انتظار دارد `x` مقداری از type به نام `bool` داشته باشد، در حالی که هنوز مقداری ندارد.
 
-When a program like this is executed by an interpreter, then reading `x` before it's defined would raise an exception such as Python's [`NameError`] or Javascript's [`ReferenceError`]. But exceptions come at a cost. Each time an interpreted program reads a variable, then the interpreter must check whether that variable is defined.
+اگر چنین برنامه‌ای در یک interpreter اجرا شود، خواندن `x` قبل از تعریفش یک exception مثل [`NameError`] در Python یا [`ReferenceError`] در JavaScript ایجاد می‌کند. این سازوکار هزینه دارد. هر بار برنامه یک variable را می‌خواند، interpreter باید بررسی کند که تعریف شده باشد.
 
-Rust's goal is to compile programs into efficient binaries that require as few runtime checks as possible. Therefore Rust does not check at *runtime* whether a variable is defined before being used. Instead, Rust checks at *compile-time*. If you try to compile the unsafe program, you will get this error:
+Rust می‌خواهد برنامه را به binary کارآمدی تبدیل کند که در runtime به بررسی‌های کمی نیاز داشته باشد. برای همین، تعریف شدن variable قبل از استفاده را در _compile time_ بررسی می‌کند. اگر بخواهید برنامهٔ ناامن را compile کنید، این خطا را می‌گیرید.
 
 ```text
 error[E0425]: cannot find value `x` in this scope
@@ -50,9 +50,9 @@ error[E0425]: cannot find value `x` in this scope
   |          ^ not found in this scope
 ```
 
-You probably have the intuition that it's good for Rust to ensure that variables are defined before they are used. But why? To justify the rule, we have to ask: **what would happen if Rust allowed a rejected program to compile?**
+احتمالاً به نظرتان منطقی می‌آید که variable قبل از استفاده تعریف شده باشد. دلیل این قانون چیست؟ **اگر Rust اجازه می‌داد برنامهٔ ردشده compile شود، چه پیش می‌آمد؟**
 
-Let's first consider how the safe program compiles and executes. On a computer with a processor using an [x86](https://en.wikipedia.org/wiki/X86) architecture, Rust generates the following assembly code for the `main` function in the safe program ([see the full assembly code here](https://rust.godbolt.org/z/xnT1fzsqv)):
+اول ببینیم برنامهٔ امن چطور compile و اجرا می‌شود. روی پردازنده‌ای با architecture از نوع [x86](https://en.wikipedia.org/wiki/X86)، زبان Rust برای function به نام `main` این کد assembly را می‌سازد ([کد کامل assembly را ببینید](https://rust.godbolt.org/z/xnT1fzsqv)).
 
 ```x86asm
 main:
@@ -62,14 +62,14 @@ main:
     ; ...
 ```
 
-> _Note_: if you aren't familiar with assembly code, that's ok! This section contains a few examples of assembly just to show you how Rust actually works under the hood. You don't generally need to know assembly to understand Rust.
+> **نکته** برای فهم Rust معمولاً نیازی به دانستن assembly ندارید. چند نمونهٔ این بخش فقط نشان می‌دهند برنامه در سطح پردازنده چطور اجرا می‌شود.
 
-This assembly code will:
+این کد assembly دو کار انجام می‌دهد.
 
-- Move the number 1, representing `true`, into a "register" (a kind of assembly variable) called `edi`.
-- Call the `read` function, which expects its first argument `y` to be in the `edi` register.
+- عدد ۱ را که نمایندهٔ `true` است، در register به نام `edi` می‌گذارد. register را می‌توانید مثل یک variable در assembly در نظر بگیرید.
+- function به نام `read` را فراخوانی می‌کند. این function انتظار دارد argument اول، یعنی `y`، در register به نام `edi` باشد.
 
-If the unsafe function was allowed to compile, its assembly might look like this:
+اگر function ناامن اجازهٔ compile داشت، کد assembly آن می‌توانست این‌طور باشد.
 
 ```x86asm
 main:
@@ -79,39 +79,39 @@ main:
     ; ...
 ```
 
-This program is unsafe because `read` will expect `edi` to be a boolean, which is either the number `0` or `1`. But `edi` could be anything: `2`, `100`, `0x1337BEEF`. When `read` wants to use its argument `y` for any purpose, it will immediately cause _**UNDEFINED BEHAVIOR!**_
+این برنامه ناامن است. `read` انتظار دارد `edi` یک Boolean، یعنی عدد `0` یا `1`، باشد. اما `edi` می‌تواند هر مقداری مثل `2`، `100` یا `0x1337BEEF` داشته باشد. به‌محض اینکه `read` بخواهد از argument به نام `y` استفاده کند، _**undefined behavior**_ رخ می‌دهد.
 
-Rust doesn't specify what happens if you try to run `if y { .. }` when `y` isn't `true` or `false`. That *behavior*, or what happens after executing the instruction, is *undefined*. Something will happen, for example:
+Rust مشخص نمی‌کند اگر وقتی `y` برابر `true` یا `false` نیست، دستور `if y { .. }` را اجرا کنید چه می‌شود. به این وضعیت _undefined behavior_ می‌گوییم، یعنی زبان برای نتیجهٔ اجرا هیچ تضمینی ندارد. برای مثال ممکن است یکی از این اتفاق‌ها بیفتد.
 
-- The code executes without crashing, and no one notices a problem.
-- The code immediately crashes due to a [segmentation fault](https://en.wikipedia.org/wiki/Segmentation_fault) or another kind of operating system error.
-- The code executes without crashing, until a malicious actor creates the right input to delete your production database, overwrite your backups, and steal your lunch money.
+- کد بدون توقف اجرا شود و کسی متوجه مشکل نشود.
+- کد بلافاصله به‌دلیل [segmentation fault](https://en.wikipedia.org/wiki/Segmentation_fault) یا خطای دیگری از سیستم‌عامل متوقف شود.
+- برنامه با ورودی‌های معمولی سالم به نظر برسد، اما ورودی خاصی باعث شود به داده‌های اصلی یا نسخه‌های پشتیبان آسیب برسد.
 
-**A foundational goal of Rust is to ensure that your programs never have undefined behavior.** That is the meaning of "safety." Undefined behavior is especially dangerous for low-level programs with direct access to memory. About [70% of reported security vulnerabilities](https://msrc.microsoft.com/blog/2019/07/a-proactive-approach-to-more-secure-code/) in low-level systems are caused by memory corruption, which is one form of undefined behavior.
+**یکی از هدف‌های اصلی Rust این است که برنامهٔ شما undefined behavior نداشته باشد.** منظور از safety در اینجا همین است. undefined behavior برای برنامه‌های low-level که مستقیم به حافظه دسترسی دارند خطر بیشتری دارد. حدود [۷۰ درصد از آسیب‌پذیری‌های گزارش‌شده](https://msrc.microsoft.com/blog/2019/07/a-proactive-approach-to-more-secure-code/) در سیستم‌های low-level به memory corruption مربوط است، که یکی از شکل‌های undefined behavior است.
 
-A secondary goal of Rust is to prevent undefined behavior at _compile-time_ instead of _run-time_. This goal has two motivations:
+Rust تلاش می‌کند جلو undefined behavior را در _compile time_ بگیرد. این رویکرد دو فایده دارد.
 
-1. Catching bugs at compile-time means avoiding those bugs in production, improving the reliability of your software.
-2. Catching bugs at compile-time means fewer runtime checks for those bugs, improving the performance of your software.
+1. پیدا کردن bug در compile time کمک می‌کند باگ به production نرسد و برنامه قابل‌اتکاتر باشد.
+2. تشخیص زودهنگام bug نیاز به بررسی در runtime را کمتر می‌کند و به کارایی برنامه کمک می‌کند.
 
-Rust cannot prevent all bugs. If an application exposes a public and unauthenticated `/delete-production-database` endpoint, then a malicious actor doesn't need a suspicious if-statement to delete the database. But Rust's protections are still likely to make programs safer versus using a language with fewer protections, e.g. as found by [Google's Android team](https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html).
+Rust جلو همهٔ bugها را نمی‌گیرد. اگر برنامه یک endpoint عمومی مثل `/delete-production-database` داشته باشد و احراز هویت را بررسی نکند، کسی بدون استفاده از یک if مشکوک هم می‌تواند پایگاه داده را پاک کند. با این حال، حفاظت‌های Rust می‌توانند برنامه را از نمونهٔ مشابه در زبانی با حفاظت کمتر امن‌تر کنند. [تجربهٔ تیم Android در Google](https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html) مثالی از این تفاوت است.
 
-### Ownership as a Discipline for Memory Safety
+### نقش ownership در memory safety { #ownership-as-a-discipline-for-memory-safety }
 
-Since safety is the absence of undefined behavior, and since ownership is about safety, then we need to understand ownership in terms of the undefined behaviors it prevents. The Rust Reference maintains a large list of ["Behavior considered undefined"](https://doc.rust-lang.org/reference/behavior-considered-undefined.html). For now, we will focus on one category: operations on memory.
+برای فهمیدن ownership باید ببینیم جلو کدام شکل‌های undefined behavior را می‌گیرد. [فهرست رفتارهای تعریف‌نشده در Rust Reference](https://doc.rust-lang.org/reference/behavior-considered-undefined.html) مفصل است. فعلاً فقط روی عملیات مربوط به حافظه تمرکز می‌کنیم.
 
-Memory is the space where data is stored during the execution of a program. There are many ways to think about memory:
+حافظه جایی است که داده در طول اجرای برنامه نگه داشته می‌شود. می‌شود از چند زاویه به حافظه نگاه کرد.
 
-- If you are unfamiliar with systems programming, you might think of memory at a high level like "memory is the RAM in my computer" or "memory is the thing that runs out if I load too much data".
-- If you are familiar with systems programming, you might think of memory at a low level like "memory is an array of bytes" or "memory is the pointers I get back from `malloc`".
+- اگر با systems programming آشنا نیستید، شاید حافظه را همان RAM کامپیوتر بدانید یا چیزی که با بار کردن دادهٔ زیاد پر می‌شود.
+- اگر با systems programming کار کرده‌اید، شاید حافظه را یک array از byteها یا مجموعه‌ای از pointerها ببینید که مثلاً از `malloc` می‌گیرید.
 
-Both of these memory models are _valid_, but they are not _useful_ ways to think about how Rust works. The high-level model is too abstract to explain how Rust works. You will need to understand the concept of a pointer, for instance. The low-level model is too concrete to explain how Rust works. Rust does not allow you to interpret memory as an array of bytes, for instance.
+هر دو دیدگاه درست‌اند، ولی برای توضیح Rust حد مناسب جزئیات را ندارند. دیدگاه اول چیزی مثل pointer را توضیح نمی‌دهد. دیدگاه دوم جزئی‌تر از مدل Rust است. مثلاً Rust اجازه نمی‌دهد همهٔ حافظه را یک array از byteها در نظر بگیرید.
 
-Rust provides a particular way to think about memory. Ownership is a discipline for safely using memory within that way of thinking. The rest of this chapter will explain the Rust model of memory.
+Rust مدل مشخصی برای فکر کردن به حافظه دارد. ownership قواعد استفادهٔ امن از حافظه در این مدل را تعیین می‌کند. در ادامه با این مدل آشنا می‌شویم.
 
-### Variables Live in the Stack
+### نگهداری variableها روی stack { #variables-live-in-the-stack }
 
-Here's a program like the one you saw in Section 3.3 that defines a number `n` and calls a function `plus_one` on `n`. Beneath the program is a new kind of diagram. This diagram visualizes the contents of memory during the program's execution at the three marked points.
+برنامه‌ای شبیه نمونهٔ بخش ۳.۳ داریم که عدد `n` را تعریف می‌کند و `plus_one` را با آن فراخوانی می‌کند. نمودار زیر برنامه نشان می‌دهد در سه نقطهٔ مشخص‌شده، حافظه چه وضعیتی دارد.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -125,17 +125,17 @@ fn plus_one(x: i32) -> i32 {
 }
 ```
 
-Variables live in **frames**. A frame is a mapping from variables to values within a single scope, such as a function. For example:
+هر variable در یک **frame** قرار دارد. frame نشان می‌دهد در یک scope، مثل بدنهٔ یک function، چه variableهایی داریم و مقدار هر کدام چیست.
 
-- The frame for `main` at location L1 holds `n = 5`.
-- The frame for `plus_one` at L2 holds `x = 5`.
-- The frame for `main` at location L3 holds `n = 5; y = 6`.
+- در نقطهٔ L1، frame مربوط به `main` مقدار `n = 5` را دارد.
+- در نقطهٔ L2، frame مربوط به `plus_one` مقدار `x = 5` را دارد.
+- در نقطهٔ L3، frame مربوط به `main` مقدارهای `n = 5; y = 6` را دارد.
 
-Frames are organized into a **stack** of currently-called-functions. For example, at L2 the frame for `main` sits above the frame for the called function `plus_one`. After a function returns, Rust deallocates the function's frame. (Deallocation is also called **freeing** or **dropping**, and we use those terms interchangeably.) This sequence of frames is called a stack because the most recent frame added is always the next frame freed.
+frameهای functionهایی که فراخوانی شده‌اند و هنوز برنگشته‌اند در یک **stack** قرار می‌گیرند. مثلاً در L2، در نمودار، frame مربوط به `main` بالای frame مربوط به `plus_one` دیده می‌شود. بعد از اینکه یک function برمی‌گردد، Rust حافظهٔ frame آن را آزاد می‌کند. برای این کار اصطلاح‌های **deallocation**، **freeing** و **dropping** را در این بخش به یک معنی به کار می‌بریم. به این ساختار stack می‌گوییم، چون آخرین frame اضافه‌شده، اولین frameی است که آزاد می‌شود.
 
-> _Note:_ this memory model does not fully describe how Rust actually works! As we saw earlier with the assembly code, the Rust compiler might put `n` or `x` into a register rather than a stack frame. But that distinction is an implementation detail. It shouldn't change your understanding of safety in Rust, so we can focus on the simpler case of frame-only variables.
+> **نکته** این مدل همهٔ جزئیات اجرای Rust را نشان نمی‌دهد. همان‌طور که در کد assembly دیدید، compiler ممکن است `n` یا `x` را در register بگذارد. این جزئیات پیاده‌سازی روی فهم قواعد ایمنی اثر نمی‌گذارند، پس فعلاً فرض می‌کنیم variableها در frame هستند.
 
-When an expression reads a variable, the variable's value is copied from its slot in the stack frame. For example, if we run this program:
+وقتی یک expression مقدار یک variable را می‌خواند، مقدار از جای آن در frame روی stack کپی می‌شود. این برنامه را در نظر بگیرید.
 
 ```aquascope,interpreter,horizontal
 #fn main() {
@@ -145,11 +145,11 @@ b += 1;`[]`
 #}
 ```
 
-The value of `a` is copied into `b`, and `a` is left unchanged, even after changing `b`.
+مقدار `a` در `b` کپی می‌شود. اگر بعداً `b` را تغییر دهید، مقدار `a` همان قبلی می‌ماند.
 
-### Boxes Live in the Heap
+### نگهداری داده‌های Box روی heap { #boxes-live-in-the-heap }
 
-However, copying data can take up a lot of memory. For example, here's a slightly different program. This program copies an array with 1 million elements:
+کپی کردن داده گاهی حافظهٔ زیادی می‌خواهد. نسخهٔ بعدی برنامه یک array با یک میلیون عضو را کپی می‌کند.
 
 ```aquascope,interpreter
 #fn main() {
@@ -158,9 +158,9 @@ let b = a;`[]`
 #}
 ```
 
-Observe that copying `a` into `b` causes the `main` frame to contain 2 million elements. 
+با کپی `a` در `b`، frame مربوط به `main` دو میلیون عضو دارد.
 
-To transfer access to data without copying it, Rust uses **pointers**. A pointer is a value that describes a location in memory. The value that a pointer points-to is called its **pointee.** One common way to make a pointer is to allocate memory in the **heap**.  The heap is a separate region of memory where data can live indefinitely. Heap data is not tied to a specific stack frame. Rust provides a construct called [`Box`](https://doc.rust-lang.org/std/boxed/index.html) for putting data on the heap. For example, we can wrap the million-element array in `Box::new` like this:
+Rust برای انتقال دسترسی به داده، بدون کپی کردن خود داده، از **pointer** استفاده می‌کند. pointer مقداری است که یک جای حافظه را مشخص می‌کند. به داده‌ای که pointer به آن اشاره می‌کند **pointee** می‌گوییم. یکی از راه‌های به‌دست آوردن pointer، تخصیص حافظه روی **heap** است. heap بخشی جدا از حافظه است که مدت ماندن داده در آن به یک frame مشخص روی stack وابسته نیست. Rust برای گذاشتن داده روی heap نوع [`Box`](https://doc.rust-lang.org/std/boxed/index.html) را دارد. مثلاً می‌توانیم array یک‌میلیون‌عضوی را با `Box::new` بسازیم.
 
 ```aquascope,interpreter
 #fn main() {
@@ -169,15 +169,15 @@ let b = a;`[]`
 #}
 ```
 
-Observe that now, there is only ever a single array at a time. At L1, the value of `a` is a pointer (represented by dot with an arrow) to the array inside the heap. The statement `let b = a` copies the pointer from `a` into `b`, but the pointed-to data is not copied. Note that `a` is now grayed out because it has been *moved* &mdash; we will see what that means in a moment.
+این بار در هر لحظه فقط یک array داریم. در L1، مقدار `a` یک pointer به array روی heap است. نمودار آن را با یک نقطه و پیکان نشان می‌دهد. دستور `let b = a`، pointer را از `a` در `b` کپی می‌کند و خود داده سر جایش می‌ماند. حالا `a` خاکستری شده، چون روی آن _move_ انجام شده است. کمی جلوتر معنی‌اش را می‌بینیم.
 
 {{#quiz ../quizzes/ch04-01-ownership-sec1-stackheap.toml}}
 
-### Rust Does Not Permit Manual Memory Management
+### مدیریت حافظه در Rust { #rust-does-not-permit-manual-memory-management }
 
-Memory management is the process of allocating memory and deallocating memory. In other words, it's the process of finding unused memory and later returning that memory when it is no longer used. Stack frames are automatically managed by Rust. When a function is called, Rust allocates a stack frame for the called function. When the call ends, Rust deallocates the stack frame.
+مدیریت حافظه یعنی پیدا کردن حافظهٔ آزاد برای استفاده و آزاد کردن آن وقتی دیگر لازم نیست. Rust خودش frameهای روی stack را مدیریت می‌کند. هنگام فراخوانی، برای function یک frame می‌سازد و در پایان فراخوانی آن را آزاد می‌کند.
 
-As we saw above, heap data is allocated when calling `Box::new(..)`. But when is heap data deallocated? Imagine that Rust had a `free()` function that frees a heap allocation. Imagine that Rust let a programmer call `free` whenever they wanted. This kind of "manual" memory management easily leads to bugs. For example, we could read a pointer to freed memory:
+دیدیم که با فراخوانی `Box::new(..)` حافظه روی heap تخصیص پیدا می‌کند. چه زمانی حافظهٔ heap آزاد می‌شود؟ فرض کنید Rust یک function به نام `free()` داشت که می‌توانستید با آن هر وقت خواستید حافظهٔ heap را آزاد کنید. این شیوهٔ مدیریت دستی به‌راحتی باعث bug می‌شود. مثلاً شاید بعد از آزاد کردن حافظه، دوباره از pointer به همان حافظه داده بخوانید.
 
 ```aquascope,interpreter,shouldFail
 #fn free<T>(_t: T) {}
@@ -188,21 +188,21 @@ assert!(b[0] == 0);`[]`
 #}
 ```
 
-> *Note:* you may wonder how we are executing this Rust program that doesn't compile. We use [special tools](https://github.com/cognitive-engineering-lab/aquascope) to simulate Rust as if the borrow checker were disabled, for educational purposes. That way we can answer what-if questions, like: what if Rust let this unsafe program compile?
+> **نکته** شاید بپرسید چطور نمونه‌ای را اجرا می‌کنیم که compile نمی‌شود. برای آموزش از [ابزارهای خاص](https://github.com/cognitive-engineering-lab/aquascope) استفاده می‌کنیم تا برنامه را طوری شبیه‌سازی کنیم که انگار borrow checker غیرفعال است. به‌این‌ترتیب می‌بینیم اگر Rust اجازهٔ compile این برنامه را می‌داد چه اتفاقی می‌افتاد.
 
-Here, we allocate an array on the heap. Then we call `free(b)`, which deallocates the heap memory of `b`. Therefore the value of `b` is a pointer to invalid memory, which we represent as the "⦻" icon. No undefined behavior has happened yet! The program is still safe at L2. It's not necessarily a problem to have an invalid pointer.
+اینجا یک array روی heap می‌سازیم. بعد `free(b)` حافظهٔ heap مربوط به `b` را آزاد می‌کند. از این لحظه `b` یک pointer به حافظهٔ نامعتبر است که با علامت «⦻» نشان می‌دهیم. در L2 هنوز undefined behavior رخ نداده است. داشتن pointer نامعتبر به‌خودی‌خود لزوماً مشکلی ایجاد نمی‌کند.
 
-The undefined behavior happens when we try to *use* the pointer by reading `b[0]`. That would attempt to access invalid memory, which could cause the program to crash. Or worse, it could not crash and return arbitrary data. Therefore this program is **unsafe**.
+undefined behavior وقتی رخ می‌دهد که با خواندن `b[0]` از این pointer _استفاده_ کنیم. برنامه تلاش می‌کند از حافظهٔ نامعتبر بخواند. ممکن است متوقف شود یا، بدتر، به اجرا ادامه دهد و داده‌ای دلخواه برگرداند. برای همین برنامه **ناامن** است.
 
-Rust does not allow programs to manually deallocate memory. That policy avoids the kinds of undefined behaviors shown above.
+Rust اجازه نمی‌دهد برنامه در حالت عادی حافظه را به‌صورت دستی آزاد کند. این قاعده جلوی نوع خطایی را که همین‌جا دیدیم می‌گیرد.
 
-### A Box's Owner Manages Deallocation
+### نقش owner در آزاد کردن حافظهٔ Box { #a-boxs-owner-manages-deallocation }
 
-Instead, Rust _automatically_ frees a box's heap memory. Here is an _almost_ correct description of Rust's policy for freeing boxes:
+در Rust، حافظهٔ Box روی heap به‌طور خودکار آزاد می‌شود. برای شروع، این قاعدهٔ اولیه را در نظر بگیرید.
 
-> **Box deallocation principle (almost correct):** If a variable is bound to a box, when Rust deallocates the variable's frame, then Rust deallocates the box's heap memory.
+> **قاعدهٔ اولیهٔ آزادسازی Box:** اگر یک variable به یک Box وصل باشد، وقتی Rust حافظهٔ frame آن variable را آزاد می‌کند، حافظهٔ Box روی heap هم آزاد می‌شود.
 
-For example, let's trace through a program that allocates and frees a box:
+بیایید اجرای برنامه‌ای را دنبال کنیم که یک Box می‌سازد و بعد آن را آزاد می‌کند.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -215,9 +215,9 @@ fn make_and_drop() {
 }
 ```
 
-At L1, before calling `make_and_drop`, the state of memory is just the stack frame for `main`. Then at L2, while calling `make_and_drop`, `a_box` points to `5` on the heap. Once `make_and_drop` is finished, Rust deallocates its stack frame. `make_and_drop` contains the variable `a_box`, so Rust also deallocates the heap data in `a_box`. Therefore the heap is empty at L3.
+در L1، قبل از فراخوانی `make_and_drop`، فقط frame مربوط به `main` روی stack قرار دارد. در L2، هنگام اجرای `make_and_drop`، مقدار `a_box` به `5` روی heap اشاره می‌کند. وقتی `make_and_drop` تمام می‌شود، Rust حافظهٔ frame آن را آزاد می‌کند. `a_box` در همان frame است، پس داده‌ای هم که روی heap دارد آزاد می‌شود. به همین دلیل heap در L3 خالی است.
 
-The box's heap memory has been successfully managed. But what if we abused this system? Returning to our earlier example, what happens when we bind two variables to a box?
+این بار حافظه به‌درستی آزاد شد. اما اگر، مثل مثال قبلی، دو variable را به یک Box وصل کنیم چه می‌شود؟
 
 ```rust,ignore
 # fn main() {
@@ -226,18 +226,17 @@ let b = a;
 # }
 ```
 
-The boxed array has now been bound to both `a` and `b`. By our "almost correct" principle, Rust would try to free the box's heap memory *twice* on behalf of both variables. That's undefined behavior too!
+حالا `a` و `b` هر دو به array داخل Box اشاره می‌کنند. طبق قاعدهٔ اولیه، Rust باید یک بار برای هر variable حافظهٔ همان Box را آزاد کند. در نتیجه حافظهٔ یکسان دوبار آزاد می‌شود، که خودش undefined behavior است.
 
-To avoid this situation, we finally arrive at ownership. When `a` is bound to `Box::new([0; 1_000_000])`, we say that `a` **owns** the box. The statement `let b = a` **moves** ownership of the box from `a` to `b`. Given these concepts, Rust's policy for freeing boxes is more accurately described as:
+اینجاست که ownership به کار می‌آید. وقتی `a` به `Box::new([0; 1_000_000])` وصل می‌شود، می‌گوییم `a`، **owner** یا مسئول آن Box است. `let b = a` این مسئولیت را از `a` به `b` منتقل می‌کند. به این انتقال **move** می‌گوییم. حالا می‌توانیم قاعده را دقیق‌تر بنویسیم.
 
-> **Box deallocation principle (fully correct):** If a variable owns a box, when Rust deallocates the variable's frame, then Rust deallocates the box's heap memory.
+> **قاعدهٔ دقیق آزادسازی Box:** اگر یک variable، owner یک Box باشد، Rust هنگام آزاد کردن frame آن variable حافظهٔ Box روی heap را هم آزاد می‌کند.
 
-In the example above, `b` owns the boxed array. Therefore when the scope ends, Rust deallocates the box only once on behalf of `b`, not `a`.
+در مثال بالا، `b`، owner آرایهٔ داخل Box است. در پایان scope، Rust فقط یک بار به‌خاطر `b` حافظهٔ Box را آزاد می‌کند. `a` دیگر مسئول آن نیست.
 
+### استفادهٔ collectionها از حافظهٔ heap { #collections-use-boxes }
 
-### Collections Use Boxes
-
-Boxes are used by Rust data structures[^boxed-data-structures] like [`Vec`](https://doc.rust-lang.org/std/vec/struct.Vec.html), [`String`](https://doc.rust-lang.org/std/string/struct.String.html), and [`HashMap`](https://doc.rust-lang.org/std/collections/struct.HashMap.html) to hold a variable number of elements. For example, here's a program that creates, moves, and mutates a string:
+ساختارهای دادهٔ Rust مثل [`Vec`](https://doc.rust-lang.org/std/vec/struct.Vec.html)، [`String`](https://doc.rust-lang.org/std/string/struct.String.html) و [`HashMap`](https://doc.rust-lang.org/std/collections/struct.HashMap.html) برای نگه‌داری تعداد متغیری از عضوها از حافظه‌ای مثل Box استفاده می‌کنند.[^boxed-data-structures] این برنامه یک string می‌سازد، روی آن move انجام می‌دهد و مقدارش را تغییر می‌دهد.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -252,17 +251,16 @@ fn add_suffix(mut name: String) -> String {
 }
 ```
 
-This program is more involved, so make sure you follow each step:
+مثال کمی طولانی‌تر است. بیایید هر مرحله را جدا ببینیم.
 
-1. At L1, the string "Ferris" has been allocated on the heap. It is owned by `first`.
-2. At L2, the function `add_suffix(first)` has been called. This moves ownership of the string from `first` to `name`. The string data is not copied, but the pointer to the data is copied.
-3. At L3, the function `name.push_str(" Jr.")` resizes the string's heap allocation. This does three things. First, it creates a new larger allocation. Second, it writes "Ferris Jr." into the new allocation. Third, it frees the original heap memory. `first` now points to deallocated memory.
-4. At L4, the frame for `add_suffix` is gone. This function returned `name`, transferring ownership of the string to `full`.
+1. در L1، متن «Ferris» روی heap قرار دارد و `first`، owner آن است.
+2. در L2، با فراخوانی `add_suffix(first)`، ownership از `first` به `name` منتقل می‌شود. فقط pointer کپی می‌شود. خود string کپی نمی‌شود.
+3. در L3، فراخوانی `name.push_str(" Jr.")` فضای string روی heap را بزرگ‌تر می‌کند. اول حافظهٔ بزرگ‌تری می‌گیرد، بعد «Ferris Jr.» را آنجا می‌نویسد و در آخر حافظهٔ قبلی را آزاد می‌کند. حالا `first` به حافظه‌ای اشاره می‌کند که آزاد شده است.
+4. در L4، frame مربوط به `add_suffix` آزاد شده است. این function مقدار `name` را برگرداند و ownership مربوط به string را به `full` منتقل کرد.
 
+### استفاده از variable بعد از move { #variables-cannot-be-used-after-being-moved }
 
-### Variables Cannot Be Used After Being Moved
-
-The string program helps illustrate a key safety principle for ownership. Imagine that `first` was used in `main` after calling `add_suffix`. We can simulate such a program and see the undefined behavior that results:
+مثال string یکی از قواعد مهم ownership را نشان می‌دهد. فرض کنید بعد از فراخوانی `add_suffix` دوباره در `main` از `first` استفاده کنیم. با شبیه‌سازی می‌توانیم undefined behavior حاصل از این کار را ببینیم.
 
 ```aquascope,interpreter,shouldFail
 fn main() {
@@ -277,9 +275,9 @@ fn add_suffix(mut name: String) -> String {
 }
 ```
 
-`first` points to deallocated memory after calling `add_suffix`. Reading `first` in `println!` would therefore be a violation of memory safety (undefined behavior). Remember: it's not a problem that `first` points to deallocated memory. It's a problem that we tried to *use* `first` after it became invalid.
+بعد از فراخوانی `add_suffix`، مقدار `first` به حافظهٔ آزادشده اشاره می‌کند. خواندن آن در `println!`، memory safety را نقض می‌کند و undefined behavior است. مشکل از لحظه‌ای شروع می‌شود که از `first` بعد از نامعتبر شدن استفاده می‌کنیم.
 
-Thankfully, Rust will refuse to compile this program, giving the following error:
+Rust اجازه نمی‌دهد برنامه compile شود و این خطا را نشان می‌دهد.
 
 ```text
 error[E0382]: borrow of moved value: `first`
@@ -293,17 +291,17 @@ error[E0382]: borrow of moved value: `first`
   |                                   ^^^^^ value borrowed here after move
 ```
 
-Let's walk through the steps of this error. Rust says that `first` is moved when we called `add_suffix(first)` on line 3. The error clarifies that `first` is moved because it has type `String`, which does not implement `Copy`. We will discuss `Copy` soon &mdash; in brief, you would not get this error if you used an `i32` instead of `String`. Finally, the error says that we use `first` after being moved (it's "borrowed", which we discuss next section).
+Rust می‌گوید هنگام فراخوانی `add_suffix(first)` در خط ۳، روی `first` عمل move انجام شده است. علت این است که type آن `String` است و `Copy` را پیاده‌سازی نمی‌کند. به‌زودی دربارهٔ `Copy` می‌خوانیم. فعلاً بدانید اگر به‌جای `String` از `i32` استفاده می‌کردید، این خطا پیش نمی‌آمد. در آخر، پیام خطا می‌گوید برنامه بعد از move دوباره از `first` استفاده کرده است. آنجا اصطلاح borrowing را می‌بینید که در بخش بعد توضیح می‌دهیم.
 
-So if you move a variable, Rust will stop you from using that variable later. More generally, the compiler will enforce this principle:
+وقتی روی یک variable، عمل move انجام دهید، Rust جلو استفادهٔ دوباره از آن را می‌گیرد. قاعدهٔ کلی compiler این است.
 
-> **Moved heap data principle:** if a variable `x` moves ownership of heap data to another variable `y`, then `x` cannot be used after the move.
+> **قاعدهٔ move برای دادهٔ heap:** اگر ownership داده‌ای روی heap از variable به نام `x` به variable به نام `y` منتقل شود، بعد از move نمی‌توان از `x` استفاده کرد.
 
-Now you should start to see the relationship between ownership, moves, and safety. Moving ownership of heap data avoids undefined behavior from reading deallocated memory.
+حالا ارتباط ownership، move و safety روشن‌تر است. انتقال ownership کمک می‌کند داده از حافظه‌ای که آزاد شده خوانده نشود.
 
-### Cloning Avoids Moves
+### استفاده از clone به‌جای move { #cloning-avoids-moves }
 
-One way to avoid moving data is to *clone* it using the `.clone()` method. For example, we can fix the safety issue in the previous program with a clone:
+یک راه جلوگیری از move این است که با method به شکل `.clone()` از داده یک _clone_ یا نسخهٔ مستقل بسازیم. مثلاً می‌توانیم مشکل ایمنی برنامهٔ قبل را این‌طور حل کنیم.
 
 ```aquascope,interpreter
 fn main() {
@@ -319,24 +317,24 @@ fn add_suffix(mut name: String) -> String {
 }
 ```
 
-Observe that at L1, `first_clone` did not "shallow" copy the pointer in `first`, but instead "deep" copied the string data into a new heap allocation. Therefore at L2, while `first_clone` has been moved and invalidated by `add_suffix`, the original `first` variable is unchanged. It is safe to continue using `first`.
+در L1، برنامه فقط pointer موجود در `first` را کپی نمی‌کند. به این کار shallow copy می‌گوییم. اینجا `first_clone` یک deep copy از خود string در حافظهٔ تازه روی heap دارد. در L2، فراخوانی `add_suffix` باعث move و نامعتبر شدن `first_clone` شده است، اما `first` همچنان معتبر است و می‌توانیم از آن استفاده کنیم.
 
 {{#quiz ../quizzes/ch04-01-ownership-sec2-moves.toml}}
 
-### Summary
+### جمع‌بندی { #summary }
 
-Ownership is primarily a discipline of heap management:[^pointer-management]
+ownership در درجهٔ اول مجموعه‌ای از قواعد مدیریت heap است.[^pointer-management]
 
-- All heap data must be owned by exactly one variable.
-- Rust deallocates heap data once its owner goes out of scope.
-- Ownership can be transferred by moves, which happen on assignments and function calls.
-- Heap data can only be accessed through its current owner, not a previous owner.
+- هر داده روی heap دقیقاً یک owner دارد.
+- وقتی owner از scope بیرون می‌رود، Rust حافظهٔ آن داده را آزاد می‌کند.
+- ownership با move منتقل می‌شود. assignment و فراخوانی function می‌توانند باعث move شوند.
+- برای دسترسی به دادهٔ heap باید از owner فعلی آن استفاده کنیم.
 
-We have emphasized not just _how_ Rust's safeguards work, but _why_ they avoid undefined behavior. When you get an error message from the Rust compiler, it's easy to get frustrated if you don't understand why Rust is complaining. These conceptual foundations should help you with interpreting Rust's error messages.  They should also help you design more Rustic APIs.
+تا اینجا دیدیم حفاظت‌های Rust چطور کار می‌کنند و چرا جلو undefined behavior را می‌گیرند. اگر پیام compiler دلیل یک خطا را برایتان روشن نکند، ممکن است کلافه‌کننده باشد. فهم این قواعد کمک می‌کند خطاها را بهتر بخوانید و APIهایی بسازید که با شیوهٔ کار Rust سازگارترند.
 
-[^boxed-data-structures]: These data structures don't use the literal `Box` type. For example, `String` is implemented with `Vec`, and `Vec` is implemented with [`RawVec`](https://doc.rust-lang.org/nomicon/vec/vec-raw.html) rather than `Box`. But types like `RawVec` are still box-like: they own memory in the heap.
+[^boxed-data-structures]: این ساختارهای داده مستقیماً از type به نام `Box` استفاده نمی‌کنند. مثلاً `String` با `Vec` پیاده‌سازی شده است و `Vec` از [`RawVec`](https://doc.rust-lang.org/nomicon/vec/vec-raw.html) استفاده می‌کند. با این حال، `RawVec` مثل `Box`، owner بخشی از حافظهٔ heap است.
 
-[^pointer-management]: In another sense, ownership is a discipline of *pointer* management. But we haven't described yet about how to create pointers to anywhere other than the heap. We'll get there in the next section.
+[^pointer-management]: از زاویه‌ای دیگر، ownership مجموعه‌ای از قواعد مدیریت _pointer_ است. در این مرحله فقط دیدیم چطور به heap اشاره کنیم. در بخش بعد به راه‌های دیگر اشاره به داده در حافظه می‌رسیم.
 
 [`NameError`]: https://docs.python.org/3/library/exceptions.html#NameError
 [`ReferenceError`]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ReferenceError

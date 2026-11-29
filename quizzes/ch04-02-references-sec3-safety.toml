@@ -1,108 +1,29 @@
 [[questions]]
 id = "5080616f-6f4c-43f7-aa3a-8b23f2798937"
 type = "Tracing"
-prompt.program = """
-fn incr(n: &mut i32) {
-  *n += 1;
-}
-
-fn main() {
-  let mut n = 1;
-  incr(&n);
-  println!("{n}");
-}
-"""
+prompt.program = "fn incr(n: &mut i32) {\n  *n += 1;\n}\n\nfn main() {\n  let mut n = 1;\n  incr(&n);\n  println!(\"{n}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 7
-context = """
-Although `n` is marked as `mut`, the reference to `n` must also be marked as `mut`. 
-So a valid version of this program would say `incr(&mut n)`.
-"""
-
+context = "با اینکه `n` با `mut` تعریف شده است، reference به `n` هم باید mutable باشد. شکل درستِ فراخوانی `incr(&mut n)` است."
 
 [[questions]]
 id = "e9846c5d-1254-4420-9986-dae4af86b9af"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let mut s = String::from("hello");
-  let s2 = &s;
-  let s3 = &mut s;
-  s3.push_str(" world");
-  println!("{s2}");
-}
-"""
+prompt.program = "fn main() {\n  let mut s = String::from(\"hello\");\n  let s2 = &s;\n  let s3 = &mut s;\n  s3.push_str(\" world\");\n  println!(\"{s2}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 6
-context = """
-It is illegal to use a mutable reference to a value (`s3`) while an immutable reference 
-is live (`s2`).
-"""
+context = "تا وقتی immutable reference به نام `s2` در استفاده است، اجازه نداریم از mutable reference به نام `s3` برای همان مقدار استفاده کنیم."
 
 [[questions]]
 id = "80f6bcd6-b74a-4da3-a014-d423c82ce405"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider this Rust function that pushes a number onto the end of a vector, and then removes and returns the number from the front of the vector:
-
-```
-fn give_and_take(v: &Vec<i32>, n: i32) -> i32 {
-    v.push(n);
-    v.remove(0)
-}
-```
-
-Normally, if you try to compile this function, the compiler returns the following error:
-
-```text
-error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference
- --> test.rs:2:5
-  |
-1 | fn give_and_take(v: &Vec<i32>, n: i32) -> i32 {
-  |                     --------- help: consider changing this to be a mutable reference: `&mut Vec<i32>`
-2 |     v.push(n);
-  |     ^^^^^^^^^ `v` is a `&` reference, so the data it refers to cannot be borrowed as mutable
-```
-
-Assume that the compiler did NOT reject this function. Select each (if any) of the following programs that could
-possibly cause undefined behavior if executed. If none of these programs could cause undefined behavior, 
-then check "None of these programs" .
-"""
-answer.answer = [
-"""
-```
-let v = vec![1, 2, 3];
-let n = &v[0];
-give_and_take(&v, 4);
-println!("{}", n);
-```
-""",
-]
+prompt.prompt = "این function عددی به انتهای vector اضافه می‌کند و عدد اول را برمی‌دارد و برمی‌گرداند.\n\n```\nfn give_and_take(v: &Vec<i32>, n: i32) -> i32 {\n    v.push(n);\n    v.remove(0)\n}\n```\n\ncompiler خطای زیر را می‌دهد.\n\n```text\nerror[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference\n --> test.rs:2:5\n  |\n1 | fn give_and_take(v: &Vec<i32>, n: i32) -> i32 {\n  |                     --------- help: consider changing this to be a mutable reference: `&mut Vec<i32>`\n2 |     v.push(n);\n  |     ^^^^^^^^^ `v` is a `&` reference, so the data it refers to cannot be borrowed as mutable\n```\n\nفرض کنید compiler این function را قبول می‌کرد. کدام برنامه‌های زیر اگر اجرا می‌شدند ممکن بود undefined behavior داشته باشند؟ اگر هیچ‌کدام، گزینهٔ آخر را بزنید."
 prompt.distractors = [
-"""
-```
-let v = vec![1, 2, 3];
-let v2 = &v;
-give_and_take(&v, 4);
-println!("{}", v2[0]);
-```
-""",
-"""
-```
-let v = vec![1, 2, 3];
-let n = &v[0];
-let k = give_and_take(&v, 4);
-println!("{}", k);
-```
-""",
-"None of these programs"
+  "```\nlet v = vec![1, 2, 3];\nlet v2 = &v;\ngive_and_take(&v, 4);\nprintln!(\"{}\", v2[0]);\n```",
+  "```\nlet v = vec![1, 2, 3];\nlet n = &v[0];\nlet k = give_and_take(&v, 4);\nprintln!(\"{}\", k);\n```",
+  "هیچ‌کدام از این برنامه‌ها"
 ]
-context = """
-As we saw earlier in the section, `v.push(n)` can cause `v` to reallocate its internal contents, invalidating any references to the elements of `v` on the heap.
-Therefore calling `give_and_take(&v, 4)` will cause previously-created element references to point to invalid memory. The two programs that bind `let n = &v[0]`
-before `give_and_take` are candidates for undefined behavior. `let v2 = &v` is not a candidate because a reference to the container `v` is not actually invalidated 
-by mutating `v`.
-
-The program that does `println!("{}", n)` will cause undefined behavior by reading the invalid memory. The program that does `println!("{}", k)` will not cause undefined
-behavior, because it does not use the invalidated reference.
-"""
+answer.answer = [
+  "```\nlet v = vec![1, 2, 3];\nlet n = &v[0];\ngive_and_take(&v, 4);\nprintln!(\"{}\", n);\n```\n"
+]
+context = "`v.push(n)` ممکن است محتوای `v` را به حافظهٔ تازه منتقل و referenceهای قبلی به عضوهایش را نامعتبر کند. پس بعد از `give_and_take(&v, 4)`، referenceهایی که از قبل به عضوها داشتیم ممکن است به حافظهٔ نامعتبر اشاره کنند. دو برنامه‌ای که پیش از فراخوانی `let n = &v[0]` دارند، باید بررسی شوند. `let v2 = &v` به خود ظرف اشاره می‌کند و با تغییر عضوهای `v` نامعتبر نمی‌شود. `println!(\"{}\", n)` از reference نامعتبر می‌خواند، ولی `println!(\"{}\", k)` از آن استفاده نمی‌کند."

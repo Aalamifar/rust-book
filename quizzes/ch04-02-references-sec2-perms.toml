@@ -1,88 +1,32 @@
 [[questions]]
 id = "2e273ac2-6f06-4c19-a831-1d44eed89323"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider the permissions in the following program:
-
-```aquascope,permissions,stepper
-#fn main() {
-let mut s = String::from("Hello");
-let t = &mut s;
-/* here */
-t.push_str(" world");
-println!("{}", s);
-#}
-```
-
-At the point marked `/* here */`, what are the permissions on the path `s`? Select each permission below, or select "no permissions" 
-if the path has no permissions.
-"""
-answer.answer = ["No permissions"]
+prompt.prompt = "permissionهای این برنامه را در نظر بگیرید.\n\n```aquascope,permissions,stepper\n#fn main() {\nlet mut s = String::from(\"Hello\");\nlet t = &mut s;\n/* here */\nt.push_str(\" world\");\nprintln!(\"{}\", s);\n#}\n```\n\nدر نقطهٔ `/* here */` چه permissionهایی روی مسیر `s` داریم؟ همهٔ موارد درست را بزنید. اگر هیچ‌کدام برقرار نیست، «بدون permission» را بزنید."
 prompt.distractors = ["R", "W", "O"]
 prompt.answerIndex = 3
-context = """
-The mutable borrow `t = &mut s` removes all permissions on `s` while `t` is live.
-"""
+answer.answer = ["بدون permission"]
+context = "تا وقتی mutable borrow به شکل `t = &mut s` فعال است، `s` همهٔ permissionهایش را از دست می‌دهد."
 
 [[questions]]
 id = "b431f43e-9a6f-4715-ae88-8896fca6ff3b"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider the permissions in the following program:
-
-```aquascope,permissions,stepper,boundaries
-fn get_first(v: &Vec<String>) -> &String {
-    &v[0]
-}
-
-fn main() {
-    let mut strs = vec![
-        String::from("A"), String::from("B")
-    ];
-    let first = get_first(&strs);
-    if first.len() > 0 {
-        strs.push(String::from("C"));
-    }
-}
-```
-
-Which of the following best explains why `strs` loses and regains write permissions?
-"""
-answer.answer = "`get_first` returns an immutable reference to data within `strs`, so `strs` is not writable while `first` is live"
+prompt.prompt = "permissionهای این برنامه را ببینید.\n\n```aquascope,permissions,stepper,boundaries\nfn get_first(v: &Vec<String>) -> &String {\n    &v[0]\n}\n\nfn main() {\n    let mut strs = vec![\n        String::from(\"A\"), String::from(\"B\")\n    ];\n    let first = get_first(&strs);\n    if first.len() > 0 {\n        strs.push(String::from(\"C\"));\n    }\n}\n```\n\nچرا `strs` اجازهٔ نوشتن را از دست می‌دهد و بعد دوباره به دست می‌آورد؟"
 prompt.distractors = [
-  "`strs` is not writable while the immutable reference `&strs` passed to `get_first` is live",
-  "`strs` does not need write permissions until the `strs.push(..)` operation, so it only regains write permissions at that statement",
-  "Because `first` refers to `strs`, then `strs` can only be mutated within a nested scope like the if-statement"
+  "تا وقتی reference به شکل `&strs` که به `get_first` داده‌ایم در استفاده است، نمی‌توان در `strs` نوشت.",
+  "`strs` تا قبل از `strs.push(..)` به اجازهٔ نوشتن نیاز ندارد، پس درست در همان خط اجازه را پس می‌گیرد.",
+  "چون `first` به `strs` اشاره می‌کند، فقط در scope تودرتویی مانند `if` می‌توان `strs` را تغییر داد."
 ]
-context = """
-When `get_first` is called, Rust recognizes that the returned string `first` could point to data within `strs`, so `strs` loses 
-write permissions. Once the `first` variable is no longer used (after the if-condition), then `strs` regains write permissions.
-"""
+answer.answer = "`get_first` یک immutable reference به دادهٔ داخل `strs` می‌دهد. تا وقتی `first` در استفاده است، نمی‌توان در `strs` نوشت."
+context = "Rust تشخیص می‌دهد که `first` برگشتی از `get_first` ممکن است به دادهٔ درون `strs` اشاره کند. پس اجازهٔ نوشتن از `strs` گرفته می‌شود. وقتی دیگر از `first` استفاده‌ای نمی‌شود، یعنی بعد از شرط `if`، اجازهٔ نوشتن برمی‌گردد."
 
 [[questions]]
 id = "652e596c-7cc9-42e6-a7f8-701879cd9a2b"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider this unsafe program:
-```aquascope,interpreter,shouldFail
-#fn main() {
-let v1 = vec![1, 2, 3];
-let mut v2 = v1;
-v2.push(4);
-println!("{}", v1[0]);`[]`    
-#}
-```
-
-Which of the following best describes the point at which undefined behavior occurs in this program?
-"""
-answer.answer = "`v1[0]` reads `v1`, which points to deallocated memory"
+prompt.prompt = "این برنامهٔ unsafe را در نظر بگیرید.\n\n```aquascope,interpreter,shouldFail\n#fn main() {\nlet v1 = vec![1, 2, 3];\nlet mut v2 = v1;\nv2.push(4);\nprintln!(\"{}\", v1[0]);`[]`    \n#}\n```\n\nundefined behavior دقیقاً در کدام نقطه رخ می‌دهد؟"
 prompt.distractors = [
-  "`v2` owns the vector data on the heap, while `v1` does not",
-  "`v1` has been moved into `v2` on line 2",
-  "`v1` has its pointer invalidated by the `push` on line 3"
+  "`v2` مالک دادهٔ vector روی heap است و `v1` مالک نیست.",
+  "در خط ۲، `v1` به `v2` منتقل شده است.",
+  "`push` در خط ۳ pointer مربوط به `v1` را نامعتبر می‌کند."
 ]
-context = """
-The undefined behavior arises because `v1` is read after being freed. Note that the other three options are correct statements
-about the program, but they do not explain why the undefined behavior actually occurs. For example, if the `println` were deleted,
-then the other three options are still true, but the program no longer has undefined behavior.
-"""
+answer.answer = "`v1[0]` از `v1` می‌خواند، در حالی که به حافظهٔ آزادشده اشاره می‌کند."
+context = "خطا وقتی رخ می‌دهد که بعد از آزاد شدن داده، آن را از طریق `v1` بخوانیم. سه گزینهٔ دیگر هم دربارهٔ برنامه درست‌اند، ولی دلیل رخ دادن undefined behavior نیستند. اگر `println` را برداریم، سه گزاره همچنان درست‌اند و undefined behavior رخ نمی‌دهد."

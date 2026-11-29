@@ -1,6 +1,6 @@
-## References and Borrowing
+## reference و borrowing { #references-and-borrowing }
 
-Ownership, boxes, and moves provide a foundation for safely programming with the heap. However, move-only APIs can be inconvenient to use. For example, say you want to read some strings twice:
+ownership، Box و move به ما کمک می‌کنند با heap امن کار کنیم. اما APIهایی که برای هر استفاده به move نیاز دارند، گاهی دست‌وپاگیرند. مثلاً فرض کنید می‌خواهید چند string را دو بار بخوانید.
 
 ```aquascope,interpreter,shouldFail,horizontal
 fn main() {
@@ -15,7 +15,7 @@ fn greet(g1: String, g2: String) {
 }
 ```
 
-In this example, calling `greet` moves the data from `m1` and `m2` into the parameters of `greet`. Both strings are dropped at the end of `greet`, and therefore cannot be used within `main`. If we try to read them like in the operation `format!(..)`, then that would be undefined behavior. The Rust compiler therefore rejects this program with the same error we saw last section:
+در این نمونه، فراخوانی `greet` دادهٔ `m1` و `m2` را با move به parameterهای `greet` می‌دهد. هر دو string در پایان `greet` با drop آزاد می‌شوند و دیگر نمی‌توانیم در `main` از آن‌ها استفاده کنیم. خواندن دوبارهٔ آن‌ها، مثلاً در `format!(..)`، undefined behavior است. compiler زبان Rust برنامه را با همان خطای بخش قبل رد می‌کند.
 
 ```text
 error[E0382]: borrow of moved value: `m1`
@@ -23,7 +23,7 @@ error[E0382]: borrow of moved value: `m1`
  (...rest of the error...)
 ```
 
-This move behavior is extremely inconvenient. Programs often need to use a string more than once. An alternative `greet` could return ownership of the strings, like this:
+این رفتار move گاهی کار را سخت می‌کند. برنامه‌ها اغلب به یک string بیش از یک بار نیاز دارند. یک راه این است که نسخهٔ دیگری از `greet` بنویسیم که ownership مربوط به stringها را برگرداند.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -39,11 +39,11 @@ fn greet(g1: String, g2: String) -> (String, String) {
 }
 ```
 
-However, this style of program is quite verbose. Rust provides a concise style of reading and writing without moves through references.
+این روش کد را طولانی می‌کند. Rust به کمک reference راه کوتاه‌تری برای خواندن و نوشتن بدون move دارد.
 
-### References Are Non-Owning Pointers
+### دسترسی با reference بدون انتقال ownership { #references-are-non-owning-pointers }
 
-A **reference** is a kind of pointer. Here's an example of a reference that rewrites our `greet` program in a more convenient manner:
+یک **reference** نوعی pointer است که به ما اجازه می‌دهد به یک مقدار دسترسی داشته باشیم، در حالی که owner آن عوض نمی‌شود. در این نسخه از `greet`، استفاده از reference کد را ساده‌تر می‌کند.
 
 ```aquascope,interpreter,horizontal
 fn main() {
@@ -58,21 +58,21 @@ fn greet(g1: &String, g2: &String) { // note the ampersands
 }
 ```
 
-The expression `&m1` uses the ampersand operator to create a reference to (or "borrow") `m1`. The type of the `greet` parameter `g1` is changed to `&String`, meaning "a reference to a `String`".
+expression به شکل `&m1` با operator به نام ampersand یک reference به `m1` می‌سازد. به این کار _borrowing_ می‌گوییم، یعنی دسترسی به مقدار را موقتاً می‌گیریم. type مربوط به parameter به نام `g1` در `greet` حالا `&String` است، یعنی reference به یک `String`.
 
 <!-- At runtime, the references look like this:
 
 <img src="img/experiment/ch04-02-stack1.jpg" class="center" width="350" /> -->
 
-Observe at L2 that there are two steps from `g1` to the string "Hello". `g1` is a reference that points to `m1` on the stack, and `m1` is a String containing a box that points to "Hello" on the heap.
+در L2 برای رسیدن از `g1` به string «Hello» دو قدم داریم. `g1` یک reference به `m1` روی stack است. خود `m1` یک String است و Box داخل آن به «Hello» روی heap اشاره می‌کند.
 
-While `m1` owns the heap data "Hello", `g1` does _not_ own either `m1` or "Hello". Therefore after `greet` ends and the program reaches L3, no heap data has been deallocated. Only the stack frame for `greet` disappears. This fact is consistent with our *Box Deallocation Principle*. Because `g1` did not own "Hello", Rust did not deallocate "Hello" on behalf of `g1`.
+`m1`، owner دادهٔ «Hello» روی heap است. `g1` نه owner خود `m1` است و نه owner «Hello». در پایان `greet`، وقتی به L3 می‌رسیم، هیچ داده‌ای روی heap آزاد نشده و فقط frame مربوط به `greet` از stack برداشته شده است. این همان قاعدهٔ آزادسازی Box است. چون `g1` مسئول «Hello» نبود، Rust حافظهٔ «Hello» را به‌خاطر آن آزاد نکرد.
 
-References are **non-owning pointers**, because they do not own the data they point to.
+به referenceها **non-owning pointer** می‌گوییم، چون ownership داده‌ای را که به آن اشاره می‌کنند ندارند.
 
-### Dereferencing a Pointer Accesses Its Data
+### دسترسی به داده با dereference { #dereferencing-a-pointer-accesses-its-data }
 
-The previous examples using boxes and strings have not shown how Rust "follows" a pointer to its data. For example, the `println!` macro has mysteriously worked for both owned strings of type `String`, and for string references of type `&String`. The underlying mechanism is the **dereference** operator, written with an asterisk (`*`). For example, here's a program that uses dereferences in a few different ways:
+در مثال‌های Box و string هنوز ندیدیم Rust چطور یک pointer را تا داده‌اش دنبال می‌کند. مثلاً macro به نام `println!` هم برای مقدار `String` که ownership دارد کار می‌کرد و هم برای reference از type به نام `&String`. پشت این رفتار operator به نام **dereference** است. با نوشتن ستاره (`*`) به داده‌ای می‌رسیم که pointer به آن اشاره می‌کند. نمونهٔ زیر چند شکل استفاده را نشان می‌دهد.
 
 ```aquascope,interpreter
 # fn main() {
@@ -89,9 +89,9 @@ let c: i32 = *r2;`[]`    // so only one dereference is needed to read it
 # }
 ```
 
-Observe the difference between `r1` pointing to `x` on the stack, and `r2` pointing to the heap value `2`.
+دقت کنید `r1` به `x` روی stack اشاره می‌کند، در حالی که `r2` به مقدار `2` روی heap اشاره دارد.
 
-You probably won't see the dereference operator very often when you read Rust code. Rust implicitly inserts dereferences and references in certain cases, such as calling a method with the dot operator. For example, this program shows two equivalent ways of calling the [`i32::abs`](https://doc.rust-lang.org/std/primitive.i32.html#method.abs) (absolute value) and [`str::len`](https://doc.rust-lang.org/std/primitive.str.html#method.len) (string length) functions:
+در کد Rust معمولاً operator مربوط به dereference را زیاد نمی‌بینید. Rust گاهی خودش reference یا dereference لازم را اضافه می‌کند، مثلاً وقتی با نقطه یک method را فراخوانی می‌کنید. این برنامه دو شیوهٔ هم‌ارز برای فراخوانی [`i32::abs`](https://doc.rust-lang.org/std/primitive.i32.html#method.abs) برای قدر مطلق و [`str::len`](https://doc.rust-lang.org/std/primitive.str.html#method.len) برای طول string نشان می‌دهد.
 
 ```rust,ignore
 # fn main()  {
@@ -112,26 +112,26 @@ assert_eq!(s_len1, s_len2);
 # }
 ```
 
-This example shows implicit conversions in three ways:
-1. The `i32::abs` function expects an input of type `i32`. To call `abs` with a `Box<i32>`, you can explicitly dereference the box like `i32::abs(*x)`. You can also implicitly dereference the box using method-call syntax like `x.abs()`. The dot syntax is syntactic sugar for the function-call syntax.
+در این مثال سه شکل از implicit conversion را می‌بینید.
+1. function به نام `i32::abs` ورودی از type به نام `i32` می‌خواهد. برای فراخوانی آن با `Box<i32>`، می‌توانید Box را صریحاً مثل `i32::abs(*x)` dereference کنید. راه دیگر استفاده از syntax مربوط به method مثل `x.abs()` است، که در آن Rust خودش dereference را اضافه می‌کند. syntax نقطه‌ای شکل ساده‌تر همان فراخوانی function است.
 
-2. This implicit conversion works for multiple layers of pointers. For example, calling `abs` on a reference to a box `r: &Box<i32>` will insert two dereferences.
+2. implicit conversion برای چند لایه pointer هم کار می‌کند. مثلاً فراخوانی `abs` روی reference به یک Box به شکل `r: &Box<i32>`، دو dereference اضافه می‌کند.
 
-3. This conversion also works the opposite direction. The function `str::len` expects a reference `&str`. If you call `len` on an owned `String`, then Rust will insert a single borrowing operator. (In fact, there is a further conversion from `String` to `str`!)
+3. تبدیل در جهت برعکس هم کار می‌کند. `str::len` یک reference از نوع `&str` می‌خواهد. اگر `len` را روی یک `String` فراخوانی کنید که ownership دارد، Rust خودش یک operator برای borrowing اضافه می‌کند. یک تبدیل دیگر هم از `String` به `str` انجام می‌شود.
 
-We will say more about method calls and implicit conversions in later chapters. For now, the important takeaway is that these conversions are happening with method calls and some macros like `println`. We want to unravel all the "magic" of Rust so you can have a clear mental model of how Rust works.
+در فصل‌های بعد دربارهٔ فراخوانی method و implicit conversion بیشتر می‌خوانیم. فعلاً همین‌قدر بدانید که این تبدیل‌ها در فراخوانی method و بعضی macroها، مثل `println`، اتفاق می‌افتند. هدف این است که بدانید Rust واقعاً چه می‌کند و رفتارش برایتان قابل‌پیش‌بینی باشد.
 
 {{#quiz ../quizzes/ch04-02-references-sec1-basics.toml}}
 
-### Rust Avoids Simultaneous Aliasing and Mutation
+### ترکیب aliasing و mutation { #rust-avoids-simultaneous-aliasing-and-mutation }
 
-Pointers are a powerful and dangerous feature because they enable **aliasing**. Aliasing is accessing the same data through different variables. On its own, aliasing is harmless. But combined with **mutation**, we have a recipe for disaster. One variable can "pull the rug out" from another variable in many ways, for example:
+pointerها امکان **aliasing** را فراهم می‌کنند، یعنی چند variable می‌توانند به همان داده دسترسی داشته باشند. خود aliasing مشکلی ایجاد نمی‌کند. همراه شدن آن با **mutation**، یعنی تغییر دادن همان داده، می‌تواند خطرناک باشد. مثلاً یک variable ممکن است این‌طور روی دیگری اثر بگذارد.
 
-- By deallocating the aliased data, leaving the other variable to point to deallocated memory.
-- By mutating the aliased data, invalidating runtime properties expected by the other variable.
-- By _concurrently_ mutating the aliased data, causing a data race with nondeterministic behavior for the other variable.
+- دادهٔ مشترک را آزاد کند و variable دیگر به حافظه‌ای اشاره کند که دیگر معتبر نیست.
+- دادهٔ مشترک را تغییر دهد و شرطی را که variable دیگر در runtime روی آن حساب می‌کند برهم بزند.
+- دادهٔ مشترک را هم‌زمان تغییر دهد و باعث data race شود، طوری که نتیجه برای variable دیگر قابل‌پیش‌بینی نباشد.
 
-As a running example, we are going to look at programs using the vector data structure, [`Vec`]. Unlike arrays which have a fixed length, vectors have a variable length by storing their elements in the heap. For example, [`Vec::push`] adds an element to the end of a vector, like this:
+در مثال‌های بعد با ساختار دادهٔ vector کار می‌کنیم که با [`Vec`] شناخته می‌شود. طول array ثابت است. طول vector می‌تواند تغییر کند، چون عضوهایش روی heap هستند. برای مثال، [`Vec::push`] یک عضو به انتهای vector اضافه می‌کند.
 
 ```aquascope,interpreter,horizontal
 #fn main() {
@@ -140,9 +140,9 @@ v.push(4);`[]`
 #}
 ```
 
-The macro `vec!` creates a vector with the elements between the brackets. The vector `v` has type `Vec<i32>`. The syntax `<i32>` means the elements of the vector have type `i32`.
+macro به نام `vec!` با عضوهای بین کروشه‌ها یک vector می‌سازد. type مربوط به `v`، برابر `Vec<i32>` است. بخش `<i32>` می‌گوید عضوهای vector همگی type به نام `i32` دارند.
 
-One important implementation detail is that `v` allocates a heap array of a certain *capacity*. We can peek into `Vec`'s internals and see this detail for ourselves:
+در پیاده‌سازی `v`، یک array با **capacity** مشخص روی heap تخصیص داده می‌شود. capacity یعنی چند عضو در فضای فعلی جا می‌گیرد. می‌توانیم داخل `Vec` را نگاه کنیم و این مقدار را ببینیم.
 
 ```aquascope,interpreter,horizontal,concreteTypes
 #fn main() {
@@ -150,11 +150,11 @@ let mut v: Vec<i32> = vec![1, 2, 3];`[]`
 #}
 ```
 
-> *Note:* click the binocular icon in the top right of the diagram to toggle this detailed view in any runtime diagram.
+> **نکته** نماد دوربین دوچشمی در بالای نمودار، نمای جزئیات را در نمودار runtime باز و بسته می‌کند.
 
-Notice that the vector has a length (`len`) of 3 and a capacity (`cap`) of 3. The vector is at capacity. So when we do a `push`, the vector has to create a new allocation with larger capacity, copy all the elements over, and deallocate the original heap array. In the diagram above, the array `1 2 3 4` is in a (potentially) different memory location than the original array `1 2 3`.
+طول یا `len` برابر ۳ است و capacity یا `cap` هم ۳ است. فضای فعلی پر است. پس `push` باید روی heap فضای بزرگ‌تری بگیرد، همهٔ عضوها را به آنجا کپی کند و array قبلی را آزاد کند. در نمودار بالا ممکن است array به شکل `1 2 3 4` در جای دیگری از حافظه باشد و با نشانی array قبلی یعنی `1 2 3` فرق کند.
 
-To tie this back to memory safety, let's bring references into the mix. Say we created a reference to a vector's heap data. Then that reference can be invalidated by a push, as simulated below:
+حالا این مثال را به memory safety ربط بدهیم. فرض کنید به دادهٔ یک vector روی heap یک reference گرفته‌ایم. با اجرای push، آن reference می‌تواند نامعتبر شود. شبیه‌سازی زیر این اتفاق را نشان می‌دهد.
 
 ```aquascope,interpreter,shouldFail,horizontal
 #fn main() {
@@ -165,30 +165,29 @@ println!("Third element is {}", *num);`[]`
 #}
 ```
 
-Initially, `v` points to an array with 3 elements on the heap. Then `num` is created as a reference to the third element, as seen at L1. However, the operation `v.push(4)` resizes `v`. The resize will deallocate the previous array and allocate a new, bigger array. In the process, `num` is left pointing to invalid memory. Therefore at L3, dereferencing `*num` reads invalid memory, causing undefined behavior.
+در ابتدا `v` به array سه‌عضوی روی heap اشاره می‌کند. بعد، در L1، یک reference به عضو سوم می‌گیریم و در `num` می‌گذاریم. `v.push(4)` اندازهٔ `v` را عوض می‌کند. با این کار array قبلی آزاد می‌شود و array بزرگ‌تری جایش را می‌گیرد. `num` هنوز به جای قبلی اشاره می‌کند که دیگر معتبر نیست. بنابراین در L3، خواندن از راه `*num` حافظهٔ نامعتبر را می‌خواند و undefined behavior رخ می‌دهد.
 
-In more abstract terms, the issue is that the vector `v` is both aliased (by the reference `num`) and mutated (by the operation `v.push(4)`). So to avoid these kinds of issues, Rust follows a basic principle:
+اگر کلی‌تر نگاه کنیم، مشکل این است که از راه `num` به دادهٔ `v` دسترسی مشترک داریم و در همان زمان `v.push(4)` آن داده را تغییر می‌دهد. Rust برای پرهیز از این مشکل یک قاعدهٔ پایه دارد.
 
-> **Pointer Safety Principle**: data should never be aliased and mutated at the same time.
+> **قاعدهٔ ایمنی pointer:** روی یک داده نباید هم‌زمان aliasing و mutation انجام شود.
 
-Data can be aliased. Data can be mutated. But data cannot be _both_ aliased _and_ mutated. For example, Rust enforces this principle for boxes (owned pointers) by disallowing aliasing. Assigning a box from one variable to another will move ownership, invalidating the previous variable. Owned data can only be accessed through the owner &mdash; no aliases.
+داده می‌تواند alias داشته باشد یا تغییر کند. مشکل زمانی پیش می‌آید که هر دو هم‌زمان روی همان داده اتفاق بیفتند. مثلاً Rust برای Box که ownership دارد اجازهٔ aliasing نمی‌دهد. گذاشتن یک Box در variable دیگر باعث move می‌شود و variable قبلی دیگر معتبر نیست. برای دسترسی به دادهٔ owned فقط می‌شود از owner فعلی استفاده کرد.
 
-However, because references are non-owning pointers, they need different rules than boxes to ensure the *Pointer Safety Principle*. By design, references are meant to temporarily create aliases. In the rest of this section, we will explain the basics of how Rust ensures the safety of references through the **borrow checker.**
+reference خودش owner نیست. بنابراین برای رعایت قاعدهٔ ایمنی pointer به قواعد متفاوتی نیاز دارد. reference عمداً دسترسی موقت دیگری به همان داده ایجاد می‌کند. در ادامه می‌بینیم **borrow checker**، یعنی بخشی از compiler که استفاده از referenceها را بررسی می‌کند، چطور ایمنی آن‌ها را تضمین می‌کند.
 
-### References Change Permissions on Places
+### تغییر permission یک place هنگام borrowing { #references-change-permissions-on-places }
 
-The core idea behind the borrow checker is that variables have three kinds of **permissions** on their data:
+ایدهٔ borrow checker این است که هر variable برای کار با داده‌اش سه نوع **permission** دارد. permission یعنی compiler چه کاری را روی آن داده مجاز می‌داند.
 
-- **Read** (@Perm{read}): data can be copied to another location.
-- **Write** (@Perm{write}): data can be mutated.
-- **Own** (@Perm{own}): data can be moved or dropped.
+- **Read** (@Perm{read}): می‌توان داده را در جای دیگری کپی کرد.
+- **Write** (@Perm{write}): می‌توان داده را تغییر داد.
+- **Own** (@Perm{own}): می‌توان روی داده move یا drop انجام داد.
 
-These permissions don't exist at runtime, only within the compiler. They describe how the compiler "thinks" about your program before the program is executed.
+این permissionها فقط در compiler وجود دارند. نشان می‌دهند compiler چطور برنامه را پیش از اجرا بررسی می‌کند و در runtime چیزی به برنامه اضافه نمی‌کنند.
 
-By default, a variable has read/own permissions (@Perm{read}@Perm{own}) on its data. If a variable is annotated with `let mut`, then it also has the write permission (@Perm{write}). The key idea is
-that **references can temporarily remove these permissions.**
+یک variable به‌طور پیش‌فرض روی داده‌اش permissionهای read و own را دارد (@Perm{read}@Perm{own}). اگر آن را با `let mut` تعریف کنیم، permission مربوط به write را هم می‌گیرد (@Perm{write}). نکتهٔ اصلی این است که **reference می‌تواند این permissionها را موقتاً بگیرد.**
 
-To illustrate this idea, let's look at the permissions on a variation of the program above that is actually safe. The `push` has been moved after the `println!`. The permissions in this program are visualized with a new kind of diagram. The diagram shows the changes in permissions on each line.
+برای دیدن این رفتار، نسخهٔ امن همان برنامه را بررسی می‌کنیم. این بار `push` بعد از `println!` می‌آید. نمودار تازه نشان می‌دهد permissionها در هر خط چطور تغییر می‌کنند.
 
 ```aquascope,permissions,stepper
 #fn main() {
@@ -199,19 +198,19 @@ v.push(4);
 #}
 ```
 
-Let's walk through each line:
+بیایید خط‌به‌خط جلو برویم.
 
-1. After `let mut v = (...)`, the variable `v` has been initialized (indicated by <i class="fa fa-arrow-turn-up"></i>). It gains @Perm[gained]{read}@Perm[gained]{write}@Perm[gained]{own} permissions (the plus sign indicates gain).
-2. After `let num = &v[2]`, the data in `v` has been **borrowed** by `num` (indicated by <i class="fa fa-arrow-right"></i>). Three things happen:
-   - The borrow removes @Perm[lost]{write}@Perm[lost]{own} permissions from `v` (the slash indicates loss). `v` cannot be written or owned, but it can still be read.
-   - The variable `num` has gained @Perm{read}@Perm{own} permissions. `num` is not writable (the missing @Perm{write} permission is shown as a dash <span class="perm write">‒</span>) because it was not marked `let mut`.
-   - The **place** `*num` has gained the @Perm{read} permission.
-3. After `println!(...)`, then `num` is no longer in use, so `v` is no longer borrowed. Therefore:
-   - `v` regains its @Perm{write}@Perm{own} permissions (indicated by <i class="fa fa-rotate-left"></i>).
-   - `num` and `*num` have lost all of their permissions (indicated by <i class="fa fa-arrow-turn-down"></i>).
-4. After `v.push(4)`, then `v` is no longer in use, and it loses all of its permissions.
+1. بعد از `let mut v = (...)`، مقدار اولیهٔ `v` مشخص شده است (<i class="fa fa-arrow-turn-up"></i>). `v` permissionهای @Perm[gained]{read}@Perm[gained]{write}@Perm[gained]{own} را می‌گیرد. علامت جمع یعنی permission اضافه شده است.
+2. بعد از `let num = &v[2]`، از راه `num` به بخشی از دادهٔ `v` **borrowing** کرده‌ایم (<i class="fa fa-arrow-right"></i>). سه تغییر رخ می‌دهد.
+   - `v` permissionهای @Perm[lost]{write}@Perm[lost]{own} را از دست می‌دهد. خط مورب یعنی permission برداشته شده است. هنوز می‌شود `v` را خواند، اما نمی‌شود آن را تغییر داد یا روی آن move یا drop انجام داد.
+   - `num` permissionهای @Perm{read}@Perm{own} را می‌گیرد. برای خود `num` نمی‌شود write کرد، چون با `let mut` تعریف نشده است. خط تیرهٔ <span class="perm write">‒</span> نبودن @Perm{write} را نشان می‌دهد.
+   - place به شکل `*num`، permission مربوط به @Perm{read} را می‌گیرد.
+3. بعد از `println!(...)` دیگر از `num` استفاده نمی‌شود، پس borrowing مربوط به `v` تمام می‌شود.
+   - `v` دوباره permissionهای @Perm{write}@Perm{own} را می‌گیرد (<i class="fa fa-rotate-left"></i>).
+   - `num` و `*num` همهٔ permissionهای خود را از دست می‌دهند (<i class="fa fa-arrow-turn-down"></i>).
+4. بعد از `v.push(4)` دیگر از `v` استفاده نمی‌شود، پس همهٔ permissionهایش برداشته می‌شوند.
 
-Next, let's explore a few nuances of the diagram. First, why do you see both `num` and `*num`? Because accessing data through a reference is not the same as manipulating the reference itself. For example, say we declared a reference to a number with `let mut`:
+حالا دو نکتهٔ نمودار را دقیق‌تر ببینیم. چرا هم `num` را می‌بینید و هم `*num` را؟ چون کار با خود reference با دسترسی به داده از راه آن فرق دارد. مثلاً فرض کنید با `let mut` یک reference به عدد تعریف کرده باشیم.
 
 ```aquascope,permissions,stepper
 #fn main() {
@@ -221,18 +220,17 @@ let mut x_ref = &x;
 #}
 ```
 
-Notice that `x_ref` has the @Perm{write} permission, while `*x_ref` does not. That means we can assign a different reference to the `x_ref` variable (e.g. `x_ref = &y`), but we cannot mutate the data it points to (e.g. `*x_ref += 1`).
+`x_ref`، permission مربوط به @Perm{write} را دارد و `*x_ref` آن را ندارد. پس می‌توانیم یک reference دیگر به `x_ref` بدهیم، مثلاً `x_ref = &y`، اما نمی‌توانیم داده‌ای را که به آن اشاره می‌کند با چیزی مثل `*x_ref += 1` تغییر دهیم.
 
-More generally, permissions are defined on **places** and not just variables. A place is anything you can put on the left-hand side of an assignment. Places include:
+permission فقط برای variable نیست. روی هر **place** تعریف می‌شود. place چیزی است که می‌تواند سمت چپ assignment بیاید.
 
-- Variables, like `a`.
-- Dereferences of places, like `*a`.
-- Array accesses of places, like `a[0]`.
-- Fields of places, like `a.0` for tuples or `a.field` for structs (discussed next chapter).
-- Any combination of the above, like `*((*a)[0].1)`.
+- variableی مثل `a`.
+- dereference یک place، مثل `*a`.
+- دسترسی به عضو array در یک place، مثل `a[0]`.
+- field یک place، مثل `a.0` برای tuple یا `a.field` برای struct که در فصل بعد می‌بینید.
+- ترکیبی از حالت‌های بالا، مثل `*((*a)[0].1)`.
 
-
-Second, why do places lose permissions when they become unused? Because some permissions are mutually exclusive. If you write `num = &v[2]`, then `v` cannot be mutated or dropped while `num` is in use. But that doesn't mean it's invalid to use `num` again. For example, if we add another `println!` to the above program, then `num` simply loses its permissions one line later:
+چرا وقتی دیگر از یک place استفاده نمی‌کنیم، permissionهایش را از دست می‌دهد؟ چون بعضی permissionها را نمی‌توان هم‌زمان داشت. بعد از `num = &v[2]` تا وقتی `num` در استفاده است، نمی‌توانیم `v` را تغییر دهیم یا drop کنیم. می‌توانیم دوباره `num` را به کار ببریم. اگر یک `println!` دیگر به نمونه اضافه کنیم، برداشتن permissionهای `num` فقط یک خط عقب‌تر می‌افتد.
 
 ```aquascope,permissions,stepper
 #fn main() {
@@ -244,14 +242,13 @@ v.push(4);
 #}
 ```
 
-It's only a problem if you attempt to use `num` again *after* mutating `v`. Let's look at this in more detail.
+مشکل زمانی پیش می‌آید که بخواهیم بعد از تغییر `v`، دوباره از `num` استفاده کنیم. حالا این حالت را دقیق‌تر می‌بینیم.
 
+### تشخیص نقض permission با borrow checker { #the-borrow-checker-finds-permission-violations }
 
-### The Borrow Checker Finds Permission Violations
+طبق قاعدهٔ ایمنی pointer، aliasing و mutation نباید هم‌زمان رخ دهند. permissionها کمک می‌کنند تا وقتی از چند مسیر به داده دسترسی داریم، نتوانیم آن را تغییر دهیم. با ساختن reference یا همان borrowing، داده موقتاً فقط خواندنی می‌شود. این وضعیت تا آخرین استفاده از reference ادامه دارد.
 
-Recall the *Pointer Safety Principle*: data should not be aliased and mutated. The goal of these permissions is to ensure that data cannot be mutated if it is aliased. Creating a reference to data ("borrowing" it) causes that data to be temporarily read-only until the reference is no longer in use.
-
-Rust uses these permissions in its **borrow checker**. The borrow checker looks for potentially unsafe operations involving references. Let's return to the unsafe program we saw earlier, where `push` invalidates a reference. This time we'll add another aspect to the permissions diagram:
+Rust در **borrow checker** از این permissionها استفاده می‌کند. این بخش compiler دنبال عملیات احتمالی ناامن با reference می‌گردد. به برنامهٔ قبلی برگردیم که `push` در آن reference را نامعتبر می‌کرد. این بار بخش تازه‌ای از نمودار permission را هم می‌بینیم.
 
 ```aquascope,permissions,boundaries,stepper,shouldFail
 #fn main() {
@@ -262,11 +259,11 @@ println!("Third element is {}", *num);
 #}
 ```
 
-Any time a place is used, Rust expects that place to have certain permissions depending on the operation. For example, the borrow `&v[2]` requires that `v` is readable. Therefore the @Perm{read} permission is shown between the operation `&` and the place `v`. The letter is filled-in because `v` has the read permission at that line.
+هر بار از یک place استفاده می‌کنیم، Rust بسته به نوع عملیات permission مشخصی انتظار دارد. مثلاً برای borrowing به شکل `&v[2]`، باید بتوانیم `v` را بخوانیم. به همین دلیل @Perm{read} بین operator به نام `&` و place به نام `v` دیده می‌شود. حرف توپر است، چون `v` در آن خط permission مربوط به read را دارد.
 
-By contrast, the mutating operation `v.push(4)` requires that `v` is readable and writable. Both @Perm{read} and @Perm{write} are shown. However, `v` does not have write permissions (it is borrowed by `num`). So the letter @Perm[missing]{write} is hollow, indicating that the write permission is *expected* but `v` does not have it.
+در مقابل، `v.push(4)` هم به read نیاز دارد و هم به write. در نمودار، @Perm{read} و @Perm{write} را کنار آن می‌بینید. ولی `num` از `v` borrowing کرده، پس `v` اجازهٔ write ندارد. علامت @Perm[missing]{write} توخالی است. یعنی این عملیات اجازهٔ write می‌خواهد و `v` آن را ندارد.
 
-If you try to compile this program, then the Rust compiler will return the following error:
+اگر بخواهید برنامه را compile کنید، compiler زبان Rust این خطا را نشان می‌دهد.
 
 ```text
 error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
@@ -280,14 +277,13 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
   |                                 ---- immutable borrow later used here
 ```
 
-The error message explains that `v` cannot be mutated while the reference `num` is in use. That's the surface-level reason &mdash; the underlying issue is that `num` could be invalidated by `push`. Rust catches that potential violation of memory safety.
+پیام خطا می‌گوید تا وقتی از `num` استفاده می‌کنیم، تغییر `v` مجاز نیست. دلیل اصلی این است که `push` می‌تواند `num` را نامعتبر کند. Rust این خطر برای memory safety را قبل از اجرا تشخیص می‌دهد.
 
+### دسترسی انحصاری با mutable reference { #mutable-references-provide-unique-and-non-owning-access-to-data }
 
-### Mutable References Provide Unique and Non-Owning Access to Data
+referenceهایی که تا اینجا دیدیم فقط خواندنی‌اند. به آن‌ها **immutable reference** یا **shared reference** می‌گوییم. می‌توانیم از چند reference به همان داده دسترسی داشته باشیم، ولی نمی‌توانیم آن داده را از این راه تغییر دهیم. گاهی هم لازم است بتوانیم داده را موقتاً تغییر دهیم، بدون اینکه روی آن move انجام دهیم.
 
-The references we have seen so far are read-only **immutable references** (also called **shared references**). Immutable references permit aliasing but disallow mutation. However, it is also useful to temporarily provide mutable access to data without moving it.
-
-The mechanism for this is **mutable references** (also called **unique references**). Here's a simple example of a mutable reference with the accompanying permissions changes:
+برای این کار از **mutable reference** یا **unique reference** استفاده می‌کنیم. این مثال ساده تغییر permissionها را نشان می‌دهد.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -299,18 +295,18 @@ println!("Vector is now {:?}", v);
 #}
 ```
 
-<blockquote><div style="margin-block-start: 1em; margin-block-end: 1em"><i>Note:</i> when the expected permissions are not strictly relevant to an example, we will abbreviate them as dots like <div class="permission-stack stack-size-2"><div class="perm read"><div class="small">•</div><div class="big">R</div></div><div class="perm write"><div class="small">•</div><div class="big">W</div></div></div>. You can hover your mouse over the circles (or tap on a touchscreen) to see the corresponding permission letters.</div></blockquote>
+<blockquote><div style="margin-block-start: 1em; margin-block-end: 1em"><i>نکته</i> وقتی permissionهای مورد انتظار برای مثال مهم نیستند، آن‌ها را با نقطه‌هایی مثل <div class="permission-stack stack-size-2"><div class="perm read"><div class="small">•</div><div class="big">R</div></div><div class="perm write"><div class="small">•</div><div class="big">W</div></div></div> نشان می‌دهیم. برای دیدن حرف هر permission، نشانگر را روی دایره ببرید یا در صفحهٔ لمسی روی آن بزنید.</div></blockquote>
 
-A mutable reference is created with the `&mut` operator. The type of `num` is written as `&mut i32`. Compared to immutable references, you can see two important differences in the permissions:
+برای ساختن mutable reference از operator به نام `&mut` استفاده می‌کنیم. type مربوط به `num` به شکل `&mut i32` نوشته می‌شود. در مقایسه با immutable reference، دو تفاوت مهم در permissionها می‌بینیم.
 
-1. When `num` was an immutable reference, `v` still had the @Perm{read} permission. Now that `num` is a mutable reference, `v` has lost _all_ permissions while `num` is in use.
-2. When `num` was an immutable reference, the place `*num` only had the @Perm{read} permission. Now that `num` is a mutable reference, `*num` has also gained the @Perm{write} permission.
+1. وقتی `num` یک immutable reference بود، `v` هنوز @Perm{read} داشت. حالا که `num` یک mutable reference است، تا آخرین استفاده از آن، `v` _همهٔ_ permissionهایش را از دست می‌دهد.
+2. قبلاً `*num` فقط @Perm{read} داشت. حالا که `num` یک mutable reference است، `*num` اجازهٔ @Perm{write} را هم می‌گیرد.
 
-The first observation is what makes mutable references *safe*. Mutable references allow mutation but prevent aliasing. The borrowed place `v` becomes temporarily unusable, so effectively not an alias.
+تفاوت اول دلیل _ایمنی_ mutable reference است. می‌توانیم داده را تغییر دهیم و هم‌زمان راه دیگری برای دسترسی به آن وجود ندارد. اگر از `v`، borrowing انجام دهیم، `v` موقتاً قابل استفاده نیست و نقش alias ندارد.
 
-The second observation is what makes mutable references *useful*. `v[2]` can be mutated through `*num`. For example, `*num += 1` mutates `v[2]`. Note that `*num` has the @Perm{write} permission, but `num` does not. `num` refers to the mutable reference itself, e.g. `num` cannot be reassigned to a *different* mutable reference.
+تفاوت دوم دلیل _کاربرد_ mutable reference است. از راه `*num` می‌توانیم مقدار `v[2]` را تغییر دهیم. مثلاً `*num += 1` همین کار را می‌کند. دقت کنید `*num` اجازهٔ @Perm{write} دارد و خود `num` ندارد. `num` خود mutable reference را نگه می‌دارد و نمی‌توانیم یک mutable reference دیگر به آن بدهیم.
 
-Mutable references can also be temporarily "downgraded" to read-only references. For example:
+می‌توانیم از یک mutable reference، موقتاً یک reference فقط‌خواندنی هم بگیریم.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -321,16 +317,15 @@ println!("{} {}", *num, *num2);
 #}
 ```
 
-> *Note:* when permission changes are not relevant to an example, we will hide them. You can view hidden steps by clicking "»", and you can view hidden permissions within a step by clicking "● ● ●".
+> **نکته** تغییر permissionهایی را که برای مثال مهم نیستند پنهان می‌کنیم. برای دیدن مرحله‌های پنهان روی **»** و برای دیدن permissionهای پنهان در یک مرحله روی **● ● ●** بزنید.
 
-In this program, the borrow `&*num` removes the @Perm{write} permission from `*num` but _not_ the @Perm{read} permission, so `println!(..)` can read both `*num` and `*num2`.
+در این برنامه borrowing به شکل `&*num` اجازهٔ @Perm{write} را از `*num` می‌گیرد، ولی @Perm{read} را باقی می‌گذارد. برای همین `println!(..)` می‌تواند هم `*num` را بخواند و هم `*num2` را.
 
+### بازگشت permission در پایان lifetime یک reference { #permissions-are-returned-at-the-end-of-a-references-lifetime }
 
-### Permissions Are Returned At The End of a Reference's Lifetime
+گفتیم reference تا وقتی در استفاده است permissionها را عوض می‌کند. به این بازهٔ استفاده، **lifetime** می‌گوییم. این بازه از جایی شروع می‌شود که reference ساخته می‌شود و تا آخرین استفادهٔ ممکن از آن ادامه دارد.
 
-We said above that a reference changes permissions while it is "in use". The phrase "in use" is describing a reference's **lifetime**, or the range of code spanning from its birth (where the reference is created) to its death (the last time(s) the reference is used).
-
-For example, in this program, the lifetime of `y` starts with `let y = &x`, and ends with `let z = *y`:
+در این برنامه lifetime مربوط به `y` از `let y = &x` شروع می‌شود و با `let z = *y` به پایان می‌رسد.
 
 ```aquascope,permissions,stepper,boundaries
 #fn main() {
@@ -341,9 +336,9 @@ x += z;
 #}
 ```
 
-The @Perm{write} permission on `x` is returned to `x` after the lifetime of `y` has ended, like we have seen before.
+مثل قبل، اجازهٔ @Perm{write} بعد از پایان lifetime مربوط به `y` به `x` برمی‌گردد.
 
-In the previous examples, a lifetime has been a contiguous region of code. However, once we introduce control flow, this is not necessarily the case. For example, here is a function that capitalizes the first character in a vector of ASCII characters:
+در مثال‌های قبلی، lifetime یک بخش پیوسته از کد بود. با ورود control flow همیشه این‌طور نیست. مثلاً این function اولین character یک vector از characterهای ASCII را به حرف بزرگ تبدیل می‌کند.
 
 ```aquascope,permissions,stepper,boundaries
 fn ascii_capitalize(v: &mut Vec<char>) {
@@ -357,16 +352,15 @@ fn ascii_capitalize(v: &mut Vec<char>) {
 }
 ```
 
-The variable `c` has a different lifetime in each branch of the if-statement. In the then-block, `c` is used in the expression `c.to_ascii_uppercase()`. Therefore `*v` does not regain the @Perm{write} permission until after that line.
+در هر شاخهٔ if، lifetime مربوط به `c` فرق دارد. در شاخهٔ then، از `c` در expression به شکل `c.to_ascii_uppercase()` استفاده می‌شود. پس اجازهٔ @Perm{write} تا بعد از این خط به `*v` برنمی‌گردد.
 
-However, in the else-block, `c` is not used. `*v` immediately regains the @Perm{write} permission on entry to the else-block.
+در شاخهٔ else از `c` استفاده نمی‌شود. پس به‌محض ورود به else، اجازهٔ @Perm{write} به `*v` برمی‌گردد.
 
 {{#quiz ../quizzes/ch04-02-references-sec2-perms.toml}}
 
+### داده باید از همهٔ referenceهایش بیشتر عمر کند { #data-must-outlive-all-of-its-references }
 
-### Data Must Outlive All Of Its References
-
-As a part of the *Pointer Safety Principle*, the borrow checker enforces that **data must outlive any references to it.** Rust enforces this property in two ways. The first way deals with references that are created and dropped within the scope of a single function. For example, say we tried to drop a string while holding a reference to it:
+در چارچوب قاعدهٔ ایمنی pointer، borrow checker تضمین می‌کند که **داده از همهٔ referenceهایش بیشتر عمر کند.** Rust این قاعده را به دو شیوه بررسی می‌کند. روش اول برای referenceهایی است که داخل scope یک function ساخته و کنار گذاشته می‌شوند. مثلاً فرض کنید بخواهیم یک string را drop کنیم در حالی که هنوز reference آن را داریم.
 
 ```aquascope,permissions,stepper,boundaries,shouldFail
 #fn main() {
@@ -377,9 +371,9 @@ println!("{}", s_ref);
 #}
 ```
 
-To catch these kinds of errors, Rust uses the permissions we've already discussed. The borrow `&s` removes the @Perm{own} permission from `s`. However, `drop` expects the @Perm{own} permission, leading to a permission mismatch.
+Rust این خطا را با همان permissionهایی که دیدیم پیدا می‌کند. borrowing به شکل `&s`، اجازهٔ @Perm{own} را از `s` می‌گیرد. ولی `drop` به اجازهٔ @Perm{own} نیاز دارد، پس permission لازم را ندارد.
 
-The key idea is that in this example, Rust knows how long `s_ref` lives. But Rust needs a different enforcement mechanism when it doesn't know how long a reference lives. Specifically, when references are either input to a function, or output from a function. For example, here is a safe function that returns a reference to the first element in a vector:
+در این مثال Rust می‌داند `s_ref` تا کجا استفاده می‌شود. برای referenceهایی که ورودی یا خروجی یک function هستند، بررسی جداگانه‌ای لازم است. مثلاً این function امن یک reference به اولین عضو یک vector برمی‌گرداند.
 
 ```aquascope,permissions,boundaries,showFlows
 fn first(strings: &Vec<String>) -> &String {
@@ -388,9 +382,9 @@ fn first(strings: &Vec<String>) -> &String {
 }
 ```
 
-This snippet introduces a new kind of permission, the flow permission @Perm{flow}. The @Perm{flow} permission is expected whenever an expression uses an input reference (like `&strings[0]`), or returns an output reference (like `return s_ref`).
+در این نمونه یک permission تازه داریم که **flow** نام دارد: @Perm{flow}. هر وقت expression از یک reference ورودی استفاده کند، مثل `&strings[0]`، یا یک reference را برگرداند، مثل `return s_ref`، compiler انتظار @Perm{flow} دارد.
 
-Unlike the @Perm{read}@Perm{write}@Perm{own} permissions, @Perm{flow} does not change throughout the body of a function. A reference has the @Perm{flow} permission if it's allowed to be used (that is, to *flow*) in a particular expression. For example, let's say we change `first` to a new function `first_or` that includes a `default` parameter:
+برخلاف @Perm{read}@Perm{write}@Perm{own}، اجازهٔ @Perm{flow} در بدنهٔ function تغییر نمی‌کند. reference هنگامی اجازهٔ @Perm{flow} دارد که بتوان از آن در یک expression مشخص استفاده کرد. به این کار _flow_ می‌گوییم. فرض کنید `first` را به `first_or` تغییر دهیم و یک parameter به نام `default` اضافه کنیم.
 
 ```aquascope,permissions,boundaries,showFlows,shouldFail
 fn first_or<'a, 'b, 'c>(strings: &'a Vec<String>, default: &'b String) -> &'c String {
@@ -402,7 +396,7 @@ fn first_or<'a, 'b, 'c>(strings: &'a Vec<String>, default: &'b String) -> &'c St
 }
 ```
 
-This function no longer compiles, because the expressions `&strings[0]` and `default` lack the necessary @Perm{flow} permission to be returned. But why? Rust gives the following error:
+function دیگر compile نمی‌شود، چون expressionهای `&strings[0]` و `default` برای برگردانده شدن اجازهٔ @Perm{flow} را ندارند. ولی چرا؟ Rust این خطا را نشان می‌دهد.
 
 ```text
 error[E0106]: missing lifetime specifier
@@ -414,7 +408,7 @@ error[E0106]: missing lifetime specifier
   = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `strings` or `default`
 ```
 
-The message "missing lifetime specifier" is a bit mysterious, but the help message provides some useful context. If Rust *just* looks at the function signature, it doesn't know whether the output `&String` is a reference to either `strings` or `default`. To understand why that matters, let's say we used `first_or` like this:
+پیام «missing lifetime specifier» در نگاه اول چندان روشن نیست. بخش help سرنخ می‌دهد. اگر Rust فقط به function signature نگاه کند، نمی‌تواند بفهمد خروجی `&String` به `strings` اشاره دارد یا `default`. برای دیدن اهمیت این تفاوت، فرض کنید `first_or` را این‌طور به کار ببریم.
 
 ```rust,ignore
 fn main() {
@@ -426,11 +420,11 @@ fn main() {
 }
 ```
 
-This program is unsafe if `first_or` allows `default` to *flow* into the return value. Like the previous example, `drop` could invalidate `s`. Rust would only allow this program to compile if it was *certain* that `default` cannot flow into the return value.
+اگر `first_or` اجازه بدهد `default` به مقدار بازگشتی برسد، برنامه ناامن است. مثل نمونهٔ قبل، `drop` می‌تواند `s` را نامعتبر کند. Rust فقط وقتی اجازهٔ compile می‌دهد که مطمئن باشد `default` نمی‌تواند وارد مقدار بازگشتی شود.
 
-To specify whether `default` can be returned, Rust provides a mechanism called *lifetime parameters*. We will explain that feature later in Chapter 10.3, ["Validating References with Lifetimes"](ch10-03-lifetime-syntax.html). For now, it's enough to know that: (1) input/output references are treated differently than references within a function body, and (2) Rust uses a different mechanism, the @Perm{flow} permission, to check the safety of those references.
+برای مشخص کردن اینکه `default` می‌تواند برگردانده شود یا نه، Rust سازوکاری به نام _lifetime parameter_ دارد. در بخش ۱۰.۳، [«بررسی اعتبار referenceها با lifetime»](ch10-03-lifetime-syntax.html)، این قابلیت را یاد می‌گیریم. فعلاً دو نکته کافی است. Rust با referenceهای ورودی و خروجی یک function مثل referenceهای داخل بدنه رفتار نمی‌کند. برای بررسی ایمنی ورودی و خروجی، permission جداگانهٔ @Perm{flow} را به کار می‌برد.
 
-To see the @Perm{flow} permission in another context, say you tried to return a reference to a variable on the stack like this:
+برای دیدن @Perm{flow} در موقعیتی دیگر، فرض کنید بخواهید از یک function، reference به variable روی stack برگردانید.
 
 ```aquascope,permissions,boundaries,showFlows,shouldFail
 fn return_a_string() -> &String {
@@ -440,24 +434,22 @@ fn return_a_string() -> &String {
 }
 ```
 
-This program is unsafe because the reference `&s` will be invalidated when `return_a_string` returns. And Rust will reject this program with a similar `missing lifetime specifier` error. Now you can understand that error means that `s_ref` is missing the appropriate flow permissions.
-
+این برنامه ناامن است، چون با پایان `return_a_string`، مرجع `&s` نامعتبر می‌شود. Rust برنامه را با خطای مشابه `missing lifetime specifier` رد می‌کند. حالا می‌دانید این پیام یعنی `s_ref`، permission لازم برای flow را ندارد.
 
 {{#quiz ../quizzes/ch04-02-references-sec3-safety.toml}}
 
+### جمع‌بندی { #summary }
 
-### Summary
+reference به ما اجازه می‌دهد داده را بخوانیم یا تغییر دهیم، بدون اینکه ownership آن را بگیریم. reference را با borrowing (`&` یا `&mut`) می‌سازیم و با dereference (`*`) به داده می‌رسیم. Rust گاهی این کارها را خودش اضافه می‌کند.
 
-References provide the ability to read and write data without consuming ownership of it. References are created with borrows (`&` and `&mut`) and used with dereferences (`*`), often implicitly.
+استفادهٔ اشتباه از reference آسان است. borrow checker با این قواعد بررسی می‌کند که استفاده از reference امن باشد.
 
-However, references can be easily misused. Rust's borrow checker enforces a system of permissions that ensures references are used safely:
+- هر variable می‌تواند دادهٔ خود را بخواند و ownership آن را داشته باشد. بسته به تعریفش می‌تواند اجازهٔ تغییر دادن داده را هم داشته باشد.
+- ساختن reference، permissionها را از place مربوط به داده به reference منتقل می‌کند.
+- در پایان lifetime یک reference، permissionها برمی‌گردند.
+- داده باید از همهٔ referenceهایی که به آن اشاره می‌کنند بیشتر عمر کند.
 
-- All variables can read, own, and (optionally) write their data.
-- Creating a reference will transfer permissions from the borrowed place to the reference.
-- Permissions are returned once the reference's lifetime has ended.
-- Data must outlive all references that point to it.
-
-In this section, it probably feels like we've described more of what Rust _cannot_ do than what Rust _can_ do. That is intentional! One of Rust's core features is allowing you to use pointers without garbage collection, while also avoiding undefined behavior. Understanding these safety rules now will help you avoid frustration with the compiler later.
+در این بخش محدودیت‌های زیادی دیدید. همین قواعد از ویژگی‌های مهم Rust پشتیبانی می‌کنند: می‌توانید از pointer بدون garbage collection استفاده کنید و همچنان از undefined behavior دور بمانید. فهم این قاعده‌ها خواندن پیام‌های compiler را در ادامه آسان‌تر می‌کند.
 
 [`String::push_str`]: https://doc.rust-lang.org/std/string/struct.String.html#method.push_str
 [`Vec`]: https://doc.rust-lang.org/std/vec/struct.Vec.html

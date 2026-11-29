@@ -1,54 +1,18 @@
 [[questions]]
 id = "7fbda6e4-dca7-458e-ab52-fab03181f90b"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider the variables `s2` and `s3` in the following program. These two variables will be located in memory within the stack frame for `main`. Each variable has a size in memory on the stack, *not* including the size of pointed data. Which statement is true about the sizes of `s2` and `s3`?
-
-```
-fn main() {
-  let s = String::from("hello");
-  let s2: &String = &s;
-  let s3: &str = &s[..];
-}
-```
-"""
-answer.answer = "`s3` has more bytes than `s2`"
+prompt.prompt = "در این برنامه، `s2` و `s3` هر دو در stack frame مربوط به `main` هستند. دربارهٔ اندازهٔ خود variableها روی stack سؤال داریم. حافظه‌ای که به آن اشاره می‌کنند را حساب نکنید. کدام گزاره درست است؟\n\n```\nfn main() {\n  let s = String::from(\"hello\");\n  let s2: &String = &s;\n  let s3: &str = &s[..];\n}\n```"
 prompt.distractors = [
-  "`s3` has the same number of bytes as `s2`",
-  "`s3` has fewer bytes than `s2`"
+  "اندازهٔ `s3` و `s2` برابر است.",
+  "اندازهٔ `s3` بر حسب byte از `s2` کمتر است."
 ]
-context = """
-The type `&String` is a normal reference consisting of a single pointer, so 8 bytes on a 64-bit architecture. The type `&str` is a special slice reference which consists of a pointer *and* a length, so 16 bytes. Therefore `s3` of type `&str` uses more memory than `s2` of type `&String`. You can verify this yourself using [`std::mem::size_of`](https://doc.rust-lang.org/std/mem/fn.size_of.html), like so:
-
-```rust
-fn main() {
-  println!(
-    "&String={} &str={}",
-    std::mem::size_of::<&String>(),
-    std::mem::size_of::<&str>(),
-  );
-}
-```
-
-Also, note that Rust will implicitly convert string references to either `&String` or `&str` based on the context of the reference. So the expression `&s` produces two different values based on the expected type of `&s`.
-"""
+answer.answer = "اندازهٔ `s3` بر حسب byte از `s2` بیشتر است."
+context = "`&String` یک reference با یک pointer است، یعنی در معماری ۶۴ بیتی ۸ byte. `&str` یک slice reference است و هم pointer دارد و هم طول، یعنی ۱۶ byte. پس `s3` از `s2` بزرگ‌تر است. با [`std::mem::size_of`](https://doc.rust-lang.org/std/mem/fn.size_of.html) می‌توانید بررسی کنید.\n\n```rust\nfn main() {\n  println!(\n    \"&String={} &str={}\",\n    std::mem::size_of::<&String>(),\n    std::mem::size_of::<&str>(),\n  );\n}\n```\n\nبسته به type موردانتظار، expression به شکل `&s` می‌تواند `&String` یا `&str` بدهد."
 
 [[questions]]
 id = "adcfc154-03bd-470a-bacb-b3cad97cfc7f"
 type = "Tracing"
-prompt.program = """
-fn main() {
-  let mut s = String::from("hello");
-  for &item in s.as_bytes().iter() {
-    if item == b'l' {
-      s.push_str(" world");
-    }
-  }
-  println!("{s}");
-}
-"""
+prompt.program = "fn main() {\n  let mut s = String::from(\"hello\");\n  for &item in s.as_bytes().iter() {\n    if item == b'l' {\n      s.push_str(\" world\");\n    }\n  }\n  println!(\"{s}\");\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 5
-context = """
-Because `s.as_bytes()` produces an immutable reference to `s`, it is illegal to mutate `s` (via `push_str`) inside the for-loop.
-"""
+context = "`s.as_bytes()` یک immutable reference به `s` می‌دهد. درنتیجه داخل `for` نمی‌توانیم `s` را با `push_str` تغییر دهیم."

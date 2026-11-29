@@ -1,51 +1,18 @@
 [[questions]]
 id = "0b8dbb4f-7c56-4b6e-8358-95c7b46f90c3"
 type = "ShortAnswer"
-prompt.prompt = """
-Consider the following program, showing the state of memory after the last line:
-```aquascope,interpreter
-#fn main() {
-let x = Box::new(0);
-let y = Box::new(&x);`[]`
-#}
-```
-
-If you wanted to copy out the number `0` through `y`, how many dereferences would you need to use? 
-Write your answer as a digit. For example, if the correct expression is `*y`, then the answer is 1. 
-"""
+prompt.prompt = "کد و وضعیت حافظه بعد از آخرین خط را ببینید.\n\n```aquascope,interpreter\n#fn main() {\nlet x = Box::new(0);\nlet y = Box::new(&x);`[]`\n#}\n```\n\nبرای کپی کردن عدد `0` از طریق `y`، چند بار باید dereference کنید؟ پاسخ را به رقم بنویسید. اگر عبارت درست `*y` باشد، جواب ۱ است."
 answer.answer = "3"
-context = """
-`***y` is the correct expression. `y` has the type `Box<&Box<i32>>`. It is a heap pointer to a stack reference 
-to a heap pointer. Therefore `y` must be dereferenced three times, once for each layer of indirection.
-"""
+context = "عبارت درست `***y` است. type مربوط به `y` برابر `Box<&Box<i32>>` است. به‌ترتیب از pointer به heap، از reference روی stack و دوباره از pointer به heap عبور می‌کنید. برای هر لایه یک dereference لازم است."
 
 [[questions]]
 id = "7cf19153-3647-4afc-953a-f9392ddb96fb"
 type = "MultipleChoice"
-prompt.prompt = """
-Consider the following program, showing the state of memory after the last line:
- 
-```aquascope,interpreter
-fn get_first(vr: &Vec<i32>) -> i32 {
-  vr[0]
-}
-
-fn main() {
-  let mut v = vec![0, 1, 2];
-  let n = get_first(&v);
-  println!("{} {}", n, v[1]);`[]` 
-}
-```
-
-Which of the following best explains why `v` is not deallocated after calling `get_first`?
-"""
-answer.answer = "`vr` is a reference which does not own the vector it points to"
+prompt.prompt = "کد و وضعیت حافظه بعد از آخرین خط را ببینید.\n\n```aquascope,interpreter\nfn get_first(vr: &Vec<i32>) -> i32 {\n  vr[0]\n}\n\nfn main() {\n  let mut v = vec![0, 1, 2];\n  let n = get_first(&v);\n  println!(\"{} {}\", n, v[1]);`[]` \n}\n```\n\nچرا بعد از فراخوانی `get_first` حافظهٔ `v` آزاد نمی‌شود؟"
 prompt.distractors = [
-  "`vr` is not mutated within `get_first`",
-  "`get_first` returns a value of type `i32`, not the vector itself",
-  "`v` is used after calling `get_first` in the `println`"
+  "`vr` داخل `get_first` تغییر نمی‌کند.",
+  "`get_first` یک `i32` برمی‌گرداند و خود vector را برنمی‌گرداند.",
+  "`v` بعد از فراخوانی `get_first` در `println` استفاده می‌شود."
 ]
-context = """
-References are non-owning pointers. Therefore passing `&v` to `get_first` does not move ownership of `v` into `get_first`,
-and subsequently `v` is not deallocated after `get_first` ends.
-"""
+answer.answer = "`vr` یک reference است و مالک vectorی که به آن اشاره می‌کند نیست."
+context = "reference مالک داده نیست. فرستادن `&v` به `get_first` باعث move شدن ownership مربوط به `v` نمی‌شود. به همین دلیل پایان `get_first` حافظهٔ `v` را آزاد نمی‌کند."
