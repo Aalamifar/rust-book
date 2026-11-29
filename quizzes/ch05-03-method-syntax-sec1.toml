@@ -1,36 +1,20 @@
 [[questions]]
 id = "ae4e06f6-5fdc-43d9-929c-85eba3559a82"
 type = "MultipleChoice"
-prompt.prompt = "What is the keyword for constructor functions in Rust?"
-answer.answer = "None of the above"
+prompt.prompt = "keyword مربوط به constructor function در Rust چیست؟"
 prompt.distractors = [
   "`constructor`",
   "`new`",
-  "The name of the type being constructed",
+  "نام typeی که می‌خواهیم مقدارش را بسازیم"
 ]
 prompt.answerIndex = 3
-context = """
-Rust does not have a keyword for constructor functions. The idiomatic way to define a constructor function is to make an associated function called `new`, 
-but that is not enforced by the language.
-"""
+answer.answer = "هیچ‌کدام"
+context = "Rust برای constructor function یک keyword جدا ندارد. روش رایج این است که یک associated function به نام `new` تعریف کنیم، ولی خود زبان این نام را اجباری نمی‌کند."
 
 [[questions]]
 id = "a506f97d-2b51-4517-bc4d-f69764093c71"
 type = "Tracing"
-prompt.program = """
-struct Point(i32, i32);
-fn main() {
-  let p = Point(1, 2);
-
-  impl p {
-    fn x(&self) -> i32 { self.0 }
-  }
-  
-  println!("{}", p.x());
-}
-"""
+prompt.program = "struct Point(i32, i32);\nfn main() {\n  let p = Point(1, 2);\n\n  impl p {\n    fn x(&self) -> i32 { self.0 }\n  }\n  \n  println!(\"{}\", p.x());\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 5
-context = """ 
-Methods can only be implemented for types (e.g. `impl Point`), not variables (like `p`).
-"""
+context = "method را روی type پیاده‌سازی می‌کنیم، مثلاً با `impl Point`. نمی‌توان آن را روی variableی مثل `p` پیاده‌سازی کرد."

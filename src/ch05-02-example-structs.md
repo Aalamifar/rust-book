@@ -1,15 +1,10 @@
-## An Example Program Using Structs
+## یک برنامهٔ نمونه با struct { #an-example-program-using-structs }
 
-To understand when we might want to use structs, let’s write a program that
-calculates the area of a rectangle. We’ll start by using single variables and
-then refactor the program until we’re using structs instead.
+برای اینکه ببینیم struct کجا به کار می‌آید، برنامه‌ای برای محاسبهٔ مساحت مستطیل می‌نویسیم. اول از variableهای جداگانه استفاده می‌کنیم و بعد برنامه را refactor می‌کنیم تا داده‌ها در struct قرار بگیرند.
 
-Let’s make a new binary project with Cargo called _rectangles_ that will take
-the width and height of a rectangle specified in pixels and calculate the area
-of the rectangle. Listing 5-8 shows a short program with one way of doing
-exactly that in our project’s _src/main.rs_.
+با Cargo یک پروژهٔ binary به نام _rectangles_ بسازید. برنامه باید عرض و ارتفاع یک مستطیل را بر حسب pixel بگیرد و مساحتش را حساب کند. Listing 5-8 یک راه ساده برای انجام این کار در فایل _src/main.rs_ نشان می‌دهد.
 
-<Listing number="5-8" file-name="src/main.rs" caption="Calculating the area of a rectangle specified by separate width and height variables">
+<Listing number="5-8" file-name="src/main.rs" caption="محاسبهٔ مساحت مستطیل با variableهای جداگانه برای عرض و ارتفاع">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-08/src/main.rs:all}}
@@ -17,34 +12,27 @@ exactly that in our project’s _src/main.rs_.
 
 </Listing>
 
-Now, run this program using `cargo run`:
+حالا برنامه را با `cargo run` اجرا کنید.
 
 ```console
 {{#include ../listings/ch05-using-structs-to-structure-related-data/listing-05-08/output.txt}}
 ```
 
-This code succeeds in figuring out the area of the rectangle by calling the
-`area` function with each dimension, but we can do more to make this code clear
-and readable.
+با دادن هر دو اندازه به function به نام `area`، مساحت مستطیل درست حساب می‌شود. با این حال هنوز می‌توانیم کد را خواناتر کنیم.
 
-The issue with this code is evident in the signature of `area`:
+مشکل را می‌شود از signature مربوط به `area` دید.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-08/src/main.rs:here}}
 ```
 
-The `area` function is supposed to calculate the area of one rectangle, but the
-function we wrote has two parameters, and it’s not clear anywhere in our
-program that the parameters are related. It would be more readable and more
-manageable to group width and height together. We’ve already discussed one way
-we might do that in [“The Tuple Type”][the-tuple-type]<!-- ignore --> section
-of Chapter 3: by using tuples.
+قرار است `area` مساحت یک مستطیل را حساب کند، اما دو parameter دارد و هیچ جا معلوم نیست این دو به هم مربوط‌اند. اگر عرض و ارتفاع را کنار هم نگه داریم، کد خواناتر می‌شود و کار با آن ساده‌تر است. در بخش [«نوع tuple»][the-tuple-type]<!-- ignore --> از فصل ۳، یک راه برای همین کار دیدیم.
 
-### Refactoring with Tuples
+### تغییر ساختار کد با tuple { #refactoring-with-tuples }
 
-Listing 5-9 shows another version of our program that uses tuples.
+Listing 5-9 نسخهٔ دیگری از برنامه را نشان می‌دهد که از tuple استفاده می‌کند.
 
-<Listing number="5-9" file-name="src/main.rs" caption="Specifying the width and height of the rectangle with a tuple">
+<Listing number="5-9" file-name="src/main.rs" caption="مشخص کردن عرض و ارتفاع مستطیل با یک tuple">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-09/src/main.rs}}
@@ -52,29 +40,19 @@ Listing 5-9 shows another version of our program that uses tuples.
 
 </Listing>
 
-In one way, this program is better. Tuples let us add a bit of structure, and
-we’re now passing just one argument. But in another way, this version is less
-clear: Tuples don’t name their elements, so we have to index into the parts of
-the tuple, making our calculation less obvious.
+این نسخه از یک جهت بهتر است. tuple به داده‌ها کمی ساختار می‌دهد و حالا فقط یک argument می‌فرستیم. در عوض، عضوهای tuple اسم ندارند. برای خواندن آن‌ها باید از index استفاده کنیم و با دیدن محاسبه فوراً معلوم نیست هر عدد چه نقشی دارد.
 
-Mixing up the width and height wouldn’t matter for the area calculation, but if
-we want to draw the rectangle on the screen, it would matter! We would have to
-keep in mind that `width` is the tuple index `0` and `height` is the tuple
-index `1`. This would be even harder for someone else to figure out and keep in
-mind if they were to use our code. Because we haven’t conveyed the meaning of
-our data in our code, it’s now easier to introduce errors.
+در محاسبهٔ مساحت، جابه‌جا شدن عرض و ارتفاع فرقی ایجاد نمی‌کند، اما اگر بخواهیم مستطیل را روی صفحه بکشیم فرق دارد. باید به خاطر بسپاریم که index به مقدار `0` برای `width` و index به مقدار `1` برای `height` است. کسی که بعداً از کد ما استفاده کند سخت‌تر می‌تواند این قرارداد را پیدا کند و به خاطر بسپارد. وقتی معنی داده را در کد روشن نکنیم، احتمال خطا بیشتر می‌شود.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="refactoring-with-structs-adding-more-meaning"></a>
 
-### Refactoring with Structs
+### تغییر ساختار کد با struct { #refactoring-with-structs }
 
-We use structs to add meaning by labeling the data. We can transform the tuple
-we’re using into a struct with a name for the whole as well as names for the
-parts, as shown in Listing 5-10.
+با struct برای داده‌ها نام می‌گذاریم تا معنایشان روشن شود. می‌توانیم tuple را به struct تبدیل کنیم و هم برای کل آن و هم برای هر بخش نام بگذاریم. Listing 5-10 همین کار را نشان می‌دهد.
 
-<Listing number="5-10" file-name="src/main.rs" caption="Defining a `Rectangle` struct">
+<Listing number="5-10" file-name="src/main.rs" caption="تعریف struct به نام `Rectangle`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-10/src/main.rs}}
@@ -82,39 +60,21 @@ parts, as shown in Listing 5-10.
 
 </Listing>
 
-Here, we’ve defined a struct and named it `Rectangle`. Inside the curly
-brackets, we defined the fields as `width` and `height`, both of which have
-type `u32`. Then, in `main`, we created a particular instance of `Rectangle`
-that has a width of `30` and a height of `50`.
+یک struct به نام `Rectangle` تعریف کرده‌ایم. داخل آکولاد، fieldهای `width` و `height` را می‌نویسیم که هر دو از type به نام `u32` هستند. بعد در `main` یک instance از `Rectangle` با عرض `30` و ارتفاع `50` می‌سازیم.
 
-Our `area` function is now defined with one parameter, which we’ve named
-`rectangle`, whose type is an immutable borrow of a struct `Rectangle`
-instance. As mentioned in Chapter 4, we want to borrow the struct rather than
-take ownership of it. This way, `main` retains its ownership and can continue
-using `rect1`, which is the reason we use the `&` in the function signature and
-where we call the function.
+function به نام `area` حالا یک parameter به نام `rectangle` دارد. این parameter یک reference به یک instance از struct به نام `Rectangle` است که اجازهٔ تغییر آن را نمی‌دهد. همان‌طور که در فصل ۴ دیدیم، می‌خواهیم struct را borrow کنیم تا ownership آن در `main` بماند و بتوانیم بعداً هم از `rect1` استفاده کنیم. برای همین، هم در signature و هم هنگام فراخوانی function از `&` استفاده می‌کنیم.
 
-The `area` function accesses the `width` and `height` fields of the `Rectangle`
-instance (note that accessing fields of a borrowed struct instance does not
-move the field values, which is why you often see borrows of structs). Our
-function signature for `area` now says exactly what we mean: Calculate the area
-of `Rectangle`, using its `width` and `height` fields. This conveys that the
-width and height are related to each other, and it gives descriptive names to
-the values rather than using the tuple index values of `0` and `1`. This is a
-win for clarity.
+function به نام `area` به fieldهای `width` و `height` در instance از `Rectangle` دسترسی دارد. خواندن fieldهای struct از راه borrow لزوماً مقدار آن fieldها را move نمی‌کند. signature جدید `area` روشن می‌کند که داریم مساحت یک `Rectangle` را از روی `width` و `height` حساب می‌کنیم. هم ارتباط عرض و ارتفاع معلوم است و هم به‌جای indexهای `0` و `1` از نام‌های معنی‌دار استفاده می‌کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="adding-useful-functionality-with-derived-traits"></a>
 
-### Adding Functionality with Derived Traits
+### افزودن قابلیت با derived trait { #adding-functionality-with-derived-traits }
 
-It’d be useful to be able to print an instance of `Rectangle` while we’re
-debugging our program and see the values for all its fields. Listing 5-11 tries
-using the [`println!` macro][println]<!-- ignore --> as we have used in
-previous chapters. This won’t work, however.
+در زمان debugging، خوب است بتوانیم یک instance از `Rectangle` را چاپ کنیم و مقدار همهٔ fieldهایش را ببینیم. Listing 5-11 با همان [macro به نام `println!`][println]<!-- ignore --> که قبلاً دیدیم این کار را امتحان می‌کند. با این شکل، کد compile نمی‌شود.
 
-<Listing number="5-11" file-name="src/main.rs" caption="Attempting to print a `Rectangle` instance">
+<Listing number="5-11" file-name="src/main.rs" caption="تلاش برای چاپ یک instance از `Rectangle`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-11/src/main.rs}}
@@ -122,53 +82,37 @@ previous chapters. This won’t work, however.
 
 </Listing>
 
-When we compile this code, we get an error with this core message:
+وقتی برنامه را compile کنیم، این پیام خطا را می‌بینیم.
 
 ```text
 {{#include ../listings/ch05-using-structs-to-structure-related-data/listing-05-11/output.txt:3}}
 ```
 
-The `println!` macro can do many kinds of formatting, and by default, the curly
-brackets tell `println!` to use formatting known as `Display`: output intended
-for direct end user consumption. The primitive types we’ve seen so far
-implement `Display` by default because there’s only one way you’d want to show
-a `1` or any other primitive type to a user. But with structs, the way
-`println!` should format the output is less clear because there are more
-display possibilities: Do you want commas or not? Do you want to print the
-curly brackets? Should all the fields be shown? Due to this ambiguity, Rust
-doesn’t try to guess what we want, and structs don’t have a provided
-implementation of `Display` to use with `println!` and the `{}` placeholder.
+macro به نام `println!` می‌تواند متن را به شکل‌های مختلفی قالب‌بندی کند. آکولاد خالی `{}` به‌طور پیش‌فرض از `Display` استفاده می‌کند. `Display` برای خروجی‌ای است که کاربر نهایی می‌بیند. typeهای primitive که تا اینجا دیدیم از ابتدا `Display` را پیاده‌سازی کرده‌اند، چون معمولاً می‌دانیم مثلاً عدد `1` را چطور نشان دهیم. برای struct انتخاب‌های بیشتری داریم. مقدارها را با ویرگول جدا کنیم؟ آکولاد هم نشان دهیم؟ همهٔ fieldها را چاپ کنیم؟ Rust خودش یک شکل را انتخاب نمی‌کند و structها به‌طور پیش‌فرض `Display` ندارند که `println!` بتواند با `{}` از آن استفاده کند.
 
-If we continue reading the errors, we’ll find this helpful note:
+کمی پایین‌تر، compiler نکتهٔ مفیدی پیشنهاد می‌دهد.
 
 ```text
 {{#include ../listings/ch05-using-structs-to-structure-related-data/listing-05-11/output.txt:9:10}}
 ```
 
-Let’s try it! The `println!` macro call will now look like `println!("rect1 is
-{rect1:?}");`. Putting the specifier `:?` inside the curly brackets tells
-`println!` we want to use an output format called `Debug`. The `Debug` trait
-enables us to print our struct in a way that is useful for developers so that
-we can see its value while we’re debugging our code.
+امتحان کنیم. این بار macro را با `println!("rect1 is {rect1:?}");` صدا می‌زنیم. وقتی داخل آکولاد `:?` می‌نویسیم، به `println!` می‌گوییم خروجی را با قالب `Debug` نشان دهد. trait به نام `Debug` کمک می‌کند هنگام debugging مقدار یک struct را به شکلی مناسب برای برنامه‌نویس ببینیم.
 
-Compile the code with this change. Drat! We still get an error:
+تغییر را اعمال کنید و کد را compile کنید. هنوز خطا می‌گیریم.
 
 ```text
 {{#include ../listings/ch05-using-structs-to-structure-related-data/output-only-01-debug/output.txt:3}}
 ```
 
-But again, the compiler gives us a helpful note:
+باز هم compiler یک پیشنهاد دارد.
 
 ```text
 {{#include ../listings/ch05-using-structs-to-structure-related-data/output-only-01-debug/output.txt:9:10}}
 ```
 
-Rust _does_ include functionality to print out debugging information, but we
-have to explicitly opt in to make that functionality available for our struct.
-To do that, we add the outer attribute `#[derive(Debug)]` just before the
-struct definition, as shown in Listing 5-12.
+Rust راه چاپ اطلاعات debugging را دارد، ولی باید صریحاً این قابلیت را برای struct خودمان فعال کنیم. همان‌طور که در Listing 5-12 می‌بینید، outer attribute به نام `#[derive(Debug)]` را درست قبل از تعریف struct می‌نویسیم.
 
-<Listing number="5-12" file-name="src/main.rs" caption="Adding the attribute to derive the `Debug` trait and printing the `Rectangle` instance using debug formatting">
+<Listing number="5-12" file-name="src/main.rs" caption="افزودن attribute برای derive کردن `Debug` و چاپ instance از `Rectangle` با قالب Debug">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-12/src/main.rs}}
@@ -176,73 +120,39 @@ struct definition, as shown in Listing 5-12.
 
 </Listing>
 
-Now when we run the program, we won’t get any errors, and we’ll see the
-following output:
+حالا برنامه بدون خطا اجرا می‌شود و این خروجی را می‌بینیم.
 
 ```console
 {{#include ../listings/ch05-using-structs-to-structure-related-data/listing-05-12/output.txt}}
 ```
 
-Nice! It’s not the prettiest output, but it shows the values of all the fields
-for this instance, which would definitely help during debugging. When we have
-larger structs, it’s useful to have output that’s a bit easier to read; in
-those cases, we can use `{:#?}` instead of `{:?}` in the `println!` string. In
-this example, using the `{:#?}` style will output the following:
+خوب شد! خروجی خیلی مرتب نیست، اما مقدار همهٔ fieldهای instance را نشان می‌دهد و برای debugging مفید است. برای struct بزرگ‌تر، خروجی چندخطی خواناتر است. در format string مربوط به `println!`، به‌جای `{:?}` از `{:#?}` استفاده کنید. در این مثال، `{:#?}` چنین خروجی‌ای می‌دهد.
 
 ```console
 {{#include ../listings/ch05-using-structs-to-structure-related-data/output-only-02-pretty-debug/output.txt}}
 ```
 
-Another way to print out a value using the `Debug` format is to use the [`dbg!`
-macro][dbg]<!-- ignore -->, which takes ownership of an expression (as opposed
-to `println!`, which takes a reference), prints the file and line number of
-where that `dbg!` macro call occurs in your code along with the resultant value
-of that expression, and returns ownership of the value.
+راه دیگری برای چاپ با قالب `Debug`، استفاده از [macro به نام `dbg!`][dbg]<!-- ignore --> است. `dbg!` نتیجهٔ expression را می‌گیرد، نام فایل و شمارهٔ خط فراخوانی را همراه با مقدار نتیجه چاپ می‌کند و ownership آن مقدار را به فراخواننده برمی‌گرداند. `println!` برای چاپ از reference استفاده می‌کند.
 
-> Note: Calling the `dbg!` macro prints to the standard error console stream
-> (`stderr`), as opposed to `println!`, which prints to the standard output
-> console stream (`stdout`). We’ll talk more about `stderr` and `stdout` in the
-> [“Redirecting Errors to Standard Error” section in Chapter
-> 12][err]<!-- ignore -->.
+> **نکته** `dbg!` در جریان standard error یعنی `stderr` می‌نویسد و `println!` در جریان standard output یعنی `stdout`. در [بخش «فرستادن خطاها به standard error» از فصل ۱۲][err]<!-- ignore --> دربارهٔ `stderr` و `stdout` بیشتر می‌خوانید.
 
-Here’s an example where we’re interested in the value that gets assigned to the
-`width` field, as well as the value of the whole struct in `rect1`:
+در مثال بعد، می‌خواهیم هم مقداری را که به field به نام `width` می‌دهیم ببینیم و هم مقدار کل struct در `rect1` را.
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/no-listing-05-dbg-macro/src/main.rs}}
 ```
 
-We can put `dbg!` around the expression `30 * scale` and, because `dbg!`
-returns ownership of the expression’s value, the `width` field will get the
-same value as if we didn’t have the `dbg!` call there. We don’t want `dbg!` to
-take ownership of `rect1`, so we use a reference to `rect1` in the next call.
-Here’s what the output of this example looks like:
+می‌توانیم expression به شکل `30 * scale` را داخل `dbg!` بگذاریم. چون `dbg!` ownership نتیجه را پس می‌دهد، `width` همان مقداری را می‌گیرد که بدون `dbg!` می‌گرفت. در فراخوانی بعدی، می‌خواهیم ownership مربوط به `rect1` بماند، پس یک reference به `rect1` می‌دهیم. خروجی مثال این است.
 
 ```console
 {{#include ../listings/ch05-using-structs-to-structure-related-data/no-listing-05-dbg-macro/output.txt}}
 ```
 
-We can see the first bit of output came from _src/main.rs_ line 10 where we’re
-debugging the expression `30 * scale`, and its resultant value is `60` (the
-`Debug` formatting implemented for integers is to print only their value). The
-`dbg!` call on line 14 of _src/main.rs_ outputs the value of `&rect1`, which is
-the `Rectangle` struct. This output uses the pretty `Debug` formatting of the
-`Rectangle` type. The `dbg!` macro can be really helpful when you’re trying to
-figure out what your code is doing!
+بخش اول خروجی از خط ۱۰ فایل _src/main.rs_ آمده است؛ همان‌جا که `30 * scale` را بررسی می‌کنیم. نتیجه `60` است و قالب `Debug` برای integer فقط خود عدد را چاپ می‌کند. فراخوانی `dbg!` در خط ۱۴ همان فایل، مقدار `&rect1`، یعنی struct به نام `Rectangle`، را با قالب خواناتر `Debug` چاپ می‌کند. اگر بخواهید بفهمید هر بخش کد چه مقداری می‌سازد، `dbg!` به کارتان می‌آید.
 
-In addition to the `Debug` trait, Rust has provided a number of traits for us
-to use with the `derive` attribute that can add useful behavior to our custom
-types. Those traits and their behaviors are listed in [Appendix C][app-c]<!--
-ignore -->. We’ll cover how to implement these traits with custom behavior as
-well as how to create your own traits in Chapter 10. There are also many
-attributes other than `derive`; for more information, see [the “Attributes”
-section of the Rust Reference][attributes].
+Rust به‌جز trait به نام `Debug`، چند trait دیگر هم دارد که با attribute به نام `derive` می‌توانند رفتاری به typeهای دلخواه ما اضافه کنند. فهرست traitها و رفتارشان در [پیوست C][app-c]<!-- ignore --> آمده است. در فصل ۱۰ می‌بینیم چطور این traitها را با رفتار دلخواه پیاده‌سازی کنیم و چطور trait خودمان را بسازیم. attributeهای دیگری هم کنار `derive` وجود دارند. برای اطلاعات بیشتر [بخش «Attributes» در Rust Reference][attributes] را ببینید.
 
-Our `area` function is very specific: It only computes the area of rectangles.
-It would be helpful to tie this behavior more closely to our `Rectangle` struct
-because it won’t work with any other type. Let’s look at how we can continue to
-refactor this code by turning the `area` function into an `area` method
-defined on our `Rectangle` type.
+function به نام `area` فقط مساحت مستطیل را حساب می‌کند. چون به type دیگری مربوط نیست، بهتر است این رفتار را به خود `Rectangle` وصل کنیم. در بخش بعد، کد را بازنویسی می‌کنیم تا `area` به‌صورت method روی type به نام `Rectangle` تعریف شود.
 
 {{#quiz ../quizzes/ch05-02-example-structs.toml}}
 

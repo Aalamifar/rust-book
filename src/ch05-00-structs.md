@@ -1,14 +1,5 @@
-# Using Structs to Structure Related Data
+# کنار هم گذاشتن داده‌های مرتبط با struct { #using-structs-to-structure-related-data }
 
-A _struct_, or _structure_, is a custom data type that lets you package
-together and name multiple related values that make up a meaningful group. If
-you’re familiar with an object-oriented language, a struct is like an object’s
-data attributes. In this chapter, we’ll compare and contrast tuples with
-structs to build on what you already know and demonstrate when structs are a
-better way to group data.
+_struct_ یا _structure_ یک data type دلخواه است. با آن می‌توانید چند مقدار مرتبط را یک‌جا نگه دارید و برایشان نام بگذارید. اگر با یک زبان object-oriented آشنا هستید، داده‌های یک struct شبیه attributeهای یک object هستند. در این فصل از چیزهایی که دربارهٔ tuple یاد گرفته‌ایم استفاده می‌کنیم تا ببینیم struct چه فرقی دارد و چه وقت برای کنار هم گذاشتن داده‌ها مناسب‌تر است.
 
-We’ll demonstrate how to define and instantiate structs. We’ll discuss how to
-define associated functions, especially the kind of associated functions called
-_methods_, to specify behavior associated with a struct type. Structs and enums
-(discussed in Chapter 6) are the building blocks for creating new types in your
-program’s domain to take full advantage of Rust’s compile-time type checking.
+اول یاد می‌گیریم struct را تعریف کنیم و از آن instance بسازیم. بعد سراغ associated function می‌رویم، یعنی functionی که به یک type تعلق دارد. یک نوع از آن _method_ است که رفتار یک struct را مشخص می‌کند. با structها و enumها، که در فصل ۶ می‌بینید، می‌توانید برای مسئله‌ای که برنامه حل می‌کند typeهای تازه بسازید و از بررسی typeها در compile time بهره ببرید.
