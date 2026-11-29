@@ -15,9 +15,7 @@ fn main() {
 answer.doesCompile = false
 answer.lineNumber = 7
 context = """
-Because `displayable` returns `impl Display`, then we only know that `s2` is *some* type that implements `Display`, 
-not that it is a `String` which has a `push_str` method. Therefore we cannot call `s2.push_str(..)`. If the return
-type of `displayable` was `-> T`, then this program would compile.
+چون `displayable` یک `impl Display` برمی‌گرداند، فقط می‌دانیم `s2` نوعی است که `Display` را پیاده‌سازی می‌کند. معلوم نیست `String` باشد و method به نام `push_str` داشته باشد. پس نمی‌توانیم `s2.push_str(..)` را فراخوانی کنیم. اگر return type مربوط به `displayable` به شکل `-> T` بود، این برنامه compile می‌شد.
 """
 
 
@@ -25,7 +23,8 @@ type of `displayable` was `-> T`, then this program would compile.
 id = "8b35f91c-ced2-4b8f-bf1c-90550f2b744b"
 type = "MultipleChoice"
 prompt.prompt = """
-What is the smallest set of trait bounds on `T` needed to make this function type-check?
+برای اینکه compiler نوع‌های این function را معتبر بداند، کمترین مجموعهٔ trait bound های لازم برای `T` کدام است؟
+
 ```
 fn f<T: /* ??? */>(t: &T) {
   let t2 = t.clone();
@@ -34,7 +33,11 @@ fn f<T: /* ??? */>(t: &T) {
 ```
 """
 answer.answer = "`Clone + Display`"
-prompt.distractors = [ "(no bounds)", "`Clone`", "`Clone + Display + Debug`" ]
+prompt.distractors = [
+  "(بدون trait bound)",
+  "`Clone`",
+  "`Clone + Display + Debug`",
+]
 context = """
-Because `clone` is called and the `{}` display brackets are used in a formatter, then `T` must be `Clone` and `Display`.
+چون `clone` را فراخوانی می‌کنیم و در متن قالب‌بندی از `{}` برای نمایش مقدار استفاده می‌کنیم، `T` باید هم `Clone` و هم `Display` را پیاده‌سازی کند.
 """

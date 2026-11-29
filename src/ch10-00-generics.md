@@ -1,48 +1,22 @@
-# Generic Types, Traits, and Lifetimes
+# generic type، trait و lifetime { #generic-types-traits-and-lifetimes }
 
-Every programming language has tools for effectively handling the duplication
-of concepts. In Rust, one such tool is _generics_: abstract stand-ins for
-concrete types or other properties. We can express the behavior of generics or
-how they relate to other generics without knowing what will be in their place
-when compiling and running the code.
+هر زبان برنامه‌نویسی ابزارهایی برای کم کردن تکرار دارد. یکی از ابزارهای Rust، _generics_ است: نام‌های انتزاعی که به‌جای یک type مشخص یا ویژگی دیگری می‌نشینند. می‌توانیم رفتار آن‌ها یا رابطه‌شان با generic های دیگر را بیان کنیم، بدون اینکه از پیش بدانیم هنگام compile و اجرا دقیقاً چه چیزی جای آن‌ها می‌آید.
 
-Functions can take parameters of some generic type, instead of a concrete type
-like `i32` or `String`, in the same way they take parameters with unknown
-values to run the same code on multiple concrete values. In fact, we already
-used generics in Chapter 6 with `Option<T>`, in Chapter 8 with `Vec<T>` and
-`HashMap<K, V>`, and in Chapter 9 with `Result<T, E>`. In this chapter, you’ll
-explore how to define your own types, functions, and methods with generics!
+همان‌طور که یک function می‌تواند parameter با مقدار نامعلوم بگیرد و همان کد را روی چند مقدار اجرا کند، می‌تواند parameter از یک generic type هم بگیرد، به‌جای type مشخصی مثل `i32` یا `String`. قبلاً generics را در فصل ۶ با `Option<T>`، در فصل ۸ با `Vec<T>` و `HashMap<K, V>` و در فصل ۹ با `Result<T, E>` به کار بردیم. این فصل یاد می‌دهد چطور type، function و method های generic خودتان را تعریف کنید.
 
-First, we’ll review how to extract a function to reduce code duplication. We’ll
-then use the same technique to make a generic function from two functions that
-differ only in the types of their parameters. We’ll also explain how to use
-generic types in struct and enum definitions.
+اول مرور می‌کنیم چطور با جدا کردن یک function، تکرار کد را کم کنیم. بعد با همان روش، دو function را که فقط در type مربوط به parameter ها فرق دارند به یک function عمومی‌تر تبدیل می‌کنیم. تعریف generic type در struct و enum را هم می‌بینیم.
 
-Then, you’ll learn how to use traits to define behavior in a generic way. You
-can combine traits with generic types to constrain a generic type to accept
-only those types that have a particular behavior, as opposed to just any type.
+بعد با trait آشنا می‌شوید و می‌بینید چطور می‌توان رفتار را به‌شکل عمومی تعریف کرد. با ترکیب trait و generic type می‌توانید محدودهٔ type های قابل‌قبول را کوچک کنید تا فقط type هایی با رفتار مشخص پذیرفته شوند.
 
-Finally, we’ll discuss _lifetimes_: a variety of generics that give the
-compiler information about how references relate to each other. Lifetimes allow
-us to give the compiler enough information about borrowed values so that it can
-ensure that references will be valid in more situations than it could without
-our help.
+در پایان به _lifetime_ می‌رسیم. lifetime نوعی generic است که اطلاعات مربوط به رابطهٔ reference ها را به compiler می‌دهد. با دانستن بیشتر دربارهٔ مقدارهای borrow‌شده، compiler می‌تواند معتبر بودن reference ها را در موقعیت‌های بیشتری بررسی کند.
 
-## Removing Duplication by Extracting a Function
+## کم کردن تکرار با جدا کردن یک function { #removing-duplication-by-extracting-a-function }
 
-Generics allow us to replace specific types with a placeholder that represents
-multiple types to remove code duplication. Before diving into generics syntax,
-let’s first look at how to remove duplication in a way that doesn’t involve
-generic types by extracting a function that replaces specific values with a
-placeholder that represents multiple values. Then, we’ll apply the same
-technique to extract a generic function! By looking at how to recognize
-duplicated code you can extract into a function, you’ll start to recognize
-duplicated code that can use generics.
+برای حذف تکرار، generics یک جای خالی به‌جای type مشخص می‌گذارد تا چند type را پوشش دهد. پیش از syntax مربوط به generics، روشی را می‌بینیم که بدون آن هم کار می‌کند: یک function جدا می‌کنیم تا به‌جای مقدارهای مشخص، parameter داشته باشد. بعد با همان روش یک function عمومی‌تر می‌سازیم. وقتی یاد بگیرید کد تکراری مناسب برای یک function را پیدا کنید، پیدا کردن کدی که از generics سود می‌برد هم راحت‌تر می‌شود.
 
-We’ll begin with the short program in Listing 10-1 that finds the largest
-number in a list.
+با برنامهٔ کوتاه نمونهٔ ۱۰-۱ شروع می‌کنیم که بزرگ‌ترین عدد یک فهرست را پیدا می‌کند.
 
-<Listing number="10-1" file-name="src/main.rs" caption="Finding the largest number in a list of numbers">
+<Listing number="10-1" file-name="src/main.rs" caption="پیدا کردن بزرگ‌ترین عدد در فهرست">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-01/src/main.rs:here}}
@@ -50,20 +24,11 @@ number in a list.
 
 </Listing>
 
-We store a list of integers in the variable `number_list` and place a reference
-to the first number in the list in a variable named `largest`. We then iterate
-through all the numbers in the list, and if the current number is greater than
-the number stored in `largest`, we replace the reference in that variable.
-However, if the current number is less than or equal to the largest number seen
-so far, the variable doesn’t change, and the code moves on to the next number
-in the list. After considering all the numbers in the list, `largest` should
-refer to the largest number, which in this case is 100.
+فهرستی از عددهای صحیح را در `number_list` نگه می‌داریم و یک reference به اولین عدد را در `largest` می‌گذاریم. عددهای فهرست را یکی‌یکی بررسی می‌کنیم. اگر عدد فعلی از مقدار مرجع در `largest` بزرگ‌تر باشد، reference را عوض می‌کنیم. اگر کوچک‌تر یا مساوی باشد، `largest` همان می‌ماند و به عدد بعدی می‌رویم. در پایان `largest` به بزرگ‌ترین عدد اشاره می‌کند که اینجا ۱۰۰ است.
 
-We’ve now been tasked with finding the largest number in two different lists of
-numbers. To do so, we can choose to duplicate the code in Listing 10-1 and use
-the same logic at two different places in the program, as shown in Listing 10-2.
+حالا باید بزرگ‌ترین عدد را در دو فهرست متفاوت پیدا کنیم. یک راه این است که کد نمونهٔ ۱۰-۱ را در دو جای برنامه تکرار کنیم، مثل نمونهٔ ۱۰-۲.
 
-<Listing number="10-2" file-name="src/main.rs" caption="Code to find the largest number in *two* lists of numbers">
+<Listing number="10-2" file-name="src/main.rs" caption="کد پیدا کردن بزرگ‌ترین عدد در *دو* فهرست">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-02/src/main.rs}}
@@ -71,21 +36,13 @@ the same logic at two different places in the program, as shown in Listing 10-2.
 
 </Listing>
 
-Although this code works, duplicating code is tedious and error-prone. We also
-have to remember to update the code in multiple places when we want to change
-it.
+کد کار می‌کند، اما تکرار کد خسته‌کننده است و احتمال اشتباه را بالا می‌برد. هر بار کد عوض شود باید یادمان باشد چند جا آن را به‌روز کنیم.
 
-To eliminate this duplication, we’ll create an abstraction by defining a
-function that operates on any list of integers passed in as a parameter. This
-solution makes our code clearer and lets us express the concept of finding the
-largest number in a list abstractly.
+برای حذف تکرار، یک function تعریف می‌کنیم که با هر فهرست عدد صحیحی که به‌عنوان parameter می‌گیرد کار کند. با این abstraction، کد روشن‌تر می‌شود و می‌توانیم پیدا کردن بزرگ‌ترین عضو را مستقل از یک فهرست مشخص بیان کنیم.
 
-In Listing 10-3, we extract the code that finds the largest number into a
-function named `largest`. Then, we call the function to find the largest number
-in the two lists from Listing 10-2. We could also use the function on any other
-list of `i32` values we might have in the future.
+در نمونهٔ ۱۰-۳ کد پیدا کردن بزرگ‌ترین عدد را در function به نام `largest` جدا می‌کنیم. بعد برای هر دو فهرست نمونهٔ ۱۰-۲ آن را فراخوانی می‌کنیم. اگر در آینده فهرست دیگری از مقدارهای `i32` داشته باشیم، می‌توانیم همین function را به کار ببریم.
 
-<Listing number="10-3" file-name="src/main.rs" caption="Abstracted code to find the largest number in two lists">
+<Listing number="10-3" file-name="src/main.rs" caption="کد مشترک پیدا کردن بزرگ‌ترین عدد در دو فهرست">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-03/src/main.rs:here}}
@@ -93,23 +50,14 @@ list of `i32` values we might have in the future.
 
 </Listing>
 
-The `largest` function has a parameter called `list`, which represents any
-concrete slice of `i32` values we might pass into the function. As a result,
-when we call the function, the code runs on the specific values that we pass
-in.
+`largest` یک parameter به نام `list` دارد که نمایندهٔ هر slice از مقدارهای `i32` است. هنگام فراخوانی، بدنه روی مقدارهای مشخصی که داده‌ایم اجرا می‌شود.
 
-In summary, here are the steps we took to change the code from Listing 10-2 to
-Listing 10-3:
+خلاصه، برای رسیدن از نمونهٔ ۱۰-۲ به ۱۰-۳ این کارها را کردیم:
 
-1. Identify duplicate code.
-1. Extract the duplicate code into the body of the function, and specify the
-   inputs and return values of that code in the function signature.
-1. Update the two instances of duplicated code to call the function instead.
+1. کد تکراری را پیدا کردیم.
+1. آن را در بدنهٔ یک function جدا کردیم و ورودی و مقدار برگشتی‌اش را در امضا نوشتیم.
+1. دو بخش تکراری را با فراخوانی همان function جایگزین کردیم.
 
-Next, we’ll use these same steps with generics to reduce code duplication. In
-the same way that the function body can operate on an abstract `list` instead
-of specific values, generics allow code to operate on abstract types.
+حالا با همین مراحل و generics تکرار را کم می‌کنیم. همان‌طور که بدنهٔ function به‌جای مقدارهای مشخص با `list` کار می‌کند، generics اجازه می‌دهد کد با type های انتزاعی کار کند.
 
-For example, say we had two functions: one that finds the largest item in a
-slice of `i32` values and one that finds the largest item in a slice of `char`
-values. How would we eliminate that duplication? Let’s find out!
+فرض کنید یک function بزرگ‌ترین عضو یک slice از `i32` و یکی دیگر بزرگ‌ترین عضو یک slice از `char` را پیدا می‌کند. چطور تکرار بین این دو را حذف کنیم؟ بیایید ببینیم.

@@ -2,37 +2,21 @@
 
 <a id="traits-defining-shared-behavior"></a>
 
-## Defining Shared Behavior with Traits
+## تعریف رفتار مشترک با trait { #defining-shared-behavior-with-traits }
 
-A _trait_ defines the functionality a particular type has and can share with
-other types. We can use traits to define shared behavior in an abstract way. We
-can use _trait bounds_ to specify that a generic type can be any type that has
-certain behavior.
+_Trait_ توانایی‌ای را تعریف می‌کند که یک type می‌تواند با type های دیگر به اشتراک بگذارد. با trait، رفتار مشترک را به‌شکل انتزاعی بیان می‌کنیم. با _trait bound_ هم می‌گوییم یک generic type می‌تواند هر type ی باشد که رفتاری مشخص داشته باشد.
 
-> Note: Traits are similar to a feature often called _interfaces_ in other
-> languages, although with some differences.
+> **نکته:** trait شبیه امکانی است که در بعضی زبان‌های دیگر interface می‌نامند، با چند تفاوت.
 
-### Defining a Trait
+### تعریف trait { #defining-a-trait }
 
-A type’s behavior consists of the methods we can call on that type. Different
-types share the same behavior if we can call the same methods on all of those
-types. Trait definitions are a way to group method signatures together to
-define a set of behaviors necessary to accomplish some purpose.
+رفتار یک type از method هایی می‌آید که می‌توانیم روی آن صدا بزنیم. اگر بتوانیم method های یکسانی را روی چند type صدا بزنیم، رفتار مشترک دارند. در تعریف trait، امضاهای method را کنار هم می‌گذاریم تا مجموعهٔ رفتارهای لازم برای یک هدف را مشخص کنیم.
 
-For example, let’s say we have multiple structs that hold various kinds and
-amounts of text: a `NewsArticle` struct that holds a news story filed in a
-particular location and a `SocialPost` that can have, at most, 280 characters
-along with metadata that indicates whether it was a new post, a repost, or a
-reply to another post.
+فرض کنید چند struct داریم که متن‌هایی از جنس و اندازهٔ متفاوت نگه می‌دارند. `NewsArticle` خبر نوشته‌شده در محلی مشخص را نگه می‌دارد. `SocialPost` حداکثر ۲۸۰ character و metadata ای دارد که نشان می‌دهد نوشتهٔ تازه، بازنشر یا پاسخ به نوشتهٔ دیگری است.
 
-We want to make a media aggregator library crate named `aggregator` that can
-display summaries of data that might be stored in a `NewsArticle` or
-`SocialPost` instance. To do this, we need a summary from each type, and we’ll
-request that summary by calling a `summarize` method on an instance. Listing
-10-12 shows the definition of a public `Summary` trait that expresses this
-behavior.
+می‌خواهیم یک library crate به نام `aggregator` بسازیم که خلاصهٔ داده‌های یک instance از `NewsArticle` یا `SocialPost` را نمایش دهد. برای گرفتن خلاصهٔ هر type، method به نام `summarize` را روی یک instance صدا می‌زنیم. نمونهٔ ۱۰-۱۲ تعریف trait عمومی `Summary` را نشان می‌دهد که همین رفتار را بیان می‌کند.
 
-<Listing number="10-12" file-name="src/lib.rs" caption="A `Summary` trait that consists of the behavior provided by a `summarize` method">
+<Listing number="10-12" file-name="src/lib.rs" caption="trait به نام `Summary` که رفتار method به نام `summarize` را تعریف می‌کند">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-12/src/lib.rs}}
@@ -40,33 +24,17 @@ behavior.
 
 </Listing>
 
-Here, we declare a trait using the `trait` keyword and then the trait’s name,
-which is `Summary` in this case. We also declare the trait as `pub` so that
-crates depending on this crate can make use of this trait too, as we’ll see in
-a few examples. Inside the curly brackets, we declare the method signatures
-that describe the behaviors of the types that implement this trait, which in
-this case is `fn summarize(&self) -> String`.
+با keyword به نام `trait` شروع می‌کنیم و بعد نام trait را می‌نویسیم که اینجا `Summary` است. آن را `pub` هم می‌کنیم تا crate های وابسته بتوانند از آن استفاده کنند. درون آکولادها امضای method های لازم را می‌نویسیم که در این مثال `fn summarize(&self) -> String` است.
 
-After the method signature, instead of providing an implementation within curly
-brackets, we use a semicolon. Each type implementing this trait must provide
-its own custom behavior for the body of the method. The compiler will enforce
-that any type that has the `Summary` trait will have the method `summarize`
-defined with this signature exactly.
+بعد از امضا به‌جای بدنه در آکولاد، semicolon می‌گذاریم. هر type ی که این trait را پیاده کند، باید بدنهٔ مناسب خودش را بنویسد. compiler بررسی می‌کند که هر type دارای `Summary`، method به نام `summarize` را دقیقاً با همین امضا تعریف کرده باشد.
 
-A trait can have multiple methods in its body: The method signatures are listed
-one per line, and each line ends in a semicolon.
+یک trait می‌تواند چند method داشته باشد. هر امضا را در یک خط می‌نویسیم و به انتهای آن semicolon می‌گذاریم.
 
-### Implementing a Trait on a Type
+### پیاده‌سازی trait روی یک type { #implementing-a-trait-on-a-type }
 
-Now that we’ve defined the desired signatures of the `Summary` trait’s methods,
-we can implement it on the types in our media aggregator. Listing 10-13 shows
-an implementation of the `Summary` trait on the `NewsArticle` struct that uses
-the headline, the author, and the location to create the return value of
-`summarize`. For the `SocialPost` struct, we define `summarize` as the username
-followed by the entire text of the post, assuming that the post content is
-already limited to 280 characters.
+حالا که امضاهای لازم برای `Summary` را تعریف کرده‌ایم، آن را روی type های aggregator پیاده می‌کنیم. در نمونهٔ ۱۰-۱۳، `Summary` روی `NewsArticle` از عنوان، نویسنده و محل خبر برای ساختن مقدار برگشتی `summarize` استفاده می‌کند. روی `SocialPost`، خلاصه از نام کاربری و متن کامل نوشته ساخته می‌شود، با این فرض که متن از قبل به ۲۸۰ character محدود شده است.
 
-<Listing number="10-13" file-name="src/lib.rs" caption="Implementing the `Summary` trait on the `NewsArticle` and `SocialPost` types">
+<Listing number="10-13" file-name="src/lib.rs" caption="پیاده‌سازی trait به نام `Summary` روی `NewsArticle` و `SocialPost`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-13/src/lib.rs:here}}
@@ -74,64 +42,31 @@ already limited to 280 characters.
 
 </Listing>
 
-Implementing a trait on a type is similar to implementing regular methods. The
-difference is that after `impl`, we put the trait name we want to implement,
-then use the `for` keyword, and then specify the name of the type we want to
-implement the trait for. Within the `impl` block, we put the method signatures
-that the trait definition has defined. Instead of adding a semicolon after each
-signature, we use curly brackets and fill in the method body with the specific
-behavior that we want the methods of the trait to have for the particular type.
+پیاده‌سازی trait روی type شبیه تعریف method معمولی است. فرقش این است که بعد از `impl` نام trait، سپس keyword به نام `for` و بعد نام type را می‌نویسیم. در block از نوع `impl` امضاهای تعیین‌شده در تعریف trait را می‌آوریم. به‌جای semicolon انتهای هر امضا، در آکولادها بدنهٔ method را با رفتاری که برای این type می‌خواهیم می‌نویسیم.
 
-Now that the library has implemented the `Summary` trait on `NewsArticle` and
-`SocialPost`, users of the crate can call the trait methods on instances of
-`NewsArticle` and `SocialPost` in the same way we call regular methods. The only
-difference is that the user must bring the trait into scope as well as the
-types. Here’s an example of how a binary crate could use our `aggregator`
-library crate:
+چون library ما حالا `Summary` را روی `NewsArticle` و `SocialPost` پیاده کرده است، استفاده‌کنندهٔ crate می‌تواند method های trait را روی instance این type ها مثل method معمولی صدا بزند. تنها تفاوت این است که باید هم type و هم trait را در scope بیاورد. این هم نمونه‌ای از استفادهٔ یک binary crate از library crate به نام `aggregator`:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-01-calling-trait-method/src/main.rs}}
 ```
 
-This code prints `1 new post: horse_ebooks: of course, as you probably already
-know, people`.
+این کد `1 new post: horse_ebooks: of course, as you probably already know, people` را چاپ می‌کند.
 
-Other crates that depend on the `aggregator` crate can also bring the `Summary`
-trait into scope to implement `Summary` on their own types. One restriction to
-note is that we can implement a trait on a type only if either the trait or the
-type, or both, are local to our crate. For example, we can implement standard
-library traits like `Display` on a custom type like `SocialPost` as part of our
-`aggregator` crate functionality because the type `SocialPost` is local to our
-`aggregator` crate. We can also implement `Summary` on `Vec<T>` in our
-`aggregator` crate because the trait `Summary` is local to our `aggregator`
-crate.
+crate های وابسته به `aggregator` می‌توانند `Summary` را در scope بیاورند و روی type های خودشان پیاده کنند. یک محدودیت وجود دارد: trait یا type، یا هر دو، باید در crate ما تعریف شده باشند. مثلاً در `aggregator` می‌توانیم trait از standard library مثل `Display` را روی `SocialPost` پیاده کنیم چون `SocialPost` در همین crate تعریف شده است. `Summary` را روی `Vec<T>` هم می‌توانیم پیاده کنیم، چون این بار خود trait به crate ما تعلق دارد.
 
-But we can’t implement external traits on external types. For example, we can’t
-implement the `Display` trait on `Vec<T>` within our `aggregator` crate,
-because `Display` and `Vec<T>` are both defined in the standard library and
-aren’t local to our `aggregator` crate. This restriction is part of a property
-called _coherence_, and more specifically the _orphan rule_, so named because
-the parent type is not present. This rule ensures that other people’s code
-can’t break your code and vice versa. Without the rule, two crates could
-implement the same trait for the same type, and Rust wouldn’t know which
-implementation to use.
+نمی‌توانیم trait خارجی را روی type خارجی پیاده کنیم. مثلاً در `aggregator`، امکان پیاده‌سازی `Display` روی `Vec<T>` را نداریم چون هر دو در standard library تعریف شده‌اند. این محدودیت بخشی از ویژگی _coherence_ است و مشخصاً _orphan rule_ نام دارد، چون type والد حاضر نیست. این قاعده مانع می‌شود کد ما و دیگران همدیگر را خراب کنند. بدون آن، دو crate می‌توانستند همان trait را روی همان type پیاده کنند و Rust نمی‌دانست کدام را به کار بگیرد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="default-implementations"></a>
 
-### Using Default Implementations
+### استفاده از پیاده‌سازی پیش‌فرض { #using-default-implementations }
 
-Sometimes it’s useful to have default behavior for some or all of the methods
-in a trait instead of requiring implementations for all methods on every type.
-Then, as we implement the trait on a particular type, we can keep or override
-each method’s default behavior.
+گاهی خوب است برای بخشی یا همهٔ method های trait، رفتار پیش‌فرضی داشته باشیم تا لازم نباشد همهٔ type ها همهٔ بدنه‌ها را بنویسند. هنگام پیاده‌سازی trait روی یک type می‌توانیم برای هر method همان رفتار پیش‌فرض را نگه داریم یا آن را override کنیم.
 
-In Listing 10-14, we specify a default string for the `summarize` method of the
-`Summary` trait instead of only defining the method signature, as we did in
-Listing 10-12.
+در نمونهٔ ۱۰-۱۴، به‌جای اینکه مثل ۱۰-۱۲ فقط امضای `summarize` را بنویسیم، برای method متعلق به `Summary` یک string پیش‌فرض برمی‌گردانیم.
 
-<Listing number="10-14" file-name="src/lib.rs" caption="Defining a `Summary` trait with a default implementation of the `summarize` method">
+<Listing number="10-14" file-name="src/lib.rs" caption="تعریف `Summary` با پیاده‌سازی پیش‌فرض برای `summarize`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-14/src/lib.rs:here}}
@@ -139,60 +74,39 @@ Listing 10-12.
 
 </Listing>
 
-To use a default implementation to summarize instances of `NewsArticle`, we
-specify an empty `impl` block with `impl Summary for NewsArticle {}`.
+برای خلاصه کردن instance های `NewsArticle` با رفتار پیش‌فرض، یک block خالی به‌شکل `impl Summary for NewsArticle {}` می‌نویسیم.
 
-Even though we’re no longer defining the `summarize` method on `NewsArticle`
-directly, we’ve provided a default implementation and specified that
-`NewsArticle` implements the `Summary` trait. As a result, we can still call
-the `summarize` method on an instance of `NewsArticle`, like this:
+با اینکه `summarize` را مستقیم روی `NewsArticle` تعریف نکرده‌ایم، پیاده‌سازی پیش‌فرض آماده است و گفته‌ایم `NewsArticle` دارای `Summary` است. پس باز هم می‌توانیم `summarize` را روی یک instance صدا بزنیم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-02-calling-default-impl/src/main.rs:here}}
 ```
 
-This code prints `New article available! (Read more...)`.
+این کد `New article available! (Read more...)` را چاپ می‌کند.
 
-Creating a default implementation doesn’t require us to change anything about
-the implementation of `Summary` on `SocialPost` in Listing 10-13. The reason is
-that the syntax for overriding a default implementation is the same as the
-syntax for implementing a trait method that doesn’t have a default
-implementation.
+با اضافه کردن پیاده‌سازی پیش‌فرض، نیازی به تغییر پیاده‌سازی `Summary` روی `SocialPost` در نمونهٔ ۱۰-۱۳ نداریم. syntax مربوط به override کردن رفتار پیش‌فرض همان syntax پیاده‌سازی method ی است که پیش‌فرض ندارد.
 
-Default implementations can call other methods in the same trait, even if those
-other methods don’t have a default implementation. In this way, a trait can
-provide a lot of useful functionality and only require implementors to specify
-a small part of it. For example, we could define the `Summary` trait to have a
-`summarize_author` method whose implementation is required, and then define a
-`summarize` method that has a default implementation that calls the
-`summarize_author` method:
+پیاده‌سازی پیش‌فرض می‌تواند method دیگری از همان trait را صدا بزند، حتی اگر آن method پیش‌فرضی نداشته باشد. با این روش، trait رفتار زیادی ارائه می‌کند و از implementor فقط بخش کوچکی را می‌خواهد. مثلاً می‌توانیم برای `Summary`، پیاده‌سازی `summarize_author` را ضروری کنیم و در بدنهٔ پیش‌فرض `summarize`، آن را صدا بزنیم:
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/lib.rs:here}}
 ```
 
-To use this version of `Summary`, we only need to define `summarize_author`
-when we implement the trait on a type:
+برای استفاده از این نسخهٔ `Summary`، موقع پیاده‌سازی trait روی type فقط لازم است `summarize_author` را تعریف کنیم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/lib.rs:impl}}
 ```
 
-After we define `summarize_author`, we can call `summarize` on instances of the
-`SocialPost` struct, and the default implementation of `summarize` will call the
-definition of `summarize_author` that we’ve provided. Because we’ve implemented
-`summarize_author`, the `Summary` trait has given us the behavior of the
-`summarize` method without requiring us to write any more code. Here’s what
-that looks like:
+بعد از تعریف `summarize_author` می‌توانیم `summarize` را روی instance های `SocialPost` صدا بزنیم. پیش‌فرض `summarize`، بدنه‌ای را که ما برای `summarize_author` نوشته‌ایم صدا می‌زند. با نوشتن همان بخش کوتاه، `Summary` رفتار `summarize` را در اختیارمان می‌گذارد. به این شکل:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-03-default-impl-calls-other-methods/src/main.rs:here}}
 ```
 
-This code prints `1 new post: (Read more from @horse_ebooks...)`.
+این کد `1 new post: (Read more from @horse_ebooks...)` را چاپ می‌کند.
 
-Note that it isn’t possible to call the default implementation from an
-overriding implementation of that same method.
+نمی‌شود از درون override یک method، پیاده‌سازی پیش‌فرض همان method را صدا زد.
 
 {{#quiz ../quizzes/ch10-02-traits-sec1.toml}}
 
@@ -200,35 +114,23 @@ overriding implementation of that same method.
 
 <a id="traits-as-parameters"></a>
 
-### Using Traits as Parameters
+### استفاده از trait در parameter { #using-traits-as-parameters }
 
-Now that you know how to define and implement traits, we can explore how to use
-traits to define functions that accept many different types. We’ll use the
-`Summary` trait we implemented on the `NewsArticle` and `SocialPost` types in
-Listing 10-13 to define a `notify` function that calls the `summarize` method
-on its `item` parameter, which is of some type that implements the `Summary`
-trait. To do this, we use the `impl Trait` syntax, like this:
+حالا که تعریف و پیاده‌سازی trait را دیدید، ببینیم چطور function ی تعریف کنیم که چند type مختلف را بپذیرد. از `Summary` که در نمونهٔ ۱۰-۱۳ روی `NewsArticle` و `SocialPost` پیاده کردیم، برای تعریف `notify` استفاده می‌کنیم. این function، method به نام `summarize` را روی parameter به نام `item` صدا می‌زند. `item` از هر type ی است که `Summary` را پیاده کرده باشد. syntax به‌شکل `impl Trait` را به کار می‌بریم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-04-traits-as-parameters/src/lib.rs:here}}
 ```
 
-Instead of a concrete type for the `item` parameter, we specify the `impl`
-keyword and the trait name. This parameter accepts any type that implements the
-specified trait. In the body of `notify`, we can call any methods on `item`
-that come from the `Summary` trait, such as `summarize`. We can call `notify`
-and pass in any instance of `NewsArticle` or `SocialPost`. Code that calls the
-function with any other type, such as a `String` or an `i32`, won’t compile,
-because those types don’t implement `Summary`.
+به‌جای type مشخص برای `item`، می‌نویسیم `impl` و بعد نام trait را می‌آوریم. این parameter هر type ی را با پیاده‌سازی trait مشخص‌شده می‌پذیرد. در بدنهٔ `notify` می‌توانیم method های `Summary` مثل `summarize` را روی `item` صدا بزنیم. هر instance از `NewsArticle` یا `SocialPost` را می‌توان به `notify` داد. اگر type دیگری مثل `String` یا `i32` بدهیم، compile نمی‌شود چون آن‌ها `Summary` را پیاده نکرده‌اند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="fixing-the-largest-function-with-trait-bounds"></a>
 
-#### Trait Bound Syntax
+#### syntax مربوط به trait bound { #trait-bound-syntax }
 
-The `impl Trait` syntax works for straightforward cases but is actually syntax
-sugar for a longer form known as a _trait bound_; it looks like this:
+`impl Trait` برای حالت ساده مناسب است. در اصل شکل کوتاه syntax مفصل‌تری به نام _trait bound_ است که به این شکل نوشته می‌شود:
 
 ```rust,ignore
 pub fn notify<T: Summary>(item: &T) {
@@ -236,128 +138,83 @@ pub fn notify<T: Summary>(item: &T) {
 }
 ```
 
-This longer form is equivalent to the example in the previous section but is
-more verbose. We place trait bounds with the declaration of the generic type
-parameter after a colon and inside angle brackets.
+این شکل بلندتر با مثال بخش پیش معادل است. trait bound را با اعلان generic type parameter، بعد از colon و داخل angle bracket، می‌نویسیم.
 
-The `impl Trait` syntax is convenient and makes for more concise code in simple
-cases, while the fuller trait bound syntax can express more complexity in other
-cases. For example, we can have two parameters that implement `Summary`. Doing
-so with the `impl Trait` syntax looks like this:
+`impl Trait` در موارد ساده کوتاه و راحت است. syntax کامل trait bound می‌تواند شرط‌های پیچیده‌تری را بیان کند. مثلاً دو parameter داشته باشیم که هر دو `Summary` را پیاده می‌کنند. با `impl Trait` به این شکل نوشته می‌شود:
 
 ```rust,ignore
 pub fn notify(item1: &impl Summary, item2: &impl Summary) {
 ```
 
-Using `impl Trait` is appropriate if we want this function to allow `item1` and
-`item2` to have different types (as long as both types implement `Summary`). If
-we want to force both parameters to have the same type, however, we must use a
-trait bound, like this:
+`impl Trait` وقتی مناسب است که `item1` و `item2` بتوانند type های متفاوت داشته باشند، به شرط آنکه هر دو `Summary` را پیاده کنند. اگر بخواهیم type هر دو یکی باشد، باید از trait bound استفاده کنیم:
 
 ```rust,ignore
 pub fn notify<T: Summary>(item1: &T, item2: &T) {
 ```
 
-The generic type `T` specified as the type of the `item1` and `item2`
-parameters constrains the function such that the concrete type of the value
-passed as an argument for `item1` and `item2` must be the same.
+`T` که type مربوط به هر دو parameter یعنی `item1` و `item2` است باعث می‌شود argument های هر دو، یک type مشخص داشته باشند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="specifying-multiple-trait-bounds-with-the--syntax"></a>
 
-#### Multiple Trait Bounds with the `+` Syntax
+#### چند trait bound با `+` { #multiple-trait-bounds-with-the--syntax }
 
-We can also specify more than one trait bound. Say we wanted `notify` to use
-display formatting as well as `summarize` on `item`: We specify in the `notify`
-definition that `item` must implement both `Display` and `Summary`. We can do
-so using the `+` syntax:
+می‌توانیم چند trait bound تعیین کنیم. مثلاً می‌خواهیم `notify` بتواند هم `summarize` را روی `item` صدا بزند و هم آن را برای نمایش format کند. در تعریف `notify` می‌گوییم `item` باید هم `Display` و هم `Summary` را پیاده‌سازی کند. با syntax به‌شکل `+`:
 
 ```rust,ignore
 pub fn notify(item: &(impl Summary + Display)) {
 ```
 
-The `+` syntax is also valid with trait bounds on generic types:
+syntax به‌شکل `+` برای trait bound روی generic type هم معتبر است:
 
 ```rust,ignore
 pub fn notify<T: Summary + Display>(item: &T) {
 ```
 
-With the two trait bounds specified, the body of `notify` can call `summarize`
-and use `{}` to format `item`.
+با این دو trait bound، بدنهٔ `notify` هم می‌تواند `summarize` را صدا بزند و هم `item` را با `{}` format کند.
 
-#### Clearer Trait Bounds with `where` Clauses
+#### خواناتر کردن trait bound با `where` { #clearer-trait-bounds-with-where-clauses }
 
-Using too many trait bounds has its downsides. Each generic has its own trait
-bounds, so functions with multiple generic type parameters can contain lots of
-trait bound information between the function’s name and its parameter list,
-making the function signature hard to read. For this reason, Rust has alternate
-syntax for specifying trait bounds inside a `where` clause after the function
-signature. So, instead of writing this:
+وقتی trait bound زیاد باشد، خواندن امضا دشوار می‌شود. هر generic، trait bound های خودش را دارد و در function با چند generic type parameter، این شرط‌ها بین نام function و فهرست parameter ها جمع می‌شوند. برای همین Rust syntax دیگری دارد که شرط‌ها را بعد از امضا در clause به نام `where` می‌آورد. به‌جای این شکل:
 
 ```rust,ignore
 fn some_function<T: Display + Clone, U: Clone + Debug>(t: &T, u: &U) -> i32 {
 ```
 
-we can use a `where` clause, like this:
+می‌توانیم از clause به نام `where` استفاده کنیم:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-07-where-clause/src/lib.rs:here}}
 ```
 
-This function’s signature is less cluttered: The function name, parameter list,
-and return type are close together, similar to a function without lots of trait
-bounds.
+حالا امضا خلوت‌تر است. نام function، parameter ها و return type کنار هم‌اند، مثل function ی که trait bound زیادی ندارد.
 
-### Returning Types That Implement Traits
+### برگرداندن type ی با پیاده‌سازی trait { #returning-types-that-implement-traits }
 
-We can also use the `impl Trait` syntax in the return position to return a
-value of some type that implements a trait, as shown here:
+با syntax به‌شکل `impl Trait` در جای return type می‌توانیم مقداری برگردانیم که type اش یک trait را پیاده می‌کند:
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-05-returning-impl-trait/src/lib.rs:here}}
 ```
 
-By using `impl Summary` for the return type, we specify that the
-`returns_summarizable` function returns some type that implements the `Summary`
-trait without naming the concrete type. In this case, `returns_summarizable`
-returns a `SocialPost`, but the code calling this function doesn’t need to know
-that.
+با `impl Summary` در return type می‌گوییم `returns_summarizable` از type ی مقدار برمی‌گرداند که `Summary` را پیاده می‌کند، بدون ذکر type مشخص. در مثال ما `returns_summarizable` یک `SocialPost` می‌دهد، اما فراخواننده لازم نیست بداند.
 
-The ability to specify a return type only by the trait it implements is
-especially useful in the context of closures and iterators, which we cover in
-Chapter 13. Closures and iterators create types that only the compiler knows or
-types that are very long to specify. The `impl Trait` syntax lets you concisely
-specify that a function returns some type that implements the `Iterator` trait
-without needing to write out a very long type.
+این شیوه، به‌خصوص برای closure و iterator که در فصل ۱۳ می‌بینیم، مفید است. آن‌ها type هایی دارند که فقط compiler می‌شناسد یا نوشتنشان خیلی طولانی است. با `impl Trait` کوتاه می‌گوییم function از type ی مقدار می‌دهد که `Iterator` را پیاده کرده است.
 
-However, you can only use `impl Trait` if you’re returning a single type. For
-example, this code that returns either a `NewsArticle` or a `SocialPost` with
-the return type specified as `impl Summary` wouldn’t work:
+`impl Trait` فقط وقتی قابل‌استفاده است که یک type مشخص برگردانید. برای نمونه، کدی که با return type به‌شکل `impl Summary` گاهی `NewsArticle` و گاهی `SocialPost` بدهد، کار نمی‌کند:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-06-impl-trait-returns-one-type/src/lib.rs:here}}
 ```
 
-Returning either a `NewsArticle` or a `SocialPost` isn’t allowed due to
-restrictions around how the `impl Trait` syntax is implemented in the compiler.
-We’ll cover how to write a function with this behavior in the [“Using Trait
-Objects to Abstract over Shared Behavior”][trait-objects]<!-- ignore -->
-section of Chapter 18.
+به‌خاطر نحوهٔ پیاده‌سازی `impl Trait` در compiler، برگرداندن یکی از `NewsArticle` و `SocialPost` مجاز نیست. در بخش [«انتزاع رفتار مشترک با trait object»][trait-objects]<!-- ignore --> از فصل ۱۸ می‌بینیم چطور function ی با این رفتار بنویسیم.
 
-### Using Trait Bounds to Conditionally Implement Methods
+### پیاده‌سازی شرطی method با trait bound { #using-trait-bounds-to-conditionally-implement-methods }
 
-By using a trait bound with an `impl` block that uses generic type parameters,
-we can implement methods conditionally for types that implement the specified
-traits. For example, the type `Pair<T>` in Listing 10-15 always implements the
-`new` function to return a new instance of `Pair<T>` (recall from the [“Method
-Syntax”][methods]<!-- ignore --> section of Chapter 5 that `Self` is a type
-alias for the type of the `impl` block, which in this case is `Pair<T>`). But
-in the next `impl` block, `Pair<T>` only implements the `cmp_display` method if
-its inner type `T` implements the `PartialOrd` trait that enables comparison
-_and_ the `Display` trait that enables printing.
+با trait bound روی block از نوع `impl` که generic type parameter دارد، می‌شود method را مشروط به پیاده‌سازی trait روی type کرد. مثلاً `Pair<T>` در نمونهٔ ۱۰-۱۵ همیشه function به نام `new` را برای ساخت instance تازهٔ `Pair<T>` دارد. از بخش [«syntax مربوط به method»][methods]<!-- ignore --> در فصل ۵ به یاد دارید که `Self` نام دیگر type مربوط به block از نوع `impl` است، یعنی اینجا `Pair<T>`. اما در block بعدی، `cmp_display` فقط وقتی برای `Pair<T>` تعریف می‌شود که `T` هم trait به نام `PartialOrd` برای مقایسه و هم `Display` برای چاپ را پیاده کند.
 
-<Listing number="10-15" file-name="src/lib.rs" caption="Conditionally implementing methods on a generic type depending on trait bounds">
+<Listing number="10-15" file-name="src/lib.rs" caption="پیاده‌سازی شرطی method روی generic type بر مبنای trait bound">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-15/src/lib.rs}}
@@ -365,12 +222,7 @@ _and_ the `Display` trait that enables printing.
 
 </Listing>
 
-We can also conditionally implement a trait for any type that implements
-another trait. Implementations of a trait on any type that satisfies the trait
-bounds are called _blanket implementations_ and are used extensively in the
-Rust standard library. For example, the standard library implements the
-`ToString` trait on any type that implements the `Display` trait. The `impl`
-block in the standard library looks similar to this code:
+می‌توانیم trait ی را برای همهٔ type هایی که trait دیگری دارند هم پیاده کنیم. به پیاده‌سازی trait روی هر type ی که trait bound ها را برآورده کند، _blanket implementation_ می‌گویند. standard library زیاد از آن استفاده می‌کند. مثلاً `ToString` را روی هر type دارای `Display` پیاده کرده است. block از نوع `impl` در standard library شبیه این است:
 
 ```rust,ignore
 impl<T: Display> ToString for T {
@@ -378,29 +230,15 @@ impl<T: Display> ToString for T {
 }
 ```
 
-Because the standard library has this blanket implementation, we can call the
-`to_string` method defined by the `ToString` trait on any type that implements
-the `Display` trait. For example, we can turn integers into their corresponding
-`String` values like this because integers implement `Display`:
+با این blanket implementation، می‌توانیم method به نام `to_string` از trait به نام `ToString` را روی هر type دارای `Display` صدا بزنیم. مثلاً چون integer ها `Display` را پیاده می‌کنند، می‌شود آن‌ها را به `String` مربوط به خودشان تبدیل کرد:
 
 ```rust
 let s = 3.to_string();
 ```
 
-Blanket implementations appear in the documentation for the trait in the
-“Implementors” section.
+در مستندات trait، blanket implementation ها زیر بخش «Implementors» می‌آیند.
 
-Traits and trait bounds let us write code that uses generic type parameters to
-reduce duplication but also specify to the compiler that we want the generic
-type to have particular behavior. The compiler can then use the trait bound
-information to check that all the concrete types used with our code provide the
-correct behavior. In dynamically typed languages, we would get an error at
-runtime if we called a method on a type that didn’t define the method. But Rust
-moves these errors to compile time so that we’re forced to fix the problems
-before our code is even able to run. Additionally, we don’t have to write code
-that checks for behavior at runtime, because we’ve already checked at compile
-time. Doing so improves performance without having to give up the flexibility
-of generics.
+با trait و trait bound، می‌توانیم با generic type parameter تکرار را کم کنیم و هم‌زمان به compiler بگوییم generic type چه رفتاری باید داشته باشد. compiler بررسی می‌کند هر type مشخصی که با کد استفاده می‌شود، آن رفتار را ارائه کند. در زبان با dynamic typing، فراخوانی method ی که روی type تعریف نشده ممکن است تازه در runtime خطا بدهد. Rust خطا را به compile time می‌آورد تا پیش از اجرا حلش کنیم. چون بررسی رفتار همان‌جا انجام شده، لازم نیست کد جداگانه‌ای برای بررسی در runtime بنویسیم. این کار کارایی را بهتر می‌کند و انعطاف generics را نگه می‌دارد.
 
 {{#quiz ../quizzes/ch10-02-traits-sec2.toml}}
 
