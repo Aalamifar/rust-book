@@ -1,28 +1,14 @@
-## Building a Single-Threaded Web Server
+## ساخت web server تک‌thread { #building-a-single-threaded-web-server }
 
-We’ll start by getting a single-threaded web server working. Before we begin,
-let’s look at a quick overview of the protocols involved in building web
-servers. The details of these protocols are beyond the scope of this book, but
-a brief overview will give you the information you need.
+اول یک web server با یک thread راه می‌اندازیم. قبل از شروع، مرور کوتاهی بر protocolهای موردنیاز داریم. وارد همهٔ جزئیات نمی‌شویم و فقط آنچه برای ساخت server لازم است می‌آوریم.
 
-The two main protocols involved in web servers are _Hypertext Transfer
-Protocol_ _(HTTP)_ and _Transmission Control Protocol_ _(TCP)_. Both protocols
-are _request-response_ protocols, meaning a _client_ initiates requests and a
-_server_ listens to the requests and provides a response to the client. The
-contents of those requests and responses are defined by the protocols.
+دو protocol اصلی اینجا _Hypertext Transfer Protocol_ یا _HTTP_ و _Transmission Control Protocol_ یا _TCP_ هستند. هر دو بر اساس _request-response_ کار می‌کنند. یعنی _client_ درخواست را شروع می‌کند و _server_ منتظر دریافت آن می‌ماند و پاسخ می‌دهد. هر protocol مشخص می‌کند پیام‌ها چطور ردوبدل شوند.
 
-TCP is the lower-level protocol that describes the details of how information
-gets from one server to another but doesn’t specify what that information is.
-HTTP builds on top of TCP by defining the contents of the requests and
-responses. It’s technically possible to use HTTP with other protocols, but in
-the vast majority of cases, HTTP sends its data over TCP. We’ll work with the
-raw bytes of TCP and HTTP requests and responses.
+TCP در لایهٔ پایین‌تر قرار دارد و مشخص می‌کند اطلاعات چگونه از یک دستگاه به دستگاه دیگر برسد، بدون تعیین معنای آن اطلاعات. HTTP روی TCP، محتوای درخواست و پاسخ را تعریف می‌کند. می‌شود HTTP را با بعضی protocolهای دیگر هم به کار برد، ولی در این نمونه داده را روی TCP می‌فرستیم. با byteهای خام اتصال TCP و پیام‌های HTTP کار می‌کنیم.
 
-### Listening to the TCP Connection
+### گوش دادن برای اتصال TCP { #listening-to-the-tcp-connection }
 
-Our web server needs to listen to a TCP connection, so that’s the first part
-we’ll work on. The standard library offers a `std::net` module that lets us do
-this. Let’s make a new project in the usual fashion:
+web server باید آمادهٔ پذیرش اتصال TCP باشد. module به نام `std::net` در standard library این امکان را می‌دهد. ابتدا مثل قبل یک پروژهٔ تازه بسازید.
 
 ```console
 $ cargo new hello
@@ -30,11 +16,9 @@ $ cargo new hello
 $ cd hello
 ```
 
-Now enter the code in Listing 21-1 in _src/main.rs_ to start. This code will
-listen at the local address `127.0.0.1:7878` for incoming TCP streams. When it
-gets an incoming stream, it will print `Connection established!`.
+کد Listing 21-1 را در _src/main.rs_ بگذارید. برنامه روی نشانی محلی `127.0.0.1:7878` منتظر TCP stream ورودی می‌ماند. با رسیدن یک stream، پیام `Connection established!` را چاپ می‌کند.
 
-<Listing number="21-1" file-name="src/main.rs" caption="Listening for incoming streams and printing a message when we receive a stream">
+<Listing number="21-1" file-name="src/main.rs" caption="گوش دادن برای stream ورودی و چاپ پیام هنگام دریافت">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-01/src/main.rs}}
@@ -42,53 +26,17 @@ gets an incoming stream, it will print `Connection established!`.
 
 </Listing>
 
-Using `TcpListener`, we can listen for TCP connections at the address
-`127.0.0.1:7878`. In the address, the section before the colon is an IP address
-representing your computer (this is the same on every computer and doesn’t
-represent the authors’ computer specifically), and `7878` is the port. We’ve
-chosen this port for two reasons: HTTP isn’t normally accepted on this port, so
-our server is unlikely to conflict with any other web server you might have
-running on your machine, and 7878 is _rust_ typed on a telephone.
+با `TcpListener` برای اتصال در `127.0.0.1:7878` گوش می‌دهیم. بخش قبل از دونقطه IP address همین دستگاه است و روی همهٔ دستگاه‌ها همین معنی را دارد. `7878` هم port است. معمولاً HTTP روی این port ارائه نمی‌شود، پس کمتر با server دیگری روی دستگاه تداخل دارد. ضمن اینکه روی صفحه‌کلید تلفن، رقم‌های 7878 با حروف _rust_ جور درمی‌آیند.
 
-The `bind` function in this scenario works like the `new` function in that it
-will return a new `TcpListener` instance. The function is called `bind`
-because, in networking, connecting to a port to listen to is known as “binding
-to a port.”
+اینجا `bind` مثل `new` یک `TcpListener` تازه می‌دهد. در شبکه، آماده کردن یک port برای گوش دادن را bind کردن به آن port می‌گویند.
 
-The `bind` function returns a `Result<T, E>`, which indicates that it’s
-possible for binding to fail, for example, if we ran two instances of our
-program and so had two programs listening to the same port. Because we’re
-writing a basic server just for learning purposes, we won’t worry about
-handling these kinds of errors; instead, we use `unwrap` to stop the program if
-errors happen.
+`bind` یک `Result<T, E>` می‌دهد چون ممکن است موفق نشود. مثلاً دو بار برنامه را روی همان نشانی و port اجرا کنیم. برای این server آموزشی، در صورت خطا با `unwrap` برنامه را متوقف می‌کنیم.
 
-The `incoming` method on `TcpListener` returns an iterator that gives us a
-sequence of streams (more specifically, streams of type `TcpStream`). A single
-_stream_ represents an open connection between the client and the server.
-_Connection_ is the name for the full request and response process in which a
-client connects to the server, the server generates a response, and the server
-closes the connection. As such, we will read from the `TcpStream` to see what
-the client sent and then write our response to the stream to send data back to
-the client. Overall, this `for` loop will process each connection in turn and
-produce a series of streams for us to handle.
+method به نام `incoming` روی `TcpListener` یک iterator از تلاش‌های اتصال می‌دهد. مقدار موفق از نوع `TcpStream` است. هر _stream_ اتصال باز بین client و server را نشان می‌دهد. منظور از _connection_ در این مثال مسیر کامل از اتصال تا پاسخ و بستن ارتباط است. از `TcpStream` می‌خوانیم تا ببینیم client چه داده‌ای فرستاده و برای پاسخ روی همان stream می‌نویسیم. `for` تلاش‌ها را یکی‌یکی به ما می‌دهد.
 
-For now, our handling of the stream consists of calling `unwrap` to terminate
-our program if the stream has any errors; if there aren’t any errors, the
-program prints a message. We’ll add more functionality for the success case in
-the next listing. The reason we might receive errors from the `incoming` method
-when a client connects to the server is that we’re not actually iterating over
-connections. Instead, we’re iterating over _connection attempts_. The
-connection might not be successful for a number of reasons, many of them
-operating system specific. For example, many operating systems have a limit to
-the number of simultaneous open connections they can support; new connection
-attempts beyond that number will produce an error until some of the open
-connections are closed.
+فعلاً اگر نتیجه خطا باشد `unwrap` برنامه را متوقف می‌کند و اگر موفق باشد پیام چاپ می‌شود. جلوتر کار بیشتری انجام می‌دهیم. علت احتمال خطا این است که iterator، تلاش برای اتصال را می‌دهد و هر تلاش لزوماً موفق نیست. بسیاری از این علت‌ها به سیستم‌عامل مربوط‌اند. مثلاً ممکن است تعداد اتصال‌های باز به سقف تعیین‌شده برسد و تلاش‌های تازه تا بسته شدن بعضی اتصال‌ها خطا بدهند.
 
-Let’s try running this code! Invoke `cargo run` in the terminal and then load
-_127.0.0.1:7878_ in a web browser. The browser should show an error message
-like “Connection reset” because the server isn’t currently sending back any
-data. But when you look at your terminal, you should see several messages that
-were printed when the browser connected to the server!
+در terminal با `cargo run` برنامه را اجرا کنید و در مرورگر _127.0.0.1:7878_ را باز کنید. احتمالاً پیام «Connection reset» یا مشابه آن می‌بینید، چون هنوز پاسخی نمی‌فرستیم. در terminal، پیام اتصال‌هایی را که مرورگر برقرار کرده می‌بینید.
 
 ```text
      Running `target/debug/hello`
@@ -97,42 +45,21 @@ Connection established!
 Connection established!
 ```
 
-Sometimes you’ll see multiple messages printed for one browser request; the
-reason might be that the browser is making a request for the page as well as a
-request for other resources, like the _favicon.ico_ icon that appears in the
-browser tab.
+گاهی یک بار باز کردن صفحه چند پیام چاپ می‌کند. مرورگر ممکن است علاوه بر صفحه، فایل‌هایی مثل _favicon.ico_ را که آیکون tab مرورگر است درخواست کند.
 
-It could also be that the browser is trying to connect to the server multiple
-times because the server isn’t responding with any data. When `stream` goes out
-of scope and is dropped at the end of the loop, the connection is closed as
-part of the `drop` implementation. Browsers sometimes deal with closed
-connections by retrying, because the problem might be temporary.
+گاهی هم مرورگر چون پاسخی نمی‌گیرد دوباره اتصال می‌زند. در پایان هر دور loop، وقتی `stream` از scope بیرون می‌رود و drop می‌شود، پیاده‌سازی `drop` اتصال را می‌بندد. مرورگر ممکن است آن را مشکلی موقت بداند و دوباره تلاش کند.
 
-Browsers also sometimes open multiple connections to the server without sending
-any requests so that if they *do* later send requests, those requests can
-happen more quickly. When this occurs, our server will see each connection,
-regardless of whether there are any requests over that connection. Many
-versions of Chrome-based browsers do this, for example; you can disable that
-optimization by using private browsing mode or using a different browser.
+بعضی مرورگرها از قبل چند اتصال به server باز می‌کنند، بدون اینکه همان موقع درخواستی بفرستند. این کار ارسال درخواست‌های بعدی را سریع‌تر می‌کند. server همهٔ این اتصال‌ها را می‌بیند، حتی اگر پیامی از آن‌ها نرسد. بسیاری از نسخه‌های مرورگرهای مبتنی بر Chrome چنین‌اند. برای امتحان می‌توانید از حالت private browsing یا مرورگر دیگری استفاده کنید.
 
-The important factor is that we’ve successfully gotten a handle to a TCP
-connection!
+تا اینجا یک handle برای اتصال TCP داریم.
 
-Remember to stop the program by pressing <kbd>ctrl</kbd>-<kbd>C</kbd> when
-you’re done running a particular version of the code. Then, restart the program
-by invoking the `cargo run` command after you’ve made each set of code changes
-to make sure you’re running the newest code.
+بعد از آزمایش هر نسخه، با <kbd>ctrl</kbd>-<kbd>C</kbd> برنامه را ببندید. پس از هر تغییر، دوباره `cargo run` بزنید تا نسخهٔ تازه اجرا شود.
 
-### Reading the Request
+### خواندن درخواست { #reading-the-request }
 
-Let’s implement the functionality to read the request from the browser! To
-separate the concerns of first getting a connection and then taking some action
-with the connection, we’ll start a new function for processing connections. In
-this new `handle_connection` function, we’ll read data from the TCP stream and
-print it so that we can see the data being sent from the browser. Change the
-code to look like Listing 21-2.
+برای جدا کردن پذیرش اتصال از پردازش آن، function تازه‌ای به نام `handle_connection` می‌سازیم. در این function از TCP stream می‌خوانیم و داده را چاپ می‌کنیم تا ببینیم مرورگر چه فرستاده است. کد را مثل Listing 21-2 عوض کنید.
 
-<Listing number="21-2" file-name="src/main.rs" caption="Reading from the `TcpStream` and printing the data">
+<Listing number="21-2" file-name="src/main.rs" caption="خواندن از `TcpStream` و چاپ دادهٔ دریافتی">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-02/src/main.rs}}
@@ -140,38 +67,17 @@ code to look like Listing 21-2.
 
 </Listing>
 
-We bring `std::io::BufReader` and `std::io::prelude` into scope to get access
-to traits and types that let us read from and write to the stream. In the `for`
-loop in the `main` function, instead of printing a message that says we made a
-connection, we now call the new `handle_connection` function and pass the
-`stream` to it.
+`std::io::BufReader` و `std::io::prelude` را وارد scope می‌کنیم تا type و traitهای لازم برای خواندن و نوشتن روی stream را داشته باشیم. در loop از نوع `for` در `main`، به‌جای چاپ پیام اتصال، `handle_connection` را با `stream` فراخوانی می‌کنیم.
 
-In the `handle_connection` function, we create a new `BufReader` instance that
-wraps a reference to the `stream`. The `BufReader` adds buffering by managing
-calls to the `std::io::Read` trait methods for us.
+در `handle_connection`، یک `BufReader` دور reference به `stream` می‌گذاریم. این wrapper از buffering استفاده می‌کند و فراخوانی methodهای trait به نام `std::io::Read` را مدیریت می‌کند.
 
-We create a variable named `http_request` to collect the lines of the request
-the browser sends to our server. We indicate that we want to collect these
-lines in a vector by adding the `Vec<_>` type annotation.
+lineهای درخواست مرورگر را در variable به نام `http_request` جمع می‌کنیم. type annotation به‌شکل `Vec<_>` می‌گوید نتیجه باید یک vector باشد.
 
-`BufReader` implements the `std::io::BufRead` trait, which provides the `lines`
-method. The `lines` method returns an iterator of `Result<String,
-std::io::Error>` by splitting the stream of data whenever it sees a newline
-byte. To get each `String`, we `map` and `unwrap` each `Result`. The `Result`
-might be an error if the data isn’t valid UTF-8 or if there was a problem
-reading from the stream. Again, a production program should handle these errors
-more gracefully, but we’re choosing to stop the program in the error case for
-simplicity.
+`BufReader`، trait به نام `std::io::BufRead` و method به نام `lines` را دارد. این method هنگام دیدن newline، داده را به line تبدیل می‌کند و iterator از `Result<String, std::io::Error>` می‌دهد. با `map` و `unwrap`، از هر `Result` یک `String` می‌گیریم. اگر UTF-8 معتبر نباشد یا خواندن stream مشکل پیدا کند، ممکن است خطا بگیریم. در برنامهٔ واقعی بهتر است به خطا رسیدگی کنیم. اینجا برای سادگی برنامه را متوقف می‌کنیم.
 
-The browser signals the end of an HTTP request by sending two newline
-characters in a row, so to get one request from the stream, we take lines until
-we get a line that is the empty string. Once we’ve collected the lines into the
-vector, we’re printing them out using pretty debug formatting so that we can
-take a look at the instructions the web browser is sending to our server.
+درخواستی که اینجا می‌خوانیم پس از headerها یک خط خالی دارد. خط‌ها را تا رسیدن به string خالی می‌گیریم، در vector می‌گذاریم و با حالت خوانای debug چاپ می‌کنیم تا ببینیم مرورگر چه خواسته است.
 
-Let’s try this code! Start the program and make a request in a web browser
-again. Note that we’ll still get an error page in the browser, but our
-program’s output in the terminal will now look similar to this:
+برنامه را دوباره اجرا کنید و از مرورگر درخواست بفرستید. در مرورگر هنوز خطا می‌بینید، ولی خروجی terminal شبیه نمونهٔ زیر است.
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-02
@@ -203,24 +109,18 @@ Request: [
 ]
 ```
 
-Depending on your browser, you might get slightly different output. Now that
-we’re printing the request data, we can see why we get multiple connections
-from one browser request by looking at the path after `GET` in the first line
-of the request. If the repeated connections are all requesting _/_, we know the
-browser is trying to fetch _/_ repeatedly because it’s not getting a response
-from our program.
+خروجی بسته به مرورگر فرق می‌کند. حالا می‌توان فهمید چرا یک بار باز کردن مرورگر چند اتصال می‌سازد. به path پس از `GET` در اولین line نگاه کنید. اگر همهٔ درخواست‌های تکراری _/_ هستند، مرورگر چون پاسخی نمی‌گیرد همان URL را دوباره می‌خواهد.
 
-Let’s break down this request data to understand what the browser is asking of
-our program.
+حالا بخش‌های درخواست را جداگانه بررسی کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-closer-look-at-an-http-request"></a>
 <a id="looking-closer-at-an-http-request"></a>
 
-### Looking More Closely at an HTTP Request
+### بررسی دقیق‌تر HTTP request { #looking-more-closely-at-an-http-request }
 
-HTTP is a text-based protocol, and a request takes this format:
+HTTP در این نسخه یک protocol متنی است و درخواست این شکل را دارد.
 
 ```text
 Method Request-URI HTTP-Version CRLF
@@ -228,41 +128,23 @@ headers CRLF
 message-body
 ```
 
-The first line is the _request line_ that holds information about what the
-client is requesting. The first part of the request line indicates the method
-being used, such as `GET` or `POST`, which describes how the client is making
-this request. Our client used a `GET` request, which means it is asking for
-information.
+line اول _request line_ است و می‌گوید client چه می‌خواهد. بخش اول، method مثل `GET` یا `POST` است و نوع کار را مشخص می‌کند. در این نمونه client، `GET` زده تا داده بگیرد.
 
-The next part of the request line is _/_, which indicates the _uniform resource
-identifier_ _(URI)_ the client is requesting: A URI is almost, but not quite,
-the same as a _uniform resource locator_ _(URL)_. The difference between URIs
-and URLs isn’t important for our purposes in this chapter, but the HTTP spec
-uses the term _URI_, so we can just mentally substitute _URL_ for _URI_ here.
+بخش بعدی _/_ است و _uniform resource identifier_ یا _URI_ را مشخص می‌کند. URI و _uniform resource locator_ یا _URL_ دقیقاً یکی نیستند. تفاوتشان برای این پروژه مهم نیست. مشخصات HTTP از واژهٔ URI استفاده می‌کند و در این نمونه می‌توانید همان مسیر یا URL در نظرش بگیرید.
 
-The last part is the HTTP version the client uses, and then the request line
-ends in a CRLF sequence. (_CRLF_ stands for _carriage return_ and _line feed_,
-which are terms from the typewriter days!) The CRLF sequence can also be
-written as `\r\n`, where `\r` is a carriage return and `\n` is a line feed. The
-_CRLF sequence_ separates the request line from the rest of the request data.
-Note that when the CRLF is printed, we see a new line start rather than `\r\n`.
+آخرین بخش نسخهٔ HTTP است و بعد از آن CRLF می‌آید. _CRLF_ یعنی _carriage return_ و _line feed_، دو اصطلاح قدیمی ماشین تحریر. آن را به‌شکل `\r\n` هم می‌نویسیم. `\r` اولی و `\n` دومی است. CRLF، request line را از بقیهٔ پیام جدا می‌کند. هنگام چاپ، به‌جای حروف `\r\n` به خط بعد می‌رویم.
 
-Looking at the request line data we received from running our program so far,
-we see that `GET` is the method, _/_ is the request URI, and `HTTP/1.1` is the
-version.
+در خروجی برنامه، method برابر `GET`، مقدار URI برابر _/_ و نسخه برابر `HTTP/1.1` است.
 
-After the request line, the remaining lines starting from `Host:` onward are
-headers. `GET` requests have no body.
+بعد از request line، خط‌هایی که از `Host:` به بعد می‌آیند header هستند. درخواست `GET` در این نمونه body ندارد.
 
-Try making a request from a different browser or asking for a different
-address, such as _127.0.0.1:7878/test_, to see how the request data changes.
+با مرورگر دیگری درخواست بفرستید یا نشانی _127.0.0.1:7878/test_ را باز کنید تا تفاوت را ببینید.
 
-Now that we know what the browser is asking for, let’s send back some data!
+حالا که می‌دانیم مرورگر چه می‌خواهد، می‌توانیم به آن پاسخ بدهیم.
 
-### Writing a Response
+### نوشتن پاسخ { #writing-a-response }
 
-We’re going to implement sending data in response to a client request.
-Responses have the following format:
+پاسخ را برای client می‌فرستیم. قالب کلی آن به این شکل است.
 
 ```text
 HTTP-Version Status-Code Reason-Phrase CRLF
@@ -270,26 +152,17 @@ headers CRLF
 message-body
 ```
 
-The first line is a _status line_ that contains the HTTP version used in the
-response, a numeric status code that summarizes the result of the request, and
-a reason phrase that provides a text description of the status code. After the
-CRLF sequence are any headers, another CRLF sequence, and the body of the
-response.
+خط اول _status line_ است. نسخهٔ HTTP، یک status code عددی که نتیجه را مشخص می‌کند، و یک reason phrase متنی دارد. بعد از CRLF، headerها می‌آیند. یک CRLF دیگر headerها را از body پاسخ جدا می‌کند.
 
-Here is an example response that uses HTTP version 1.1 and has a status code of
-200, an OK reason phrase, no headers, and no body:
+نمونهٔ زیر HTTP نسخهٔ 1.1، کد 200 و عبارت OK دارد. header و body هم ندارد.
 
 ```text
 HTTP/1.1 200 OK\r\n\r\n
 ```
 
-The status code 200 is the standard success response. The text is a tiny
-successful HTTP response. Let’s write this to the stream as our response to a
-successful request! From the `handle_connection` function, remove the
-`println!` that was printing the request data and replace it with the code in
-Listing 21-3.
+کد 200 نتیجهٔ موفق است و این متن یک HTTP response کوتاه و معتبر است. در `handle_connection`، `println!` مربوط به چاپ دادهٔ درخواست را با کد Listing 21-3 عوض کنید تا پاسخ را روی stream بنویسیم.
 
-<Listing number="21-3" file-name="src/main.rs" caption="Writing a tiny successful HTTP response to the stream">
+<Listing number="21-3" file-name="src/main.rs" caption="نوشتن یک HTTP response کوتاه و موفق روی stream">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-03/src/main.rs:here}}
@@ -297,27 +170,15 @@ Listing 21-3.
 
 </Listing>
 
-The first new line defines the `response` variable that holds the success
-message’s data. Then, we call `as_bytes` on our `response` to convert the
-string data to bytes. The `write_all` method on `stream` takes a `&[u8]` and
-sends those bytes directly down the connection. Because the `write_all`
-operation could fail, we use `unwrap` on any error result as before. Again, in
-a real application, you would add error handling here.
+در خط اول `response` را با دادهٔ پیام موفق تعریف می‌کنیم. بعد با `as_bytes`، string آن را به byte تبدیل می‌کنیم. `write_all` روی `stream`، مقدار `&[u8]` را می‌گیرد و آن را روی اتصال می‌فرستد. این عمل ممکن است خطا بدهد، پس فعلاً با `unwrap` برنامه را متوقف می‌کنیم. در برنامهٔ واقعی، اینجا error handling اضافه کنید.
 
-With these changes, let’s run our code and make a request. We’re no longer
-printing any data to the terminal, so we won’t see any output other than the
-output from Cargo. When you load _127.0.0.1:7878_ in a web browser, you should
-get a blank page instead of an error. You’ve just handcoded receiving an HTTP
-request and sending a response!
+برنامه را اجرا کنید و درخواست بفرستید. دیگر در terminal جز خروجی Cargo پیامی نداریم. وقتی _127.0.0.1:7878_ را در مرورگر باز کنید، به‌جای خطا یک صفحهٔ خالی می‌بینید. خودتان یک HTTP request گرفتید و برایش response فرستادید.
 
-### Returning Real HTML
+### برگرداندن یک صفحهٔ HTML { #returning-real-html }
 
-Let’s implement the functionality for returning more than a blank page. Create
-the new file _hello.html_ in the root of your project directory, not in the
-_src_ directory. You can input any HTML you want; Listing 21-4 shows one
-possibility.
+حالا به‌جای صفحهٔ خالی، HTML واقعی برگردانیم. در ریشهٔ پروژه، بیرون از _src_، فایل _hello.html_ بسازید. می‌توانید HTML دلخواهتان را در آن بگذارید. Listing 21-4 یک نمونه است.
 
-<Listing number="21-4" file-name="hello.html" caption="A sample HTML file to return in a response">
+<Listing number="21-4" file-name="hello.html" caption="فایل نمونهٔ HTML برای فرستادن در پاسخ">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-05/hello.html}}
@@ -325,12 +186,9 @@ possibility.
 
 </Listing>
 
-This is a minimal HTML5 document with a heading and some text. To return this
-from the server when a request is received, we’ll modify `handle_connection` as
-shown in Listing 21-5 to read the HTML file, add it to the response as a body,
-and send it.
+این سند سادهٔ HTML5 یک عنوان و کمی متن دارد. برای فرستادنش، `handle_connection` را مانند Listing 21-5 عوض می‌کنیم تا فایل را بخواند و در body پاسخ بگذارد.
 
-<Listing number="21-5" file-name="src/main.rs" caption="Sending the contents of *hello.html* as the body of the response">
+<Listing number="21-5" file-name="src/main.rs" caption="فرستادن محتوای *hello.html* در body پاسخ">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-05/src/main.rs:here}}
@@ -338,38 +196,19 @@ and send it.
 
 </Listing>
 
-We’ve added `fs` to the `use` statement to bring the standard library’s
-filesystem module into scope. The code for reading the contents of a file to a
-string should look familiar; we used it when we read the contents of a file for
-our I/O project in Listing 12-4.
+با اضافه کردن `fs` به `use`، module مربوط به filesystem را وارد scope می‌کنیم. خواندن محتوا در یک string شبیه کاری است که در پروژهٔ I/O در Listing 12-4 انجام دادیم.
 
-Next, we use `format!` to add the file’s contents as the body of the success
-response. To ensure a valid HTTP response, we add the `Content-Length` header,
-which is set to the size of our response body—in this case, the size of
-`hello.html`.
+با `format!` محتوای فایل را در body پاسخ موفق قرار می‌دهیم. برای معتبر بودن پاسخ، header به نام `Content-Length` را هم می‌دهیم. مقدارش طول body، یعنی طول محتوای `hello.html`، است.
 
-Run this code with `cargo run` and load _127.0.0.1:7878_ in your browser; you
-should see your HTML rendered!
+با `cargo run` برنامه را اجرا کنید و _127.0.0.1:7878_ را باز کنید. مرورگر باید صفحهٔ HTML را نشان دهد.
 
-Currently, we’re ignoring the request data in `http_request` and just sending
-back the contents of the HTML file unconditionally. That means if you try
-requesting _127.0.0.1:7878/something-else_ in your browser, you’ll still get
-back this same HTML response. At the moment, our server is very limited and
-does not do what most web servers do. We want to customize our responses
-depending on the request and only send back the HTML file for a well-formed
-request to _/_.
+فعلاً به `http_request` کاری نداریم و بی‌قیدوشرط همان فایل را می‌فرستیم. حتی _127.0.0.1:7878/something-else_ هم همان پاسخ را می‌دهد. می‌خواهیم server به درخواست‌های مختلف پاسخ مناسب دهد و فقط برای درخواست معتبر به _/_ فایل HTML را بفرستد.
 
-### Validating the Request and Selectively Responding
+### بررسی درخواست و انتخاب پاسخ { #validating-the-request-and-selectively-responding }
 
-Right now, our web server will return the HTML in the file no matter what the
-client requested. Let’s add functionality to check that the browser is
-requesting _/_ before returning the HTML file and to return an error if the
-browser requests anything else. For this we need to modify `handle_connection`,
-as shown in Listing 21-6. This new code checks the content of the request
-received against what we know a request for _/_ looks like and adds `if` and
-`else` blocks to treat requests differently.
+فعلاً server بدون توجه به درخواست HTML را برمی‌گرداند. قبل از فرستادن فایل، بررسی می‌کنیم مرورگر _/_ را خواسته باشد و برای هر مسیر دیگر خطا می‌دهیم. Listing 21-6، `handle_connection` را عوض می‌کند. محتوای درخواست را با شکل درخواست به _/_ مقایسه می‌کنیم و با `if` و `else` پاسخ مناسب را می‌فرستیم.
 
-<Listing number="21-6" file-name="src/main.rs" caption="Handling requests to */* differently from other requests">
+<Listing number="21-6" file-name="src/main.rs" caption="جدا کردن پاسخ درخواست‌های */* از بقیهٔ درخواست‌ها">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-06/src/main.rs:here}}
@@ -377,32 +216,17 @@ received against what we know a request for _/_ looks like and adds `if` and
 
 </Listing>
 
-We’re only going to be looking at the first line of the HTTP request, so rather
-than reading the entire request into a vector, we’re calling `next` to get the
-first item from the iterator. The first `unwrap` takes care of the `Option` and
-stops the program if the iterator has no items. The second `unwrap` handles the
-`Result` and has the same effect as the `unwrap` that was in the `map` added in
-Listing 21-2.
+فقط line اول درخواست لازم است. به‌جای جمع کردن همهٔ lineها در vector، با `next` عضو اول iterator را می‌گیریم. `unwrap` اول برای `Option` است و اگر iterator خالی باشد برنامه را متوقف می‌کند. `unwrap` دوم برای `Result` است و همان کار `unwrap` داخل `map` در Listing 21-2 را انجام می‌دهد.
 
-Next, we check the `request_line` to see if it equals the request line of a GET
-request to the _/_ path. If it does, the `if` block returns the contents of our
-HTML file.
+بعد بررسی می‌کنیم `request_line` با شکل درخواست GET به _/_ برابر باشد. اگر برابر است، block مربوط به `if`، محتوای فایل HTML را برمی‌گرداند.
 
-If the `request_line` does _not_ equal the GET request to the _/_ path, it
-means we’ve received some other request. We’ll add code to the `else` block in
-a moment to respond to all other requests.
+اگر `request_line` چیز دیگری باشد، درخواست دیگری گرفته‌ایم. تا لحظه‌ای دیگر، کد پاسخ به این درخواست‌ها را در `else` می‌گذاریم.
 
-Run this code now and request _127.0.0.1:7878_; you should get the HTML in
-_hello.html_. If you make any other request, such as
-_127.0.0.1:7878/something-else_, you’ll get a connection error like those you
-saw when running the code in Listing 21-1 and Listing 21-2.
+الان _127.0.0.1:7878_ باید _hello.html_ را نشان دهد. برای درخواست دیگری مثل _127.0.0.1:7878/something-else_ فعلاً همان خطای اتصال نمونه‌های 21-1 و 21-2 را می‌گیرید.
 
-Now let’s add the code in Listing 21-7 to the `else` block to return a response
-with the status code 404, which signals that the content for the request was
-not found. We’ll also return some HTML for a page to render in the browser
-indicating the response to the end user.
+کد Listing 21-7 را در `else` می‌گذاریم تا status code برابر 404 بدهیم. این کد یعنی منبع درخواست پیدا نشده است. یک صفحهٔ HTML خطا هم می‌فرستیم تا کاربر علت را در مرورگر ببیند.
 
-<Listing number="21-7" file-name="src/main.rs" caption="Responding with status code 404 and an error page if anything other than */* was requested">
+<Listing number="21-7" file-name="src/main.rs" caption="فرستادن status code برابر 404 و صفحهٔ خطا برای مسیرهای غیر از */*">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-07/src/main.rs:here}}
@@ -410,13 +234,9 @@ indicating the response to the end user.
 
 </Listing>
 
-Here, our response has a status line with status code 404 and the reason phrase
-`NOT FOUND`. The body of the response will be the HTML in the file _404.html_.
-You’ll need to create a _404.html_ file next to _hello.html_ for the error
-page; again, feel free to use any HTML you want, or use the example HTML in
-Listing 21-8.
+status line با کد 404 و reason phrase به‌شکل `NOT FOUND` شروع می‌شود. body محتوای _404.html_ است. کنار _hello.html_ فایلی به نام _404.html_ بسازید. می‌توانید HTML دلخواهتان را بگذارید یا از Listing 21-8 استفاده کنید.
 
-<Listing number="21-8" file-name="404.html" caption="Sample content for the page to send back with any 404 response">
+<Listing number="21-8" file-name="404.html" caption="محتوای نمونه برای صفحهٔ پاسخ 404">
 
 ```html
 {{#include ../listings/ch21-web-server/listing-21-07/404.html}}
@@ -424,26 +244,17 @@ Listing 21-8.
 
 </Listing>
 
-With these changes, run your server again. Requesting _127.0.0.1:7878_ should
-return the contents of _hello.html_, and any other request, like
-_127.0.0.1:7878/foo_, should return the error HTML from _404.html_.
+server را دوباره اجرا کنید. _127.0.0.1:7878_ باید محتوای _hello.html_ را برگرداند. مسیر دیگری مثل _127.0.0.1:7878/foo_ باید صفحهٔ خطای _404.html_ را نشان بدهد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-touch-of-refactoring"></a>
 
-### Refactoring
+### ساده‌سازی کد با refactor { #refactoring }
 
-At the moment, the `if` and `else` blocks have a lot of repetition: They’re
-both reading files and writing the contents of the files to the stream. The
-only differences are the status line and the filename. Let’s make the code more
-concise by pulling out those differences into separate `if` and `else` lines
-that will assign the values of the status line and the filename to variables;
-we can then use those variables unconditionally in the code to read the file
-and write the response. Listing 21-9 shows the resultant code after replacing
-the large `if` and `else` blocks.
+هر دو block مربوط به `if` و `else`، فایل می‌خوانند و محتوایش را روی stream می‌نویسند. فقط status line و نام فایل فرق دارد. بهتر است همان دو مقدار را داخل `if` و `else` انتخاب کنیم و خواندن فایل و نوشتن پاسخ را در یک جا انجام دهیم. Listing 21-9 نتیجهٔ جایگزین کردن این دو block را نشان می‌دهد.
 
-<Listing number="21-9" file-name="src/main.rs" caption="Refactoring the `if` and `else` blocks to contain only the code that differs between the two cases">
+<Listing number="21-9" file-name="src/main.rs" caption="جداسازی بخش متفاوت دو حالت در `if` و `else`">
 
 ```rust,no_run
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-09/src/main.rs:here}}
@@ -451,23 +262,10 @@ the large `if` and `else` blocks.
 
 </Listing>
 
-Now the `if` and `else` blocks only return the appropriate values for the
-status line and filename in a tuple; we then use destructuring to assign these
-two values to `status_line` and `filename` using a pattern in the `let`
-statement, as discussed in Chapter 19.
+حالا `if` و `else` فقط status line و نام فایل را در یک tuple می‌دهند. مثل فصل ۱۹، با pattern در statement به نام `let`، tuple را destructure می‌کنیم و مقدارها را به `status_line` و `filename` می‌دهیم.
 
-The previously duplicated code is now outside the `if` and `else` blocks and
-uses the `status_line` and `filename` variables. This makes it easier to see
-the difference between the two cases, and it means we have only one place to
-update the code if we want to change how the file reading and response writing
-work. The behavior of the code in Listing 21-9 will be the same as that in
-Listing 21-7.
+کد مشترک از `if` و `else` بیرون آمده و با `status_line` و `filename` کار می‌کند. هم تفاوت دو حالت روشن‌تر است و هم اگر روش خواندن فایل یا فرستادن پاسخ عوض شود، فقط یک جا را تغییر می‌دهیم. رفتار Listing 21-9 همان رفتار Listing 21-7 است.
 
-Awesome! We now have a simple web server in approximately 40 lines of Rust code
-that responds to one request with a page of content and responds to all other
-requests with a 404 response.
+حالا با حدود ۴۰ خط کد Rust یک web server ساده داریم. یک مسیر را با صفحهٔ محتوا و بقیه را با پاسخ 404 جواب می‌دهد.
 
-Currently, our server runs in a single thread, meaning it can only serve one
-request at a time. Let’s examine how that can be a problem by simulating some
-slow requests. Then, we’ll fix it so that our server can handle multiple
-requests at once.
+server فعلاً روی یک thread می‌چرخد و در هر لحظه فقط یک درخواست را پاسخ می‌دهد. در بخش بعد با شبیه‌سازی درخواست کند، مشکل را می‌بینیم و کاری می‌کنیم چند درخواست هم‌زمان رسیدگی شوند.
