@@ -2,41 +2,21 @@
 
 <a id="using-message-passing-to-transfer-data-between-threads"></a>
 
-## Transfer Data Between Threads with Message Passing
+## انتقال داده بین threadها با message passing { #transfer-data-between-threads-with-message-passing }
 
-One increasingly popular approach to ensuring safe concurrency is message
-passing, where threads or actors communicate by sending each other messages
-containing data. Here’s the idea in a slogan from [the Go language documentation](https://golang.org/doc/effective_go.html#concurrency):
-“Do not communicate by sharing memory; instead, share memory by communicating.”
+یکی از روش‌های رایج برای concurrency ایمن، message passing است. threadها یا actorها با پیام‌هایی که داده درونشان است با هم ارتباط می‌گیرند. [مستندات Go](https://golang.org/doc/effective_go.html#concurrency) ایده را این‌طور بیان می‌کند: «از حافظهٔ مشترک برای ارتباط استفاده نکنید. با ارتباط، حافظه را به اشتراک بگذارید.»
 
-To accomplish message-sending concurrency, Rust’s standard library provides an
-implementation of channels. A _channel_ is a general programming concept by
-which data is sent from one thread to another.
+standard library در Rust برای فرستادن پیام، channel را فراهم می‌کند. _channel_ راهی برای فرستادن داده از یک thread به thread دیگر است.
 
-You can imagine a channel in programming as being like a directional channel of
-water, such as a stream or a river. If you put something like a rubber duck
-into a river, it will travel downstream to the end of the waterway.
+channel را مثل آبراهی تصور کنید که آب در آن در یک جهت می‌رود، مثلاً یک رودخانه. اگر یک اردک پلاستیکی در رودخانه بگذارید، جریان آن را تا انتهای آبراه می‌برد.
 
-A channel has two halves: a transmitter and a receiver. The transmitter half is
-the upstream location where you put the rubber duck into the river, and the
-receiver half is where the rubber duck ends up downstream. One part of your
-code calls methods on the transmitter with the data you want to send, and
-another part checks the receiving end for arriving messages. A channel is said
-to be _closed_ if either the transmitter or receiver half is dropped.
+channel دو سر دارد: transmitter و receiver. transmitter جایی بالادست است که اردک را در آب می‌گذارید. receiver جایی پایین‌دست است که اردک به آن می‌رسد. بخشی از کد method مربوط به transmitter را با داده‌ای که می‌خواهد بفرستد صدا می‌زند. بخش دیگر در سمت receiver رسیدن پیام‌ها را بررسی می‌کند. اگر طرف ارسال یا دریافت drop شود، می‌گوییم channel بسته شده است.
 
-Here, we’ll work up to a program that has one thread to generate values and
-send them down a channel, and another thread that will receive the values and
-print them out. We’ll be sending simple values between threads using a channel
-to illustrate the feature. Once you’re familiar with the technique, you could
-use channels for any threads that need to communicate with each other, such as
-a chat system or a system where many threads perform parts of a calculation and
-send the parts to one thread that aggregates the results.
+می‌خواهیم برنامه‌ای بسازیم که یک thread در آن مقدار بسازد و از channel بفرستد، و thread دیگر مقدارها را بگیرد و چاپ کند. برای نشان دادن روش کار، مقدارهای ساده‌ای می‌فرستیم. بعداً می‌توانید هر جا چند thread نیاز به ارتباط دارند از channel استفاده کنید. مثلاً در یک سیستم گفت‌وگو یا در محاسبه‌ای که هر thread بخشی را انجام می‌دهد و نتیجه را به یک thread دیگر برای جمع‌بندی می‌فرستد.
 
-First, in Listing 16-6, we’ll create a channel but not do anything with it.
-Note that this won’t compile yet because Rust can’t tell what type of values we
-want to send over the channel.
+در Listing 16-6 ابتدا یک channel می‌سازیم، ولی هنوز از آن استفاده نمی‌کنیم. این کد فعلاً compile نمی‌شود، چون Rust نمی‌داند چه typeی قرار است از channel بفرستیم.
 
-<Listing number="16-6" file-name="src/main.rs" caption="Creating a channel and assigning the two halves to `tx` and `rx`">
+<Listing number="16-6" file-name="src/main.rs" caption="ساختن channel و قرار دادن دو سر آن در `tx` و `rx`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-06/src/main.rs}}
@@ -44,31 +24,13 @@ want to send over the channel.
 
 </Listing>
 
-We create a new channel using the `mpsc::channel` function; `mpsc` stands for
-_multiple producer, single consumer_. In short, the way Rust’s standard library
-implements channels means a channel can have multiple _sending_ ends that
-produce values but only one _receiving_ end that consumes those values. Imagine
-multiple streams flowing together into one big river: Everything sent down any
-of the streams will end up in one river at the end. We’ll start with a single
-producer for now, but we’ll add multiple producers when we get this example
-working.
+با function به نام `mpsc::channel` یک channel می‌سازیم. `mpsc` مخفف _multiple producer, single consumer_ است. یعنی پیاده‌سازی standard library در Rust اجازه می‌دهد چند فرستنده مقدار تولید کنند، اما فقط یک گیرنده آن‌ها را می‌گیرد. تصور کنید چند جوی به یک رودخانهٔ بزرگ می‌ریزند. هر چیزی که از یکی از جوی‌ها بفرستید در نهایت به همان رود می‌رسد. اول با یک producer شروع می‌کنیم و بعد چند producer اضافه می‌کنیم.
 
-The `mpsc::channel` function returns a tuple, the first element of which is the
-sending end—the transmitter—and the second element of which is the receiving
-end—the receiver. The abbreviations `tx` and `rx` are traditionally used in
-many fields for _transmitter_ and _receiver_, respectively, so we name our
-variables as such to indicate each end. We’re using a `let` statement with a
-pattern that destructures the tuples; we’ll discuss the use of patterns in
-`let` statements and destructuring in Chapter 19. For now, know that using a
-`let` statement in this way is a convenient approach to extract the pieces of
-the tuple returned by `mpsc::channel`.
+`mpsc::channel` یک tuple برمی‌گرداند. عضو اول همان transmitter یا سمت ارسال است و عضو دوم receiver یا سمت دریافت. `tx` و `rx` در زمینه‌های مختلف مخفف رایج _transmitter_ و _receiver_ هستند. ما هم برای روشن بودن نقش هر سر از همین نام‌ها استفاده می‌کنیم. در statement به‌شکل `let`، با یک pattern اعضای tuple را جدا می‌کنیم. در فصل ۱۹ دربارهٔ pattern در `let` و destructuring بیشتر می‌خوانید. فعلاً این روش راه ساده‌ای برای گرفتن اعضای tuple برگشتی `mpsc::channel` است.
 
-Let’s move the transmitting end into a spawned thread and have it send one
-string so that the spawned thread is communicating with the main thread, as
-shown in Listing 16-7. This is like putting a rubber duck in the river upstream
-or sending a chat message from one thread to another.
+سمت ارسال را به یک thread تازه می‌بریم تا thread تازه با فرستادن یک string با thread اصلی ارتباط بگیرد. Listing 16-7 این کار را نشان می‌دهد. شبیه گذاشتن اردک در بالادست رودخانه یا فرستادن پیام گفت‌وگو از یک thread به thread دیگر است.
 
-<Listing number="16-7" file-name="src/main.rs" caption='Moving `tx` to a spawned thread and sending `"hi"`'>
+<Listing number="16-7" file-name="src/main.rs" caption='انتقال `tx` به یک thread تازه و فرستادن `"hi"`'>
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-07/src/main.rs}}
@@ -76,23 +38,13 @@ or sending a chat message from one thread to another.
 
 </Listing>
 
-Again, we’re using `thread::spawn` to create a new thread and then using `move`
-to move `tx` into the closure so that the spawned thread owns `tx`. The spawned
-thread needs to own the transmitter to be able to send messages through the
-channel.
+باز هم با `thread::spawn` یک thread تازه می‌سازیم. بعد با `move`، `tx` را به closure می‌بریم تا thread تازه مالک `tx` باشد. برای فرستادن پیام از channel، آن thread باید مالک transmitter باشد.
 
-The transmitter has a `send` method that takes the value we want to send. The
-`send` method returns a `Result<T, E>` type, so if the receiver has already
-been dropped and there’s nowhere to send a value, the send operation will
-return an error. In this example, we’re calling `unwrap` to panic in case of an
-error. But in a real application, we would handle it properly: Return to
-Chapter 9 to review strategies for proper error handling.
+method به نام `send` روی transmitter مقداری را که می‌خواهیم بفرستیم می‌گیرد و `Result<T, E>` برمی‌گرداند. اگر receiver قبلاً drop شده باشد و جایی برای فرستادن مقدار نمانده باشد، `send` خطا می‌دهد. در این مثال برای panic در صورت خطا `unwrap` می‌زنیم. در برنامهٔ واقعی، خطا را مدیریت می‌کنیم. برای مرور روش‌ها به فصل ۹ برگردید.
 
-In Listing 16-8, we’ll get the value from the receiver in the main thread. This
-is like retrieving the rubber duck from the water at the end of the river or
-receiving a chat message.
+در Listing 16-8، thread اصلی مقدار را از receiver می‌گیرد. این کار مثل بیرون آوردن اردک در پایین‌دست رودخانه یا دریافت پیام گفت‌وگوست.
 
-<Listing number="16-8" file-name="src/main.rs" caption='Receiving the value `"hi"` in the main thread and printing it'>
+<Listing number="16-8" file-name="src/main.rs" caption='گرفتن مقدار `"hi"` در thread اصلی و چاپ آن'>
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-08/src/main.rs}}
@@ -100,26 +52,13 @@ receiving a chat message.
 
 </Listing>
 
-The receiver has two useful methods: `recv` and `try_recv`. We’re using `recv`,
-short for _receive_, which will block the main thread’s execution and wait
-until a value is sent down the channel. Once a value is sent, `recv` will
-return it in a `Result<T, E>`. When the transmitter closes, `recv` will return
-an error to signal that no more values will be coming.
+receiver دو method دارد: `recv` و `try_recv`. `recv` کوتاه‌شدهٔ _receive_ است. thread اصلی را متوقف می‌کند و منتظر می‌ماند تا مقداری از channel برسد. وقتی مقدار برسد، آن را در `Result<T, E>` برمی‌گرداند. وقتی سمت ارسال بسته شود، `recv` خطا می‌دهد تا بدانیم مقدار دیگری نمی‌رسد.
 
-The `try_recv` method doesn’t block, but will instead return a `Result<T, E>`
-immediately: an `Ok` value holding a message if one is available and an `Err`
-value if there aren’t any messages this time. Using `try_recv` is useful if
-this thread has other work to do while waiting for messages: We could write a
-loop that calls `try_recv` every so often, handles a message if one is
-available, and otherwise does other work for a little while until checking
-again.
+`try_recv` منتظر نمی‌ماند. همان لحظه یک `Result<T, E>` می‌دهد. اگر پیام باشد، `Ok` همراه پیام برمی‌گرداند. اگر نباشد، `Err` می‌دهد. این روش وقتی مناسب است که thread در مدت انتظار کار دیگری هم دارد. مثلاً می‌توانیم در یک loop هر چند وقت `try_recv` را صدا بزنیم، پیام موجود را پردازش کنیم و وقتی پیامی نیست، تا بررسی بعد کمی کار دیگر انجام دهیم.
 
-We’ve used `recv` in this example for simplicity; we don’t have any other work
-for the main thread to do other than wait for messages, so blocking the main
-thread is appropriate.
+اینجا برای سادگی از `recv` استفاده کردیم. thread اصلی کار دیگری جز منتظر ماندن برای پیام ندارد، پس blocking مشکلی ایجاد نمی‌کند.
 
-When we run the code in Listing 16-8, we’ll see the value printed from the main
-thread:
+وقتی Listing 16-8 را اجرا کنیم، thread اصلی این مقدار را چاپ می‌کند.
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -129,23 +68,17 @@ changes in the compiler -->
 Got: hi
 ```
 
-Perfect!
+همان نتیجه‌ای که می‌خواستیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="channels-and-ownership-transference"></a>
 
-### Transferring Ownership Through Channels
+### انتقال ownership از راه channel { #transferring-ownership-through-channels }
 
-The ownership rules play a vital role in message sending because they help you
-write safe, concurrent code. Preventing errors in concurrent programming is the
-advantage of thinking about ownership throughout your Rust programs. Let’s do
-an experiment to show how channels and ownership work together to prevent
-problems: We’ll try to use a `val` value in the spawned thread _after_ we’ve
-sent it down the channel. Try compiling the code in Listing 16-9 to see why
-this code isn’t allowed.
+قواعد ownership موقع فرستادن پیام به ایمن نگه داشتن کد concurrent کمک می‌کنند. توجه به ownership در سراسر برنامه، این‌جور خطاها را زود پیدا می‌کند. برای دیدن رابطهٔ channel و ownership، در thread تازه _بعد از فرستادن_ `val` دوباره از آن استفاده می‌کنیم. Listing 16-9 را compile کنید تا ببینید چرا این کار مجاز نیست.
 
-<Listing number="16-9" file-name="src/main.rs" caption="Attempting to use `val` after we’ve sent it down the channel">
+<Listing number="16-9" file-name="src/main.rs" caption="تلاش برای استفاده از `val` بعد از فرستادن آن از channel">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-09/src/main.rs}}
@@ -153,36 +86,25 @@ this code isn’t allowed.
 
 </Listing>
 
-Here, we try to print `val` after we’ve sent it down the channel via `tx.send`.
-Allowing this would be a bad idea: Once the value has been sent to another
-thread, that thread could modify or drop it before we try to use the value
-again. Potentially, the other thread’s modifications could cause errors or
-unexpected results due to inconsistent or nonexistent data. However, Rust gives
-us an error if we try to compile the code in Listing 16-9:
+بعد از فرستادن `val` با `tx.send`، می‌خواهیم آن را چاپ کنیم. اگر این کار مجاز بود، thread گیرنده ممکن بود قبل از استفادهٔ دوبارهٔ ما مقدار را تغییر دهد یا drop کند. تغییر یا ناپدید شدن داده می‌توانست به خطا یا نتیجهٔ غیرمنتظره منجر شود. Rust موقع compile کردن Listing 16-9 این خطا را می‌دهد.
 
 ```console
 {{#include ../listings/ch16-fearless-concurrency/listing-16-09/output.txt}}
 ```
 
-Our concurrency mistake has caused a compile-time error. The `send` function
-takes ownership of its parameter, and when the value is moved the receiver
-takes ownership of it. This stops us from accidentally using the value again
-after sending it; the ownership system checks that everything is okay.
+خطای concurrency در compile time معلوم شد. `send` مالکیت parameter را می‌گیرد و هنگام انتقال، receiver مالک مقدار می‌شود. بنابراین نمی‌توانیم به‌اشتباه بعد از ارسال دوباره همان مقدار را به کار ببریم. قواعد ownership این را بررسی می‌کنند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="sending-multiple-values-and-seeing-the-receiver-waiting"></a>
 
-### Sending Multiple Values
+### فرستادن چند مقدار { #sending-multiple-values }
 
-The code in Listing 16-8 compiled and ran, but it didn’t clearly show us that
-two separate threads were talking to each other over the channel.
+Listing 16-8 compile و اجرا شد، ولی روشن نبود که دو thread جداگانه از طریق channel با هم ارتباط داشتند.
 
-In Listing 16-10, we’ve made some modifications that will prove the code in
-Listing 16-8 is running concurrently: The spawned thread will now send multiple
-messages and pause for a second between each message.
+در Listing 16-10، برنامه را تغییر می‌دهیم تا concurrent بودن اجرای آن را ببینیم. thread تازه چند پیام می‌فرستد و بین هر دو پیام یک ثانیه مکث می‌کند.
 
-<Listing number="16-10" file-name="src/main.rs" caption="Sending multiple messages and pausing between each one">
+<Listing number="16-10" file-name="src/main.rs" caption="فرستادن چند پیام با یک مکث بین پیام‌ها">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-10/src/main.rs}}
@@ -190,17 +112,11 @@ messages and pause for a second between each message.
 
 </Listing>
 
-This time, the spawned thread has a vector of strings that we want to send to
-the main thread. We iterate over them, sending each individually, and pause
-between each by calling the `thread::sleep` function with a `Duration` value of
-one second.
+این بار thread تازه یک vector از stringهایی دارد که می‌خواهیم به thread اصلی بفرستیم. روی آن‌ها پیمایش می‌کنیم، هر کدام را جدا می‌فرستیم و بینشان `thread::sleep` را با `Duration` یک‌ثانیه‌ای صدا می‌زنیم.
 
-In the main thread, we’re not calling the `recv` function explicitly anymore:
-Instead, we’re treating `rx` as an iterator. For each value received, we’re
-printing it. When the channel is closed, iteration will end.
+در thread اصلی دیگر `recv` را مستقیم صدا نمی‌زنیم. به‌جایش با `rx` مثل یک iterator کار می‌کنیم. هر مقداری که برسد چاپ می‌شود. با بسته شدن channel، پیمایش تمام می‌شود.
 
-When running the code in Listing 16-10, you should see the following output
-with a one-second pause in between each line:
+اجرای Listing 16-10 این خروجی را می‌دهد. بین هر دو خط یک ثانیه مکث هست.
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -213,22 +129,17 @@ Got: the
 Got: thread
 ```
 
-Because we don’t have any code that pauses or delays in the `for` loop in the
-main thread, we can tell that the main thread is waiting to receive values from
-the spawned thread.
+در loop به‌شکل `for` در thread اصلی هیچ کدی برای مکث نداریم. پس مکث نشان می‌دهد که thread اصلی منتظر رسیدن مقدار از thread تازه است.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-multiple-producers-by-cloning-the-transmitter"></a>
 
-### Creating Multiple Producers
+### ساختن چند producer { #creating-multiple-producers }
 
-Earlier we mentioned that `mpsc` was an acronym for _multiple producer, single
-consumer_. Let’s put `mpsc` to use and expand the code in Listing 16-10 to
-create multiple threads that all send values to the same receiver. We can do so
-by cloning the transmitter, as shown in Listing 16-11.
+گفتیم `mpsc` مخفف _multiple producer, single consumer_ است. حالا Listing 16-10 را طوری گسترش می‌دهیم که چند thread به همان receiver مقدار بفرستند. برای این کار transmitter را clone می‌کنیم، مثل Listing 16-11.
 
-<Listing number="16-11" file-name="src/main.rs" caption="Sending multiple messages from multiple producers">
+<Listing number="16-11" file-name="src/main.rs" caption="فرستادن چند پیام از چند producer">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-11/src/main.rs:here}}
@@ -236,12 +147,9 @@ by cloning the transmitter, as shown in Listing 16-11.
 
 </Listing>
 
-This time, before we create the first spawned thread, we call `clone` on the
-transmitter. This will give us a new transmitter we can pass to the first
-spawned thread. We pass the original transmitter to a second spawned thread.
-This gives us two threads, each sending different messages to the one receiver.
+این بار قبل از ساختن thread اول، `clone` را روی transmitter صدا می‌زنیم. یک transmitter دیگر می‌گیریم که به thread اول می‌دهیم. transmitter اصلی را به thread دوم می‌دهیم. حالا دو thread داریم که پیام‌های متفاوت را به یک receiver می‌فرستند.
 
-When you run the code, your output should look something like this:
+با اجرای برنامه، خروجی‌ای شبیه این می‌بینید.
 
 <!-- Not extracting output because changes to this output aren't significant;
 the changes are likely to be due to the threads running differently rather than
@@ -258,12 +166,8 @@ Got: thread
 Got: you
 ```
 
-You might see the values in another order, depending on your system. This is
-what makes concurrency interesting as well as difficult. If you experiment with
-`thread::sleep`, giving it various values in the different threads, each run
-will be more nondeterministic and create different output each time.
+بسته به سیستم، ممکن است ترتیب مقدارها فرق کند. همین ویژگی concurrency را هم جالب و هم دشوار می‌کند. با دادن زمان‌های متفاوت به `thread::sleep` در threadها آزمایش کنید. ترتیب اجرا کمتر قابل پیش‌بینی می‌شود و خروجی می‌تواند هر بار فرق کند.
 
-Now that we’ve looked at how channels work, let’s look at a different method of
-concurrency.
+حالا که روش کار channel را دیدیم، سراغ راه دیگری برای concurrency می‌رویم.
 
 {{#quiz ../quizzes/ch16-02-message-passing.toml}}

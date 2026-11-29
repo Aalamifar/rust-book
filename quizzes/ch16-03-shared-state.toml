@@ -1,49 +1,19 @@
 [[questions]]
 id = "ceb96826-6c98-40e1-bff4-0bb61f35679d"
 type = "MultipleChoice"
-prompt.prompt = """
-In some concurrency APIs, a mutex is separate from the data it guards. For example, imagine a hypothetical Mutex API like this:
-
-```
-let mut data = Vec::new();
-let mx: Mutex = Mutex::new();
-{
-    let _guard = mx.lock();
-    data.push(0);
-}
-```
-
-Which of the following best describes why Rust uses `Mutex<T>` instead of just `Mutex`?
-"""
-answer.answer = "To prevent accessing a mutex's data without locking the mutex"
+prompt.prompt = "در بعضی APIهای concurrency، mutex از داده‌ای که از آن محافظت می‌کند جداست. مثلاً این API فرضی را ببینید.\n\n```\nlet mut data = Vec::new();\nlet mx: Mutex = Mutex::new();\n{\n    let _guard = mx.lock();\n    data.push(0);\n}\n```\n\nچرا Rust به‌جای `Mutex`، از `Mutex<T>` استفاده می‌کند؟"
 prompt.distractors = [
-    "To require fewer calls to mutex methods",
-    "To improve the efficiency of concurrent programs with mutexes",
-    "To prevent a mutex's data from being moved between threads"
+  "برای اینکه methodهای mutex کمتر صدا زده شوند.",
+  "برای بالا بردن کارایی برنامه‌های concurrent دارای mutex.",
+  "برای جلوگیری از انتقال دادهٔ mutex بین threadها."
 ]
-context = """
-The `Mutex<T>` design ensures that a mutex's data can only be accessed when the mutex is locked, and conversely
-that the mutex is unlocked once the data is no longer accessible.
-"""
+answer.answer = "تا کسی بدون گرفتن lock نتواند به دادهٔ mutex دسترسی پیدا کند."
+context = "با `Mutex<T>` فقط وقتی lock در دسترس ماست می‌توانیم به داده برسیم. وقتی دیگر به داده دسترسی نداریم، lock هم آزاد می‌شود."
 
 [[questions]]
 id = "e5ac0c92-4694-4647-bd20-67825fe038b7"
 type = "Tracing"
-prompt.program = """
-use std::{sync::Arc, thread};
-
-fn main() {
-    let s = String::from("Hello world");
-    let a = Arc::new(&s);
-    let a2 = Arc::clone(&a);
-    let t = thread::spawn(move || a2.len());
-    let len = t.join().unwrap();
-    println!("{} {}", a, len);
-}
-"""
+prompt.program = "use std::{sync::Arc, thread};\n\nfn main() {\n    let s = String::from(\"Hello world\");\n    let a = Arc::new(&s);\n    let a2 = Arc::clone(&a);\n    let t = thread::spawn(move || a2.len());\n    let len = t.join().unwrap();\n    println!(\"{} {}\", a, len);\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 7
-context = """
-An `Arc` is still not safe to use if its data contains a reference, since the reference could (in theory)
-be invalidated before all threads containing the `Arc` finish executing.
-"""
+context = "اگر دادهٔ داخل `Arc` یک reference داشته باشد، هنوز ممکن است استفاده‌اش ناامن باشد. از نظر تئوری شاید آن reference قبل از پایان همهٔ threadهای دارای `Arc` نامعتبر شود."
