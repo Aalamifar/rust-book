@@ -1,38 +1,23 @@
 [[questions]]
 id = "7e4eeb62-55c2-443b-a8cc-fba060501245"
 type = "MultipleChoice"
-prompt.prompt = """
-Say you are publishing a library `foobar v0.1.0`. After running `cargo publish`, you realize there is a bug in one
-of your functions. Which of the following best describes how to overwrite the published crate at the same `v0.1.0` version?
-"""
-answer.answer = "It is impossible to overwrite a published crate at a given version"
+prompt.prompt = "فرض کنید library به نام `foobar v0.1.0` را منتشر می‌کنید. بعد از `cargo publish` متوجه bug در یکی از functionها می‌شوید. کدام گزینه دربارهٔ جایگزینی همان نسخهٔ `v0.1.0` درست است؟"
 prompt.distractors = [
-    "Add the flag `--overwrite-published` to the `cargo publish` command",
-    "Login to Crates.io and delete `v0.1.0` of the published crate",   
-    "Run `cargo yank` and then run `cargo publish`"
+  "flag به نام `--overwrite-published` را به `cargo publish` اضافه کنید.",
+  "وارد Crates.io شوید و نسخهٔ `v0.1.0` را پاک کنید.",
+  "اول `cargo yank`، بعد `cargo publish` را اجرا کنید."
 ]
-context = """
-Crates.io does not allow overwriting of published versions. The best option in these situations is to yank the buggy version
-and then publish a new version such as `v0.1.1`.
-"""
+answer.answer = "نمی‌توان یک crate منتشرشده را با همان شمارهٔ نسخه جایگزین کرد."
+context = "Crates.io اجازه نمی‌دهد نسخه‌ای را که منتشر شده جایگزین کنید. راه مناسب این است که نسخهٔ مشکل‌دار را yank کنید و شماره‌ای تازه مثل `v0.1.1` منتشر کنید."
 
 [[questions]]
 id = "84ac16a8-2460-4baf-8913-06da6e3603e6"
 type = "MultipleChoice"
-prompt.prompt = """
-Which of the following steps is NOT required to publish a crate to Crates.io?
-"""
-answer.answer = "Adding documentation to each public function in the crate"
+prompt.prompt = "کدام کار برای انتشار crate در Crates.io **لازم نیست**؟"
 prompt.distractors = [
-    "Adding a license to the `[package]` section of `Cargo.toml`",    
-    "Registering and logging in to Crates.io",
-    "Selecting a crate name that is not registered on Crates.io"
+  "در بخش `[package]` فایل `Cargo.toml` یک license اضافه کنید.",
+  "در Crates.io ثبت‌نام کنید و وارد حساب شوید.",
+  "نامی انتخاب کنید که هنوز در Crates.io ثبت نشده باشد."
 ]
-context = """
-Adding documentation to public functions is certainly recommended, but not required by default. Note that if you
-want Rust to treat undocumented code as an error, you can add the following statement at the root of your library:
-
-```
-#![deny(missing_docs)]
-```
-"""
+answer.answer = "برای تک‌تک functionهای public آن crate مستندات بنویسید."
+context = "نوشتن مستندات برای functionهای public توصیه می‌شود، ولی اجبار پیش‌فرض نیست. اگر می‌خواهید کد بدون مستندات خطا بدهد، این دستور را در root مربوط به library اضافه کنید.\n\n```\n#![deny(missing_docs)]\n```"
