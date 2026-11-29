@@ -1,12 +1,12 @@
 [[questions]]
 id = "a48e524e-852c-400c-ae68-5c76a6761596"
 type = "MultipleChoice"
-prompt.prompt = "Which of the following statements is correct about the difference between using `let` and `const` to declare a variable?"
-answer.answer = "`const` can be used in the global scope, and `let` can only be used in a function"
+prompt.prompt = "کدام گزینه تفاوت تعریف با `let` و `const` را درست توضیح می‌دهد؟"
+answer.answer = "می‌توان از `const` در global scope استفاده کرد. `let` برای تعریف داخل function به کار می‌رود."
 prompt.distractors = [
-  "They are just different syntaxes for declaring variables with the same semantics",
-  "The compiler will error if a `const` variable's name is not using `UPPER_SNAKE_CASE`",
-  "A `const` can only be assigned to a literal, not an expression involving computation"
+  "هر دو معنی یکسانی دارند و فقط syntax فرق می‌کند.",
+  "اگر نام یک `const` به شکل `UPPER_SNAKE_CASE` نباشد، compiler خطا می‌دهد.",
+  "برای `const` فقط می‌توان یک literal گذاشت. نتیجهٔ یک expression محاسباتی مجاز نیست."
 ]
 
 [[questions]]
@@ -20,6 +20,4 @@ fn main() {
 """
 answer.doesCompile = true
 answer.stdout = "2"
-context = """
-`const` variables are allowed to be defined outside of a function and to do limited forms of computation.
-"""
+context = "می‌توان `const` را بیرون از یک function تعریف کرد. بعضی محاسبه‌ها هم در تعریف `const` قابل انجام‌اند."

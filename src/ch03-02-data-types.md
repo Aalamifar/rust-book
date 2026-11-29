@@ -1,264 +1,166 @@
-## Data Types
+## data typeها { #data-types }
 
-Every value in Rust is of a certain _data type_, which tells Rust what kind of
-data is being specified so that it knows how to work with that data. We’ll look
-at two data type subsets: scalar and compound.
+هر مقدار در Rust یک _data type_ دارد. data type مشخص می‌کند با چه نوع داده‌ای سروکار داریم تا Rust بداند چطور با آن کار کند. اینجا دو دسته را بررسی می‌کنیم: scalar و compound.
 
-Keep in mind that Rust is a _statically typed_ language, which means that it
-must know the types of all variables at compile time. The compiler can usually
-infer what type we want to use based on the value and how we use it. In cases
-when many types are possible, such as when we converted a `String` to a numeric
-type using `parse` in the [“Comparing the Guess to the Secret
-Number”][comparing-the-guess-to-the-secret-number]<!-- ignore --> section in
-Chapter 2, we must add a type annotation, like this:
+Rust یک زبان _statically typed_ است. یعنی type همهٔ variableها باید در compile time معلوم باشد. compiler معمولاً از مقدار و شیوهٔ استفاده از آن type را تشخیص می‌دهد. وقتی چند type ممکن باشند، باید type annotation اضافه کنیم. مثلاً در بخش [«مقایسهٔ حدس با عدد مخفی»][comparing-the-guess-to-the-secret-number]<!-- ignore --> از فصل ۲، هنگام تبدیل `String` به عدد با `parse`، به این شکل type را مشخص کردیم.
 
 ```rust
 let guess: u32 = "42".parse().expect("Not a number!");
 ```
 
-If we don’t add the `: u32` type annotation shown in the preceding code, Rust
-will display the following error, which means the compiler needs more
-information from us to know which type we want to use:
+اگر type annotation به شکل `: u32` را از کد قبلی برداریم، Rust خطای زیر را نشان می‌دهد. compiler برای تشخیص type به اطلاعات بیشتری نیاز دارد.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/output-only-01-no-type-annotations/output.txt}}
 ```
 
-You’ll see different type annotations for other data types.
+برای data typeهای دیگر هم type annotationهای متفاوتی می‌بینید.
 
-### Scalar Types
+### typeهای scalar { #scalar-types }
 
-A _scalar_ type represents a single value. Rust has four primary scalar types:
-integers, floating-point numbers, Booleans, and characters. You may recognize
-these from other programming languages. Let’s jump into how they work in Rust.
+یک type از دستهٔ _scalar_ یک مقدار تکی را نمایش می‌دهد. چهار دستهٔ اصلی scalar در Rust عبارت‌اند از integer، floating-point، Boolean و character. شاید از زبان‌های دیگر با آن‌ها آشنا باشید. ببینیم در Rust چطور کار می‌کنند.
 
-#### Integer Types
+#### typeهای integer { #integer-types }
 
-An _integer_ is a number without a fractional component. We used one integer
-type in Chapter 2, the `u32` type. This type declaration indicates that the
-value it’s associated with should be an unsigned integer (signed integer types
-start with `i` instead of `u`) that takes up 32 bits of space. Table 3-1 shows
-the built-in integer types in Rust. We can use any of these variants to declare
-the type of an integer value.
+_integer_ عددی بدون بخش کسری است. در فصل ۲ یکی از این typeها به نام `u32` را به کار بردیم. `u32` یعنی مقدار باید یک integer از نوع unsigned باشد و ۳۲ bit فضا بگیرد. typeهای signed با `i` به‌جای `u` شروع می‌شوند. جدول 3-1 typeهای integer داخلی Rust را نشان می‌دهد. برای تعیین type یک integer می‌توانید یکی از این موارد را انتخاب کنید.
 
-<span class="caption">Table 3-1: Integer Types in Rust</span>
+<span class="caption">جدول 3-1: typeهای integer در Rust</span>
 
-| Length  | Signed  | Unsigned |
-| ------- | ------- | -------- |
-| 8-bit   | `i8`    | `u8`     |
-| 16-bit  | `i16`   | `u16`    |
-| 32-bit  | `i32`   | `u32`    |
-| 64-bit  | `i64`   | `u64`    |
-| 128-bit | `i128`  | `u128`   |
-| Architecture-dependent | `isize` | `usize`  |
+| اندازه | Signed | Unsigned |
+| --- | --- | --- |
+| ۸ bit | `i8` | `u8` |
+| ۱۶ bit | `i16` | `u16` |
+| ۳۲ bit | `i32` | `u32` |
+| ۶۴ bit | `i64` | `u64` |
+| ۱۲۸ bit | `i128` | `u128` |
+| بسته به architecture | `isize` | `usize` |
 
-Each variant can be either signed or unsigned and has an explicit size.
-_Signed_ and _unsigned_ refer to whether it’s possible for the number to be
-negative—in other words, whether the number needs to have a sign with it
-(signed) or whether it will only ever be positive and can therefore be
-represented without a sign (unsigned). It’s like writing numbers on paper: When
-the sign matters, a number is shown with a plus sign or a minus sign; however,
-when it’s safe to assume the number is positive, it’s shown with no sign.
-Signed numbers are stored using [two’s complement][twos-complement]<!-- ignore
---> representation.
+هر type در جدول اندازهٔ مشخصی دارد و signed یا unsigned است. نوع _signed_ می‌تواند عدد منفی هم داشته باشد. نوع _unsigned_ فقط عددهای نامنفی را نگه می‌دارد و به علامت نیاز ندارد. مثل نوشتن عدد روی کاغذ است. وقتی علامت مهم باشد، می‌توانیم مثبت یا منفی بودن را بنویسیم. اگر از قبل معلوم باشد عدد منفی نمی‌شود، نیازی به علامت نیست. عددهای signed با نمایش [two’s complement][twos-complement]<!-- ignore --> ذخیره می‌شوند.
 
-Each signed variant can store numbers from −(2<sup>n − 1</sup>) to 2<sup>n −
-1</sup> − 1 inclusive, where _n_ is the number of bits that variant uses. So, an
-`i8` can store numbers from −(2<sup>7</sup>) to 2<sup>7</sup> − 1, which equals
-−128 to 127. Unsigned variants can store numbers from 0 to 2<sup>n</sup> − 1,
-so a `u8` can store numbers from 0 to 2<sup>8</sup> − 1, which equals 0 to 255.
+هر type از نوع signed عددهای <bdi dir="ltr">−(2<sup>n − 1</sup>)</bdi> تا <bdi dir="ltr">2<sup>n − 1</sup> − 1</bdi> را شامل می‌شود. _n_ تعداد bitهای آن type است. مثلاً `i8` از <bdi dir="ltr">−(2<sup>7</sup>)</bdi> تا <bdi dir="ltr">2<sup>7</sup> − 1</bdi>، یعنی منفی ۱۲۸ تا ۱۲۷، جا دارد. نوع unsigned از صفر تا <bdi dir="ltr">2<sup>n</sup> − 1</bdi> را نگه می‌دارد. پس `u8` از صفر تا <bdi dir="ltr">2<sup>8</sup> − 1</bdi>، یعنی ۲۵۵، جا دارد.
 
-Additionally, the `isize` and `usize` types depend on the architecture of the
-computer your program is running on: 64 bits if you’re on a 64-bit architecture
-and 32 bits if you’re on a 32-bit architecture.
+اندازهٔ `isize` و `usize` به architecture کامپیوتری بستگی دارد که برنامه روی آن اجرا می‌شود. روی architecture ۶۴ بیتی، ۶۴ bit و روی architecture ۳۲ بیتی، ۳۲ bit فضا می‌گیرند.
 
-You can write integer literals in any of the forms shown in Table 3-2. Note
-that number literals that can be multiple numeric types allow a type suffix,
-such as `57u8`, to designate the type. Number literals can also use `_` as a
-visual separator to make the number easier to read, such as `1_000`, which will
-have the same value as if you had specified `1000`.
+integer literal را به هر کدام از شکل‌های جدول 3-2 می‌شود نوشت. برای literal عددی که می‌تواند چند type داشته باشد، یک type suffix مثل `57u8` type را مشخص می‌کند. برای خواناتر شدن عدد می‌توانید از `_` به‌عنوان جداکننده استفاده کنید. مثلاً `1_000` و `1000` مقدار یکسانی دارند.
 
-<span class="caption">Table 3-2: Integer Literals in Rust</span>
+<span class="caption">جدول 3-2: integer literalها در Rust</span>
 
-| Number literals  | Example       |
-| ---------------- | ------------- |
-| Decimal          | `98_222`      |
-| Hex              | `0xff`        |
-| Octal            | `0o77`        |
-| Binary           | `0b1111_0000` |
-| Byte (`u8` only) | `b'A'`        |
+| شکل literal | نمونه |
+| --- | --- |
+| Decimal | `98_222` |
+| Hex | `0xff` |
+| Octal | `0o77` |
+| Binary | `0b1111_0000` |
+| Byte (فقط `u8`) | `b'A'` |
 
-So how do you know which type of integer to use? If you’re unsure, Rust’s
-defaults are generally good places to start: Integer types default to `i32`.
-The primary situation in which you’d use `isize` or `usize` is when indexing
-some sort of collection.
+کدام type عددی مناسب است؟ اگر مطمئن نیستید، پیش‌فرض Rust معمولاً شروع خوبی است. type پیش‌فرض integer، `i32` است. بیشتر وقت‌ها `isize` یا `usize` را برای indexing در یک collection می‌بینید.
 
-> ##### Integer Overflow
+> ##### مفهوم integer overflow { #integer-overflow }
 >
-> Let’s say you have a variable of type `u8` that can hold values between 0 and
-> 255. If you try to change the variable to a value outside that range, such as
-> 256, _integer overflow_ will occur, which can result in one of two behaviors.
-> When you’re compiling in debug mode, Rust includes checks for integer overflow
-> that cause your program to _panic_ at runtime if this behavior occurs. Rust
-> uses the term _panicking_ when a program exits with an error; we’ll discuss
-> panics in more depth in the [“Unrecoverable Errors with
-> `panic!`”][unrecoverable-errors-with-panic]<!-- ignore --> section in Chapter
-> 9.
+> فرض کنید variableی از نوع `u8` دارید که از صفر تا ۲۵۵ را نگه می‌دارد. اگر بخواهید مقدار بیرون از بازه مثل ۲۵۶ را در آن قرار دهید، _integer overflow_ رخ می‌دهد. این اتفاق دو رفتار ممکن دارد. در حالت debug، هنگام compile بررسی‌هایی اضافه می‌شوند که در صورت overflow در runtime باعث _panic_ می‌شوند. Rust وقتی برنامه با خطا خارج می‌شود به این رفتار _panicking_ می‌گوید. در بخش [«خطاهای غیرقابل‌بازیابی با `panic!`»][unrecoverable-errors-with-panic]<!-- ignore --> از فصل ۹ بیشتر درباره‌اش می‌خوانید.
 >
-> When you’re compiling in release mode with the `--release` flag, Rust does
-> _not_ include checks for integer overflow that cause panics. Instead, if
-> overflow occurs, Rust performs _two’s complement wrapping_. In short, values
-> greater than the maximum value the type can hold “wrap around” to the minimum
-> of the values the type can hold. In the case of a `u8`, the value 256 becomes
-> 0, the value 257 becomes 1, and so on. The program won’t panic, but the
-> variable will have a value that probably isn’t what you were expecting it to
-> have. Relying on integer overflow’s wrapping behavior is considered an error.
+> وقتی با flag به شکل `--release` در حالت release، برنامه را compile می‌کنید، Rust بررسی overflow که به panic منجر می‌شود را اضافه نمی‌کند. در عوض _two’s complement wrapping_ انجام می‌دهد. یعنی مقدارهای بالاتر از سقف type دوباره از پایین بازه شروع می‌شوند. برای `u8`، عدد ۲۵۶ به صفر و ۲۵۷ به یک تبدیل می‌شود. برنامه panic نمی‌کند، اما احتمالاً مقدار variable چیزی نیست که انتظار داشتید. تکیه به این wrapping خطا محسوب می‌شود.
 >
-> To explicitly handle the possibility of overflow, you can use these families
-> of methods provided by the standard library for primitive numeric types:
+> برای رسیدگی آگاهانه به overflow، می‌توانید از این گروه methodهای standard library برای typeهای عددی primitive استفاده کنید.
 >
-> - Wrap in all modes with the `wrapping_*` methods, such as `wrapping_add`.
-> - Return the `None` value if there is overflow with the `checked_*` methods.
-> - Return the value and a Boolean indicating whether there was overflow with
->   the `overflowing_*` methods.
-> - Saturate at the value’s minimum or maximum values with the `saturating_*`
->   methods.
+> - با methodهای `wrapping_*` مثل `wrapping_add` در همهٔ حالت‌ها wrapping انجام دهید.
+> - با methodهای `checked_*` در صورت overflow مقدار `None` بگیرید.
+> - با methodهای `overflowing_*` هم نتیجه را بگیرید و هم یک Boolean که نشان می‌دهد overflow رخ داده یا نه.
+> - با methodهای `saturating_*` نتیجه را در کمینه یا بیشینهٔ بازه نگه دارید.
 
-#### Floating-Point Types
+#### typeهای floating-point { #floating-point-types }
 
-Rust also has two primitive types for _floating-point numbers_, which are
-numbers with decimal points. Rust’s floating-point types are `f32` and `f64`,
-which are 32 bits and 64 bits in size, respectively. The default type is `f64`
-because on modern CPUs, it’s roughly the same speed as `f32` but is capable of
-more precision. All floating-point types are signed.
+Rust دو type از دستهٔ primitive برای _floating-point number_ دارد، یعنی عددهایی که می‌توانند بخش اعشاری داشته باشند. `f32` و `f64` به‌ترتیب ۳۲ و ۶۴ bit هستند. پیش‌فرض `f64` است، چون روی CPUهای جدید سرعتش تقریباً مثل `f32` است و دقت بیشتری دارد. همهٔ typeهای floating-point از نوع signed هستند.
 
-Here’s an example that shows floating-point numbers in action:
+این مثال کاربرد floating-pointها را نشان می‌دهد.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-06-floating-point/src/main.rs}}
 ```
 
-Floating-point numbers are represented according to the IEEE-754 standard.
+نمایش floating-pointها از استاندارد IEEE-754 پیروی می‌کند.
 
-#### Numeric Operations
+#### عملیات عددی { #numeric-operations }
 
-Rust supports the basic mathematical operations you’d expect for all the number
-types: addition, subtraction, multiplication, division, and remainder. Integer
-division truncates toward zero to the nearest integer. The following code shows
-how you’d use each numeric operation in a `let` statement:
+Rust برای همهٔ typeهای عددی عملیات پایهٔ جمع، تفریق، ضرب، تقسیم و باقی‌مانده را دارد. تقسیم integer بخش کسری را به‌سمت صفر حذف می‌کند. کد زیر هر عملیات را در یک statement از نوع `let` نشان می‌دهد.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-07-numeric-operations/src/main.rs}}
 ```
 
-Each expression in these statements uses a mathematical operator and evaluates
-to a single value, which is then bound to a variable. [Appendix
-B][appendix_b]<!-- ignore --> contains a list of all operators that Rust
-provides.
+هر expression در این statementها یک operator ریاضی دارد و به یک مقدار می‌رسد. آن مقدار را به یک variable bind می‌کنیم. [پیوست B][appendix_b]<!-- ignore --> فهرست operatorهای Rust را دارد.
 
-#### The Boolean Type
+#### نوع Boolean { #the-boolean-type }
 
-As in most other programming languages, a Boolean type in Rust has two possible
-values: `true` and `false`. Booleans are one byte in size. The Boolean type in
-Rust is specified using `bool`. For example:
+مثل بیشتر زبان‌ها، Boolean در Rust دو مقدار ممکن دارد: `true` و `false`. هر Boolean یک byte فضا می‌گیرد. این type را با `bool` مشخص می‌کنیم. این هم یک مثال.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-08-boolean/src/main.rs}}
 ```
 
-The main way to use Boolean values is through conditionals, such as an `if`
-expression. We’ll cover how `if` expressions work in Rust in the [“Control
-Flow”][control-flow]<!-- ignore --> section.
+مقدارهای Boolean بیشتر در شرط‌ها استفاده می‌شوند، مثلاً در expression از نوع `if`. در بخش [«control flow»][control-flow]<!-- ignore --> با روش کار `if` در Rust آشنا می‌شویم.
 
-#### The Character Type
+#### نوع character { #the-character-type }
 
-Rust’s `char` type is the language’s most primitive alphabetic type. Here are
-some examples of declaring `char` values:
+ابتدایی‌ترین type برای نمایش حرف‌ها و نشانه‌ها در Rust، `char` است. در این مثال چند مقدار `char` تعریف می‌کنیم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-09-char/src/main.rs}}
 ```
 
-Note that we specify `char` literals with single quotation marks, as opposed to
-string literals, which use double quotation marks. Rust’s `char` type is 4
-bytes in size and represents a Unicode scalar value, which means it can
-represent a lot more than just ASCII. Accented letters; Chinese, Japanese, and
-Korean characters; emojis; and zero-width spaces are all valid `char` values in
-Rust. Unicode scalar values range from `U+0000` to `U+D7FF` and `U+E000` to
-`U+10FFFF` inclusive. However, a “character” isn’t really a concept in Unicode,
-so your human intuition for what a “character” is may not match up with what a
-`char` is in Rust. We’ll discuss this topic in detail in [“Storing UTF-8
-Encoded Text with Strings”][strings]<!-- ignore --> in Chapter 8.
+برای `char` از single quote و برای string literal از double quote استفاده می‌کنیم. `char` چهار byte است و یک Unicode scalar value را نمایش می‌دهد، پس خیلی بیشتر از ASCII را پوشش می‌دهد. حرف‌های دارای accent، نویسه‌های چینی، ژاپنی و کره‌ای، emojiها و فاصله‌های بدون عرض هم می‌توانند مقدار `char` باشند. بازه‌های معتبر Unicode scalar value از `U+0000` تا `U+D7FF` و از `U+E000` تا `U+10FFFF` هستند و دو سر بازه را شامل می‌شوند. با این حال، چیزی که ما در زبان روزمره یک «حرف» یا «نویسه» می‌دانیم همیشه با `char` یکی نیست. در [«ذخیرهٔ متن UTF-8 در string»][strings]<!-- ignore --> از فصل ۸ موضوع را دقیق‌تر بررسی می‌کنیم.
 
 {{#quiz ../quizzes/ch03-02-data-types-sec1-scalar.toml}}
 
-### Compound Types
+### typeهای compound { #compound-types }
 
-_Compound types_ can group multiple values into one type. Rust has two
-primitive compound types: tuples and arrays.
+با _compound type_ چند مقدار را در یک type کنار هم می‌گذاریم. Rust دو compound type پایه دارد: tuple و array.
 
-#### The Tuple Type
+#### نوع tuple { #the-tuple-type }
 
-A _tuple_ is a general way of grouping together a number of values with a
-variety of types into one compound type. Tuples have a fixed length: Once
-declared, they cannot grow or shrink in size.
+_tuple_ راهی عمومی برای گروه کردن چند مقدار با typeهای مختلف است. اندازهٔ tuple بعد از تعریف ثابت می‌ماند و تعداد عضوهایش کم یا زیاد نمی‌شود.
 
-We create a tuple by writing a comma-separated list of values inside
-parentheses. Each position in the tuple has a type, and the types of the
-different values in the tuple don’t have to be the same. We’ve added optional
-type annotations in this example:
+برای ساخت tuple، مقدارها را با ویرگول از هم جدا می‌کنیم و داخل پرانتز می‌گذاریم. هر جای tuple type خودش را دارد و این typeها لازم نیست یکسان باشند. در این مثال type annotation اختیاری را نوشته‌ایم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-10-tuples/src/main.rs}}
 ```
 
-The variable `tup` binds to the entire tuple because a tuple is considered a
-single compound element. To get the individual values out of a tuple, we can
-use pattern matching to destructure a tuple value, like this:
+variable به نام `tup` به کل tuple bind می‌شود، چون tuple در مجموع یک مقدار compound است. برای بیرون آوردن مقدارهای تکی، می‌توانیم با pattern matching آن را destructure کنیم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-11-destructuring-tuples/src/main.rs}}
 ```
 
-This program first creates a tuple and binds it to the variable `tup`. It then
-uses a pattern with `let` to take `tup` and turn it into three separate
-variables, `x`, `y`, and `z`. This is called _destructuring_ because it breaks
-the single tuple into three parts. Finally, the program prints the value of
-`y`, which is `6.4`.
+برنامه اول یک tuple می‌سازد و به `tup` می‌دهد. بعد با یک pattern در `let`، مقدارهای `tup` را به سه variable جداگانهٔ `x`، `y` و `z` می‌دهد. به این کار _destructuring_ می‌گوییم، چون یک tuple را به سه بخش می‌شکنیم. در آخر برنامه مقدار `y`، یعنی `6.4`، را چاپ می‌کند.
 
-We can also access a tuple element directly by using a period (`.`) followed by
-the index of the value we want to access. For example:
+می‌توان به عضو tuple مستقیم هم دسترسی داشت. بعد از نقطه (`.`)، index عضو مورد نظر را بنویسید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-12-tuple-indexing/src/main.rs}}
 ```
 
-This program creates the tuple `x` and then accesses each element of the tuple
-using their respective indices. As with most programming languages, the first
-index in a tuple is 0.
+برنامه tuple به نام `x` را می‌سازد و بعد با index هر عضو به آن دسترسی پیدا می‌کند. مثل خیلی از زبان‌ها، اولین index در tuple صفر است.
 
-The tuple without any values has a special name, _unit_. This value and its
-corresponding type are both written `()` and represent an empty value or an
-empty return type. Expressions implicitly return the unit value if they don’t
-return any other value.
+tuple بدون عضو نام ویژه‌ای دارد: _unit_. هم مقدارش و هم type آن را به‌شکل `()` می‌نویسیم. این شکل می‌تواند مقدار خالی یا return type خالی را نشان دهد. expressionی که مقدار دیگری برنمی‌گرداند، به‌طور ضمنی unit می‌دهد.
 
-Additionally, we can modify individual elements of a mutable tuple. For example:
+عضوهای یک tuple از نوع mutable را جداگانه هم می‌توان تغییر داد.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 fn main() {
@@ -268,101 +170,71 @@ fn main() {
 }
 ```
 
-This program sets the first element to zero and adds five to the second element.
-The final value of `x` is `(0, 7)`.
+برنامه عضو اول را صفر می‌کند و پنج واحد به عضو دوم می‌افزاید. مقدار نهایی `x` برابر `(0, 7)` است.
 
-#### The Array Type
+#### نوع array { #the-array-type }
 
-Another way to have a collection of multiple values is with an _array_. Unlike
-a tuple, every element of an array must have the same type. Unlike arrays in
-some other languages, arrays in Rust have a fixed length.
+_array_ راه دیگری برای نگه‌داشتن چند مقدار در یک collection است. در array همهٔ عضوها باید یک type داشته باشند، در حالی که در tuple ممکن است متفاوت باشند. در Rust، برخلاف بعضی زبان‌ها، طول array ثابت است.
 
-We write the values in an array as a comma-separated list inside square
-brackets:
+برای نوشتن مقدارهای array، آن‌ها را با ویرگول جدا می‌کنیم و داخل کروشه می‌گذاریم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-13-arrays/src/main.rs}}
 ```
 
-Arrays are useful when you want your data allocated on the stack, the same as
-the other types we have seen so far, rather than the heap (we will discuss the
-stack and the heap more in [Chapter 4][stack-and-heap]<!-- ignore -->) or when
-you want to ensure that you always have a fixed number of elements. An array
-isn’t as flexible as the vector type, though. A vector is a similar collection
-type provided by the standard library that _is_ allowed to grow or shrink in
-size because its contents live on the heap. If you’re unsure whether to use an
-array or a vector, chances are you should use a vector. [Chapter
-8][vectors]<!-- ignore --> discusses vectors in more detail.
+array وقتی مفید است که بخواهید داده روی stack باشد، مثل typeهایی که تا اینجا دیدیم، یا تعداد عضوهای ثابت داشته باشید. stack و heap را در [فصل ۴][stack-and-heap]<!-- ignore --> دقیق‌تر می‌بینیم. array به اندازهٔ vector انعطاف ندارد. vector در standard library نوع مشابهی از collection است که می‌تواند بزرگ و کوچک شود، چون محتوایش روی heap است. اگر میان array و vector شک دارید، احتمالاً vector انتخاب مناسب‌تری است. در [فصل ۸][vectors]<!-- ignore --> با vector بیشتر آشنا می‌شوید.
 
-However, arrays are more useful when you know the number of elements will not
-need to change. For example, if you were using the names of the month in a
-program, you would probably use an array rather than a vector because you know
-it will always contain 12 elements:
+وقتی تعداد عضوها را می‌دانید و قرار نیست عوض شود، array مناسب‌تر است. مثلاً برای نام ماه‌ها احتمالاً array انتخاب می‌کنید، چون همیشه ۱۲ عضو دارید.
 
 ```rust
 let months = ["January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December"];
 ```
 
-You write an array’s type using square brackets with the type of each element,
-a semicolon, and then the number of elements in the array, like so:
+برای نوشتن type یک array، در کروشه ابتدا type عضو، بعد semicolon و سپس تعداد عضوها را می‌نویسیم.
 
 ```rust
 let a: [i32; 5] = [1, 2, 3, 4, 5];
 ```
 
-Here, `i32` is the type of each element. After the semicolon, the number `5`
-indicates the array contains five elements.
+اینجا `i32` type هر عضو است. عدد `5` بعد از semicolon یعنی array پنج عضو دارد.
 
-You can also initialize an array to contain the same value for each element by
-specifying the initial value, followed by a semicolon, and then the length of
-the array in square brackets, as shown here:
+اگر بخواهید در شروع همهٔ عضوها یک مقدار داشته باشند، در کروشه مقدار اولیه، semicolon و طول array را بنویسید.
 
 ```rust
 let a = [3; 5];
 ```
 
-The array named `a` will contain `5` elements that will all be set to the value
-`3` initially. This is the same as writing `let a = [3, 3, 3, 3, 3];` but in a
-more concise way.
+array به نام `a`، تعداد `5` عضو دارد که همه در ابتدا مقدار `3` دارند. این شکل کوتاه‌تر `let a = [3, 3, 3, 3, 3];` است.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="accessing-array-elements"></a>
 
-#### Array Element Access
+#### دسترسی به عضوهای array { #array-element-access }
 
-An array is a single chunk of memory of a known, fixed size that can be
-allocated on the stack. You can access elements of an array using indexing,
-like this:
+array یک تکهٔ پیوسته از حافظه با اندازهٔ ثابت و مشخص است که می‌تواند روی stack قرار بگیرد. با indexing به عضوهای array دسترسی پیدا می‌کنیم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-14-array-indexing/src/main.rs}}
 ```
 
-In this example, the variable named `first` will get the value `1` because that
-is the value at index `[0]` in the array. The variable named `second` will get
-the value `2` from index `[1]` in the array.
+در این مثال `first` مقدار `1` را می‌گیرد، چون این مقدار در index به‌شکل `[0]` است. `second` مقدار `2` را از index به‌شکل `[1]` می‌گیرد.
 
-#### Invalid Array Element Access
+#### دسترسی با index نامعتبر { #invalid-array-element-access }
 
-Let’s see what happens if you try to access an element of an array that is past
-the end of the array. Say you run this code, similar to the guessing game in
-Chapter 2, to get an array index from the user:
+اگر index از آخر array عبور کند چه می‌شود؟ فرض کنید مثل بازی فصل ۲ با این کد یک index از کاربر بگیریم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore,panics
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-15-invalid-array-access/src/main.rs}}
 ```
 
-This code compiles successfully. If you run this code using `cargo run` and
-enter `0`, `1`, `2`, `3`, or `4`, the program will print out the corresponding
-value at that index in the array. If you instead enter a number past the end of
-the array, such as `10`, you’ll see output like this:
+کد compile می‌شود. اگر با `cargo run` اجرایش کنید و یکی از مقدارهای `0`، `1`، `2`، `3` یا `4` را بدهید، مقدار همان index در array چاپ می‌شود. اگر عددی خارج از بازه، مثلاً `10`، وارد کنید، خروجی شبیه نمونهٔ زیر است.
 
 <!-- manual-regeneration
 cd listings/ch03-common-programming-concepts/no-listing-15-invalid-array-access
@@ -376,21 +248,9 @@ index out of bounds: the len is 5 but the index is 10
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-The program resulted in a runtime error at the point of using an invalid
-value in the indexing operation. The program exited with an error message and
-didn’t execute the final `println!` statement. When you attempt to access an
-element using indexing, Rust will check that the index you’ve specified is less
-than the array length. If the index is greater than or equal to the length,
-Rust will panic. This check has to happen at runtime, especially in this case,
-because the compiler can’t possibly know what value a user will enter when they
-run the code later.
+وقتی برنامه خواست از index نامعتبر استفاده کند، در runtime خطا گرفت. با پیام خطا خارج شد و به statement آخر `println!` نرسید. هنگام indexing، Rust بررسی می‌کند که index از طول array کوچک‌تر باشد. اگر برابر یا بزرگ‌تر باشد، برنامه panic می‌کند. این بررسی اینجا باید در runtime انجام شود، چون compiler نمی‌داند کاربر بعداً چه عددی می‌دهد.
 
-This is an example of Rust’s memory safety principles in action. In many
-low-level languages, this kind of check is not done, and when you provide an
-incorrect index, invalid memory can be accessed. Rust protects you against this
-kind of error by immediately exiting instead of allowing the memory access and
-continuing. Chapter 9 discusses more of Rust’s error handling and how you can
-write readable, safe code that neither panics nor allows invalid memory access.
+این نمونه‌ای از memory safety در Rust است. در بسیاری از زبان‌های سطح پایین، این بررسی انجام نمی‌شود و index اشتباه ممکن است به دسترسی به حافظهٔ نامعتبر منجر شود. Rust در این موقعیت برنامه را متوقف می‌کند تا آن دسترسی رخ ندهد. در فصل ۹ می‌بینید چطور با error handling در Rust، کد خوانا و امن بنویسید که چنین خطاهایی را کنترل کند.
 
 {{#quiz ../quizzes/ch03-02-data-types-sec2-compound.toml}}
 

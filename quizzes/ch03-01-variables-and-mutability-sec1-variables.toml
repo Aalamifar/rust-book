@@ -1,25 +1,21 @@
 [[questions]]
 id = "8bd8d8bc-e61e-48c7-ba78-0c89339e5995"
 type = "MultipleChoice"
-prompt.prompt = "Which statement best describes what it means if a variable `x` is immutable?"
-answer.answer = "`x` cannot be changed after being assigned a value."
+prompt.prompt = "اینکه variable به نام `x` از نوع immutable باشد دقیقاً یعنی چه؟"
+answer.answer = "بعد از مقداردهی به `x` نمی‌توانید مقدارش را عوض کنید."
 prompt.distractors = [
-  "`x` is stored in the immutable region of memory.",
-  "After being defined, `x` can be changed at most once.",
-  "You cannot create a reference to `x`."
+  "`x` در بخش immutable حافظه ذخیره می‌شود.",
+  "بعد از تعریف، `x` حداکثر یک بار تغییر می‌کند.",
+  "نمی‌توانید یک reference به `x` بسازید."
 ]
-context = """
-Immutable means "not mutable", or not changeable.
-"""
+context = "immutable یعنی مقدار قابل تغییر نیست."
 
 [[questions]]
 id = "dcf53c67-b3c9-4c54-8da0-90749cc669e8"
 type = "ShortAnswer"
-prompt.prompt = "What is the keyword used after `let` to indicate that a variable can be mutated?"
+prompt.prompt = "بعد از `let` چه keywordی می‌نویسید تا بتوانید مقدار variable را تغییر دهید؟"
 answer.answer = "mut"
-context = """
-For example, you can make a mutable variable `x` by writing: `let mut x = 1`.
-"""
+context = "برای نمونه، با `let mut x = 1` یک variable از نوع mutable به نام `x` می‌سازید."
 
 [[questions]]
 id = "77f9f143-45a6-4f08-bd87-72bc50c00693"
@@ -34,6 +30,4 @@ fn main() {
 """
 answer.doesCompile = false
 answer.lineNumber = 4
-context = """
-This is a compiler error because line 4 tries to mutate `x` when `x` is not marked as `mut`.
-"""
+context = "در خط ۴ برنامه سعی می‌کند مقدار `x` را تغییر دهد، اما `x` با `mut` تعریف نشده است. برای همین compiler خطا می‌دهد."

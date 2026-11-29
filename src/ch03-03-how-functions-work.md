@@ -1,125 +1,79 @@
-## Functions
+## functionها { #functions }
 
-Functions are prevalent in Rust code. You’ve already seen one of the most
-important functions in the language: the `main` function, which is the entry
-point of many programs. You’ve also seen the `fn` keyword, which allows you to
-declare new functions.
+در کد Rust زیاد با function سروکار دارید. تا اینجا یکی از مهم‌ترینشان، یعنی `main`، را دیده‌اید که نقطهٔ شروع بسیاری از برنامه‌هاست. keyword به نام `fn` را هم دیده‌اید که برای تعریف function تازه استفاده می‌شود.
 
-Rust code uses _snake case_ as the conventional style for function and variable
-names, in which all letters are lowercase and underscores separate words.
-Here’s a program that contains an example function definition:
+رسم Rust برای نام function و variable، استفاده از _snake case_ است. یعنی همهٔ حروف کوچک‌اند و کلمه‌ها با underscore از هم جدا می‌شوند. این برنامه نمونه‌ای از تعریف function دارد.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-16-functions/src/main.rs}}
 ```
 
-We define a function in Rust by entering `fn` followed by a function name and a
-set of parentheses. The curly brackets tell the compiler where the function
-body begins and ends.
+برای تعریف function، اول `fn`، بعد نام function و سپس یک جفت پرانتز می‌نویسیم. آکولادها به compiler نشان می‌دهند بدنهٔ function از کجا شروع می‌شود و کجا تمام می‌شود.
 
-We can call any function we’ve defined by entering its name followed by a set
-of parentheses. Because `another_function` is defined in the program, it can be
-called from inside the `main` function. Note that we defined `another_function`
-_after_ the `main` function in the source code; we could have defined it before
-as well. Rust doesn’t care where you define your functions, only that they’re
-defined somewhere in a scope that can be seen by the caller.
+برای فراخوانی functionی که تعریف کرده‌ایم، نامش را با یک جفت پرانتز می‌نویسیم. چون `another_function` در برنامه تعریف شده، می‌توان آن را از داخل `main` فراخواند. در source code، ما `another_function` را بعد از `main` تعریف کرده‌ایم. اگر قبل از آن هم بود فرقی نمی‌کرد. کافی است function در scope قابل‌دسترسی برای کد فراخواننده باشد.
 
-Let’s start a new binary project named _functions_ to explore functions
-further. Place the `another_function` example in _src/main.rs_ and run it. You
-should see the following output:
+یک پروژهٔ binary به نام _functions_ بسازید تا functionها را بیشتر امتحان کنیم. مثال `another_function` را در _src/main.rs_ بگذارید و اجرا کنید. این خروجی را می‌بینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-16-functions/output.txt}}
 ```
 
-The lines execute in the order in which they appear in the `main` function.
-First the “Hello, world!” message prints, and then `another_function` is called
-and its message is printed.
+خط‌های `main` به همان ترتیبی که نوشته شده‌اند اجرا می‌شوند. اول «Hello, world!» چاپ می‌شود. بعد `another_function` فراخوانی می‌شود و پیام خودش را چاپ می‌کند.
 
-### Parameters
+### parameterها { #parameters }
 
-We can define functions to have _parameters_, which are special variables that
-are part of a function’s signature. When a function has parameters, you can
-provide it with concrete values for those parameters. Technically, the concrete
-values are called _arguments_, but in casual conversation, people tend to use
-the words _parameter_ and _argument_ interchangeably for either the variables
-in a function’s definition or the concrete values passed in when you call a
-function.
+می‌توانیم برای functionها _parameter_ تعریف کنیم. parameterها variableهای ویژه‌ای هستند که در function signature می‌آیند. موقع فراخوانی می‌توانیم برای هر parameter مقدار مشخصی بدهیم. نام دقیق مقدارهای ورودی _argument_ است. در صحبت روزمره معمولاً _parameter_ و _argument_ را به‌جای هم برای variable داخل تعریف یا مقدار فرستاده‌شده هنگام فراخوانی به کار می‌برند.
 
-In this version of `another_function` we add a parameter:
+در این نسخه از `another_function` یک parameter اضافه می‌کنیم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/src/main.rs}}
 ```
 
-Try running this program; you should get the following output:
+برنامه را اجرا کنید. باید این خروجی را ببینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-17-functions-with-parameters/output.txt}}
 ```
 
-The declaration of `another_function` has one parameter named `x`. The type of
-`x` is specified as `i32`. When we pass `5` in to `another_function`, the
-`println!` macro puts `5` where the pair of curly brackets containing `x` was
-in the format string.
+در تعریف `another_function` یک parameter به نام `x` با type مشخص `i32` داریم. وقتی `5` را به `another_function` می‌دهیم، macro به نام `println!` مقدار `5` را جای آکولادهای حاوی `x` در format string می‌گذارد.
 
-In function signatures, you _must_ declare the type of each parameter. This is
-a deliberate decision in Rust’s design: Requiring type annotations in function
-definitions means the compiler almost never needs you to use them elsewhere in
-the code to figure out what type you mean. The compiler is also able to give
-more-helpful error messages if it knows what types the function expects.
+در function signature باید type تک‌تک parameterها را بنویسید. این تصمیم در طراحی Rust عمدی است. وقتی type annotation را در تعریف function می‌نویسید، compiler تقریباً هیچ‌وقت به type annotation دیگری برای فهم منظور شما نیاز ندارد. اگر compiler بداند function چه typeهایی انتظار دارد، پیام خطای دقیق‌تری هم می‌دهد.
 
-When defining multiple parameters, separate the parameter declarations with
-commas, like this:
+برای تعریف چند parameter، آن‌ها را با ویرگول جدا کنید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/src/main.rs}}
 ```
 
-This example creates a function named `print_labeled_measurement` with two
-parameters. The first parameter is named `value` and is an `i32`. The second is
-named `unit_label` and is type `char`. The function then prints text containing
-both the `value` and the `unit_label`.
+در این مثال `print_labeled_measurement` دو parameter دارد. `value` از نوع `i32` است و `unit_label` از نوع `char`. برنامه هر دو مقدار را کنار هم چاپ می‌کند.
 
-Let’s try running this code. Replace the program currently in your _functions_
-project’s _src/main.rs_ file with the preceding example and run it using `cargo
-run`:
+بیایید امتحانش کنیم. کد قبلی در _src/main.rs_ پروژهٔ _functions_ را با همین نمونه جایگزین کنید و `cargo run` بزنید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-18-functions-with-multiple-parameters/output.txt}}
 ```
 
-Because we called the function with `5` as the value for `value` and `'h'` as
-the value for `unit_label`, the program output contains those values.
+چون برای `value` مقدار `5` و برای `unit_label` مقدار `'h'` را فرستادیم، همین دو مقدار را در خروجی می‌بینیم.
 
 {{#quiz ../quizzes/ch03-03-functions-sec1-parameters.toml}}
 
-### Statements and Expressions
+### تفاوت statement و expression { #statements-and-expressions }
 
-Function bodies are made up of a series of statements optionally ending in an
-expression. So far, the functions we’ve covered haven’t included an ending
-expression, but you have seen an expression as part of a statement. Because
-Rust is an expression-based language, this is an important distinction to
-understand. Other languages don’t have the same distinctions, so let’s look at
-what statements and expressions are and how their differences affect the bodies
-of functions.
+بدنهٔ هر function از چند statement تشکیل می‌شود و می‌تواند با یک expression تمام شود. functionهایی که تا اینجا دیدیم expression پایانی نداشتند، ولی داخل statement از expression استفاده کردیم. Rust یک زبان expression-based است و این تفاوت در آن اهمیت دارد. همهٔ زبان‌ها statement و expression را به همین شکل از هم جدا نمی‌کنند. ببینیم هر کدام چیست و چه اثری روی بدنهٔ function می‌گذارد.
 
-- _Statements_ are instructions that perform some action and do not return
-  a value.
-- _Expressions_ evaluate to a resultant value.
+- _statement_ کاری انجام می‌دهد و مقدار برنمی‌گرداند.
+- _expression_ ارزیابی می‌شود و نتیجه‌اش یک مقدار است.
 
-Let’s look at some examples.
-We’ve actually already used statements and expressions. Creating a variable and
-assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
-`let y = 6;` is a statement.
+تا اینجا هم statement و هم expression داشته‌ایم. ساختن variable و مقدار دادن به آن با keyword به نام `let` یک statement است. در Listing 3-1، خط `let y = 6;` یک statement است.
 
-<Listing number="3-1" file-name="src/main.rs" caption="A `main` function declaration containing one statement">
+<Listing number="3-1" file-name="src/main.rs" caption="تعریف function به نام `main` که یک statement دارد">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-01/src/main.rs}}
@@ -127,46 +81,33 @@ assigning a value to it with the `let` keyword is a statement. In Listing 3-1,
 
 </Listing>
 
-Function definitions are also statements; the entire preceding example is a
-statement in itself. (As we’ll see shortly, calling a function is not a
-statement, though.)
+تعریف function هم statement است. پس کل نمونهٔ قبلی خودش یک statement است. کمی جلوتر می‌بینید که فراخوانی function یک expression است.
 
-Statements do not return values. Therefore, you can’t assign a `let` statement
-to another variable, as the following code tries to do; you’ll get an error:
+statement مقدار برنمی‌گرداند. پس نمی‌شود یک statement از نوع `let` را به variable دیگری نسبت داد. نمونهٔ زیر همین کار را می‌کند و خطا می‌گیرد.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/src/main.rs}}
 ```
 
-When you run this program, the error you’ll get looks like this:
+اگر این برنامه را اجرا کنید، خطایی شبیه این می‌گیرید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-19-statements-vs-expressions/output.txt}}
 ```
 
-The `let y = 6` statement does not return a value, so there isn’t anything for
-`x` to bind to. This is different from what happens in other languages, such as
-C and Ruby, where the assignment returns the value of the assignment. In those
-languages, you can write `x = y = 6` and have both `x` and `y` have the value
-`6`; that is not the case in Rust.
+statement به شکل `let y = 6` مقداری نمی‌دهد که به `x` bind شود. در زبان‌هایی مثل C و Ruby، assignment خود مقدار را برمی‌گرداند. برای همین می‌شود `x = y = 6` نوشت و هم `x` و هم `y` مقدار `6` می‌گیرند. Rust این رفتار را ندارد.
 
-Expressions evaluate to a value and make up most of the rest of the code that
-you’ll write in Rust. Consider a math operation, such as `5 + 6`, which is an
-expression that evaluates to the value `11`. Expressions can be part of
-statements: In Listing 3-1, the `6` in the statement `let y = 6;` is an
-expression that evaluates to the value `6`. Calling a function is an
-expression. Calling a macro is an expression. A new scope block created with
-curly brackets is an expression, for example:
+expression به یک مقدار می‌رسد و بخش زیادی از کد Rust را تشکیل می‌دهد. مثلاً `5 + 6` یک expression است که نتیجه‌اش `11` است. expression می‌تواند داخل statement هم باشد. در Listing 3-1، مقدار `6` در statement به شکل `let y = 6;` یک expression است که مقدار `6` می‌دهد. فراخوانی function یا macro هم expression است. یک block که با آکولاد scope جدید می‌سازد نیز expression است.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-20-blocks-are-expressions/src/main.rs}}
 ```
 
-This expression:
+این expression را ببینید.
 
 ```rust,ignore
 {
@@ -175,82 +116,54 @@ This expression:
 }
 ```
 
-is a block that, in this case, evaluates to `4`. That value gets bound to `y`
-as part of the `let` statement. Note the `x + 1` line without a semicolon at
-the end, which is unlike most of the lines you’ve seen so far. Expressions do
-not include ending semicolons. If you add a semicolon to the end of an
-expression, you turn it into a statement, and it will then not return a value.
-Keep this in mind as you explore function return values and expressions next.
+این block مقدار `4` را می‌دهد و statement از نوع `let` آن را به `y` bind می‌کند. دقت کنید آخر خط `x + 1` semicolon ندارد. تا اینجا بیشتر خط‌هایی که دیدید با semicolon تمام می‌شدند. اگر به آخر expression یک semicolon اضافه کنید، آن را به statement تبدیل می‌کنید و دیگر مقدارش از block بیرون نمی‌آید. در بخش بعد، هنگام کار با return value، این تفاوت را دوباره می‌بینید.
 
-### Functions with Return Values
+### functionهایی با return value { #functions-with-return-values }
 
-Functions can return values to the code that calls them. We don’t name return
-values, but we must declare their type after an arrow (`->`). In Rust, the
-return value of the function is synonymous with the value of the final
-expression in the block of the body of a function. You can return early from a
-function by using the `return` keyword and specifying a value, but most
-functions return the last expression implicitly. Here’s an example of a
-function that returns a value:
+function می‌تواند مقداری را به کدی که آن را فراخوانده برگرداند. return value نام ندارد، ولی type آن را بعد از پیکان (`->`) می‌نویسیم. در Rust، return value برابر مقدار آخرین expression در block بدنهٔ function است. با keyword به نام `return` و نوشتن یک مقدار می‌توانید زودتر از function خارج شوید. بیشتر functionها مقدار آخرین expression را به‌طور ضمنی برمی‌گردانند. این نمونه یک مقدار برمی‌گرداند.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/src/main.rs}}
 ```
 
-There are no function calls, macros, or even `let` statements in the `five`
-function—just the number `5` by itself. That’s a perfectly valid function in
-Rust. Note that the function’s return type is specified too, as `-> i32`. Try
-running this code; the output should look like this:
+بدنهٔ `five` فقط عدد `5` است. بدون فراخوانی function، استفاده از macro یا نوشتن statement با `let`، همین تعریف در Rust معتبر است. return type هم با `-> i32` مشخص شده است. کد را اجرا کنید تا این خروجی را ببینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-21-function-return-values/output.txt}}
 ```
 
-The `5` in `five` is the function’s return value, which is why the return type
-is `i32`. Let’s examine this in more detail. There are two important bits:
-First, the line `let x = five();` shows that we’re using the return value of a
-function to initialize a variable. Because the function `five` returns a `5`,
-that line is the same as the following:
+عدد `5` در `five` همان return value است، پس return type برابر `i32` است. دو نکته داریم. اول، `let x = five();` از return value برای مقداردهی اولیهٔ variable استفاده می‌کند. چون `five` مقدار `5` می‌دهد، این خط معادل شکل زیر است.
 
 ```rust
 let x = 5;
 ```
 
-Second, the `five` function has no parameters and defines the type of the
-return value. The body of the function is a lonely `5` with no semicolon
-because it’s an expression whose value we want to return.
+دوم، function به نام `five` parameter ندارد و type مقدار برگشتی را مشخص می‌کند. در بدنه فقط یک `5` بدون semicolon هست، چون این expression همان مقداری است که می‌خواهیم برگردانیم.
 
-Let’s look at another example:
+این هم یک مثال دیگر.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-22-function-parameter-and-return/src/main.rs}}
 ```
 
-Running this code will print `The value of x is: 6`. But what happens if we
-place a semicolon at the end of the line containing `x + 1`, changing it from
-an expression to a statement?
+با اجرای کد، `The value of x is: 6` چاپ می‌شود. اگر بعد از `x + 1` یک semicolon بگذاریم و expression را به statement تبدیل کنیم، چه می‌شود؟
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/src/main.rs}}
 ```
 
-Compiling this code will produce an error, as follows:
+با compile کردن این کد، خطای زیر را می‌گیریم.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-23-statements-dont-return-values/output.txt}}
 ```
 
-The main error message, `mismatched types`, reveals the core issue with this
-code. The definition of the function `plus_one` says that it will return an
-`i32`, but statements don’t evaluate to a value, which is expressed by `()`,
-the unit type. Therefore, nothing is returned, which contradicts the function
-definition and results in an error. In this output, Rust provides a message to
-possibly help rectify this issue: It suggests removing the semicolon, which
-would fix the error.
+پیام اصلی، `mismatched types`، مسئله را مشخص می‌کند. در تعریف `plus_one` گفته‌ایم که function باید `i32` برگرداند. اما statement نتیجه‌ای برای برگرداندن ندارد، بنابراین بدنه به unit، یعنی `()`، می‌رسد. این type با تعریف function جور نیست و خطا می‌گیریم. Rust پیشنهاد می‌دهد semicolon را برداریم، که همین کار خطا را رفع می‌کند.
 
 {{#quiz ../quizzes/ch03-03-functions-sec2-expressions.toml}}

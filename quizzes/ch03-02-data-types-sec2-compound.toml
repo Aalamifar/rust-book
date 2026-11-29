@@ -10,10 +10,7 @@ fn main() {
 """
 answer.doesCompile = false
 answer.lineNumber = 3
-context = """
-An array can only contain elements of a single type. The syntax `[message, 100]` creates an array with two elements.
-The variable `message` is a string, and the constant `100` is a number.
-"""
+context = "همهٔ عضوهای array باید یک type داشته باشند. با `[message, 100]` یک array دو عضوی می‌سازیم، اما `message` یک string و `100` یک عدد است."
 
 [[questions]]
 id = "4e632a23-24cc-4c29-8935-cf6b62c3764b"
@@ -27,7 +24,4 @@ fn main() {
 """
 answer.doesCompile = true
 answer.stdout = "4"
-context = """
-The syntax `[x; y]` declares an array with `y` copies of the value `x`. The syntax `(a, b)` destructures `t` and binds `a` to `[1; 2]`. 
-The syntax `t.1` refers to the second element of `t`, which is `[3; 4]`.
-"""
+context = "با `[x; y]` یک array از `y` تکرار مقدار `x` می‌سازیم. pattern به شکل `(a, b)`، مقدار `t` را destructure می‌کند و `a` را به `[1; 2]` وصل می‌کند. `t.1` عضو دوم `t` یعنی `[3; 4]` است."

@@ -1,127 +1,90 @@
-## Control Flow
+## control flow { #control-flow }
 
-The ability to run some code depending on whether a condition is `true` and the
-ability to run some code repeatedly while a condition is `true` are basic
-building blocks in most programming languages. The most common constructs that
-let you control the flow of execution of Rust code are `if` expressions and
-loops.
+در بیشتر زبان‌های برنامه‌نویسی دو کار پایه داریم. می‌توانیم کدی را وقتی یک شرط `true` است اجرا کنیم، یا تا وقتی شرط `true` است چند بار همان کد را اجرا کنیم. در Rust برای کنترل ترتیب اجرا، بیشتر از expressionهای `if` و loopها استفاده می‌کنیم.
 
-### `if` Expressions
+### expressionهای if { #if-expressions }
 
-An `if` expression allows you to branch your code depending on conditions. You
-provide a condition and then state, “If this condition is met, run this block
-of code. If the condition is not met, do not run this block of code.”
+با یک expression از نوع `if`، می‌توانیم بسته به یک شرط مسیر اجرای برنامه را تعیین کنیم. شرط را می‌نویسیم و مشخص می‌کنیم در صورت برقرار بودن آن، کدام block کد اجرا شود. اگر شرط برقرار نباشد، آن block اجرا نمی‌شود.
 
-Create a new project called _branches_ in your _projects_ directory to explore
-the `if` expression. In the _src/main.rs_ file, input the following:
+برای امتحان `if`، در پوشهٔ _projects_ پروژه‌ای به نام _branches_ بسازید. کد زیر را در _src/main.rs_ وارد کنید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-26-if-true/src/main.rs}}
 ```
 
-All `if` expressions start with the keyword `if`, followed by a condition. In
-this case, the condition checks whether or not the variable `number` has a
-value less than 5. We place the block of code to execute if the condition is
-`true` immediately after the condition inside curly brackets. Blocks of code
-associated with the conditions in `if` expressions are sometimes called _arms_,
-just like the arms in `match` expressions that we discussed in the [“Comparing
-the Guess to the Secret Number”][comparing-the-guess-to-the-secret-number]<!--
-ignore --> section of Chapter 2.
+هر expression از نوع `if` با keyword به نام `if` و بعد یک شرط شروع می‌شود. شرط این نمونه بررسی می‌کند که مقدار variable به نام `number` کمتر از ۵ هست یا نه. درست بعد از شرط، کدی را که باید در صورت `true` بودن اجرا شود داخل آکولاد می‌گذاریم. گاهی به هر یک از این blockها _arm_ می‌گویند، مثل armهای `match` در [«مقایسهٔ حدس با عدد مخفی»][comparing-the-guess-to-the-secret-number]<!-- ignore --> از فصل ۲.
 
-Optionally, we can also include an `else` expression, which we chose to do
-here, to give the program an alternative block of code to execute should the
-condition evaluate to `false`. If you don’t provide an `else` expression and
-the condition is `false`, the program will just skip the `if` block and move on
-to the next bit of code.
+می‌توانیم یک expression از نوع `else` هم اضافه کنیم تا اگر نتیجهٔ شرط `false` شد، برنامه یک block دیگر را اجرا کند. ما در این نمونه همین کار را کرده‌ایم. اگر `else` نگذارید و شرط `false` شود، برنامه از block مربوط به `if` رد می‌شود و سراغ کد بعدی می‌رود.
 
-Try running this code; you should see the following output:
+کد را اجرا کنید. باید خروجی زیر را ببینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-26-if-true/output.txt}}
 ```
 
-Let’s try changing the value of `number` to a value that makes the condition
-`false` to see what happens:
+مقدار `number` را طوری تغییر دهید که شرط `false` شود تا ببینیم چه اتفاقی می‌افتد.
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-27-if-false/src/main.rs:here}}
 ```
 
-Run the program again, and look at the output:
+دوباره برنامه را اجرا کنید و خروجی را ببینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-27-if-false/output.txt}}
 ```
 
-It’s also worth noting that the condition in this code _must_ be a `bool`. If
-the condition isn’t a `bool`, we’ll get an error. For example, try running the
-following code:
+شرط در این کد حتماً باید `bool` باشد. اگر type آن `bool` نباشد، خطا می‌گیریم. برای نمونه، کد زیر را اجرا کنید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-28-if-condition-must-be-bool/src/main.rs}}
 ```
 
-The `if` condition evaluates to a value of `3` this time, and Rust throws an
-error:
+این بار نتیجهٔ شرط `if` مقدار `3` است و Rust خطا می‌دهد.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-28-if-condition-must-be-bool/output.txt}}
 ```
 
-The error indicates that Rust expected a `bool` but got an integer. Unlike
-languages such as Ruby and JavaScript, Rust will not automatically try to
-convert non-Boolean types to a Boolean. You must be explicit and always provide
-`if` with a Boolean as its condition. If we want the `if` code block to run
-only when a number is not equal to `0`, for example, we can change the `if`
-expression to the following:
+خطا می‌گوید Rust انتظار `bool` داشت ولی integer گرفت. برخلاف زبان‌هایی مثل Ruby و JavaScript، زبان Rust خودکار مقدارهای دیگر را به Boolean تبدیل نمی‌کند. شرط `if` را باید صریحاً به‌صورت Boolean بنویسید. برای مثال، اگر بخواهیم block مربوط به `if` فقط وقتی اجرا شود که عدد برابر `0` نیست، expression را این‌طور تغییر می‌دهیم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-29-if-not-equal-0/src/main.rs}}
 ```
 
-Running this code will print `number was something other than zero`.
+اجرای این کد، `number was something other than zero` را چاپ می‌کند.
 
-#### Handling Multiple Conditions with `else if`
+#### رسیدگی به چند شرط با else if { #handling-multiple-conditions-with-else-if }
 
-You can use multiple conditions by combining `if` and `else` in an `else if`
-expression. For example:
+با ترکیب `if` و `else` در یک expression به شکل `else if`، می‌توانید چند شرط داشته باشید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-30-else-if/src/main.rs}}
 ```
 
-This program has four possible paths it can take. After running it, you should
-see the following output:
+این برنامه چهار مسیر ممکن دارد. با اجرای آن، خروجی زیر را می‌بینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-30-else-if/output.txt}}
 ```
 
-When this program executes, it checks each `if` expression in turn and executes
-the first body for which the condition evaluates to `true`. Note that even
-though 6 is divisible by 2, we don’t see the output `number is divisible by 2`,
-nor do we see the `number is not divisible by 4, 3, or 2` text from the `else`
-block. That’s because Rust only executes the block for the first `true`
-condition, and once it finds one, it doesn’t even check the rest.
+برنامه هر `if` را به‌ترتیب بررسی می‌کند و بدنهٔ اولین شرط با نتیجهٔ `true` را اجرا می‌کند. ۶ بر ۲ هم بخش‌پذیر است، اما خروجی `number is divisible by 2` را نمی‌بینیم. متن `number is not divisible by 4, 3, or 2` از block مربوط به `else` هم چاپ نمی‌شود. Rust فقط block اولین شرط `true` را اجرا می‌کند و بعد از آن شرط‌های دیگر را بررسی نمی‌کند.
 
-Using too many `else if` expressions can clutter your code, so if you have more
-than one, you might want to refactor your code. Chapter 6 describes a powerful
-Rust branching construct called `match` for these cases.
+تعداد زیاد expressionهای `else if` خواندن کد را سخت می‌کند. اگر چند مورد دارید، شاید refactor کردن کد کمک کند. در فصل ۶ با `match` آشنا می‌شوید که در Rust ابزار خوبی برای چنین branchingی است.
 
-#### Using `if` in a `let` Statement
+#### استفاده از if در statement مربوط به let { #using-if-in-a-let-statement }
 
-Because `if` is an expression, we can use it on the right side of a `let`
-statement to assign the outcome to a variable, as in Listing 3-2.
+چون `if` یک expression است، می‌توانیم آن را سمت راست statement از نوع `let` بگذاریم تا نتیجه را به یک variable بدهیم. Listing 3-2 همین کار را نشان می‌دهد.
 
-<Listing number="3-2" file-name="src/main.rs" caption="Assigning the result of an `if` expression to a variable">
+<Listing number="3-2" file-name="src/main.rs" caption="دادن نتیجهٔ یک expression از نوع `if` به variable">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-02/src/main.rs}}
@@ -129,73 +92,49 @@ statement to assign the outcome to a variable, as in Listing 3-2.
 
 </Listing>
 
-The `number` variable will be bound to a value based on the outcome of the `if`
-expression. Run this code to see what happens:
+مقداری که به `number` bind می‌شود به نتیجهٔ `if` بستگی دارد. کد را اجرا کنید تا نتیجه را ببینید.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/listing-03-02/output.txt}}
 ```
 
-Remember that blocks of code evaluate to the last expression in them, and
-numbers by themselves are also expressions. In this case, the value of the
-whole `if` expression depends on which block of code executes. This means the
-values that have the potential to be results from each arm of the `if` must be
-the same type; in Listing 3-2, the results of both the `if` arm and the `else`
-arm were `i32` integers. If the types are mismatched, as in the following
-example, we’ll get an error:
+یادتان باشد مقدار یک block از آخرین expression می‌آید. خود یک عدد هم expression است. اینجا مقدار کل `if` به blockی بستگی دارد که اجرا می‌شود. نتیجهٔ هر arm از `if` باید type مشترکی داشته باشد. در Listing 3-2، نتیجهٔ arm مربوط به `if` و arm مربوط به `else` هر دو integer از نوع `i32` بودند. اگر typeها جور نباشند، مثل مثال بعدی خطا می‌گیریم.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-31-arms-must-return-same-type/src/main.rs}}
 ```
 
-When we try to compile this code, we’ll get an error. The `if` and `else` arms
-have value types that are incompatible, and Rust indicates exactly where to
-find the problem in the program:
+این کد compile نمی‌شود. armهای `if` و `else` مقدارهایی با typeهای ناسازگار دارند و Rust دقیقاً محل مشکل را نشان می‌دهد.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/no-listing-31-arms-must-return-same-type/output.txt}}
 ```
 
-The expression in the `if` block evaluates to an integer, and the expression in
-the `else` block evaluates to a string. This won’t work, because variables must
-have a single type, and Rust needs to know definitively at compile time what
-type the `number` variable is. Knowing the type of `number` lets the compiler
-verify the type is valid everywhere we use `number`. Rust wouldn’t be able to
-do that if the type of `number` was only determined at runtime; the compiler
-would be more complex and would make fewer guarantees about the code if it had
-to keep track of multiple hypothetical types for any variable.
+expression داخل block مربوط به `if` یک integer می‌دهد و expression مربوط به `else` یک string. هر variable فقط یک type دارد و Rust باید در compile time دقیقاً type مربوط به `number` را بداند. این‌طور compiler می‌تواند هر جا `number` را به کار بردیم سازگاری type را بررسی کند. اگر type مربوط به `number` تازه در runtime معلوم می‌شد، چنین بررسی‌ای ممکن نبود. دنبال کردن چند type احتمالی برای هر variable، compiler را پیچیده‌تر می‌کرد و تضمین‌های کمتری دربارهٔ کد می‌داد.
 
 {{#quiz ../quizzes/ch03-05-control-flow-sec1-if.toml}}
 
-### Repetition with Loops
+### تکرار با loop { #repetition-with-loops }
 
-It’s often useful to execute a block of code more than once. For this task,
-Rust provides several _loops_, which will run through the code inside the loop
-body to the end and then start immediately back at the beginning. To experiment
-with loops, let’s make a new project called _loops_.
+اغلب می‌خواهیم یک block کد را بیش از یک بار اجرا کنیم. Rust چند نوع _loop_ دارد که بدنه را تا آخر اجرا می‌کنند و دوباره از اول شروع می‌کنند. برای آزمایش loopها پروژهٔ تازه‌ای به نام _loops_ بسازید.
 
-Rust has three kinds of loops: `loop`, `while`, and `for`. Let’s try each one.
+سه نوع loop در Rust داریم: `loop`، `while` و `for`. هر کدام را امتحان می‌کنیم.
 
-#### Repeating Code with `loop`
+#### تکرار کد با loop { #repeating-code-with-loop }
 
-The `loop` keyword tells Rust to execute a block of code over and over again
-either forever or until you explicitly tell it to stop.
+keyword به نام `loop` به Rust می‌گوید یک block کد را پی‌درپی اجرا کند. این تکرار تا وقتی که صریحاً آن را متوقف کنید ادامه دارد.
 
-As an example, change the _src/main.rs_ file in your _loops_ directory to look
-like this:
+برای نمونه، فایل _src/main.rs_ در پوشهٔ _loops_ را به این شکل تغییر دهید.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-32-loop/src/main.rs}}
 ```
 
-When we run this program, we’ll see `again!` printed over and over continuously
-until we stop the program manually. Most terminals support the keyboard shortcut
-<kbd>ctrl</kbd>-<kbd>C</kbd> to interrupt a program that is stuck in a continual
-loop. Give it a try:
+با اجرای برنامه، `again!` پشت‌سرهم چاپ می‌شود تا برنامه را دستی قطع کنیم. بیشتر terminalها از میان‌بر <kbd>ctrl</kbd>-<kbd>C</kbd> برای قطع برنامه‌ای که در loop بی‌پایان مانده پشتیبانی می‌کنند. امتحان کنید.
 
 <!-- manual-regeneration
 cd listings/ch03-common-programming-concepts/no-listing-32-loop
@@ -215,70 +154,40 @@ again!
 ^Cagain!
 ```
 
-The symbol `^C` represents where you pressed <kbd>ctrl</kbd>-<kbd>C</kbd>.
+علامت `^C` نشان می‌دهد کجا <kbd>ctrl</kbd>-<kbd>C</kbd> را زده‌اید.
 
-You may or may not see the word `again!` printed after the `^C`, depending on
-where the code was in the loop when it received the interrupt signal.
+بسته به اینکه هنگام رسیدن interrupt signal برنامه کجای loop باشد، ممکن است بعد از `^C` باز هم `again!` را ببینید.
 
-Fortunately, Rust also provides a way to break out of a loop using code. You
-can place the `break` keyword within the loop to tell the program when to stop
-executing the loop. Recall that we did this in the guessing game in the
-[“Quitting After a Correct Guess”][quitting-after-a-correct-guess]<!-- ignore
---> section of Chapter 2 to exit the program when the user won the game by
-guessing the correct number.
+با خود کد هم می‌توان از loop بیرون آمد. با keyword به نام `break` در بدنهٔ loop می‌گوییم تکرار کجا تمام شود. در بازی حدس عدد، در بخش [«خروج از بازی بعد از حدس درست»][quitting-after-a-correct-guess]<!-- ignore --> از فصل ۲، همین کار را کردیم تا با حدس درست بازی تمام شود.
 
-We also used `continue` in the guessing game, which in a loop tells the program
-to skip over any remaining code in this iteration of the loop and go to the
-next iteration.
+در بازی از `continue` هم استفاده کردیم. این keyword باعث می‌شود باقی کد دور فعلی loop اجرا نشود و برنامه به دور بعدی برود.
 
-#### Returning Values from Loops
+#### برگرداندن مقدار از loop { #returning-values-from-loops }
 
-One of the uses of a `loop` is to retry an operation you know might fail, such
-as checking whether a thread has completed its job. You might also need to pass
-the result of that operation out of the loop to the rest of your code. To do
-this, you can add the value you want returned after the `break` expression you
-use to stop the loop; that value will be returned out of the loop so that you
-can use it, as shown here:
+یکی از کاربردهای `loop` تکرار کاری است که ممکن است همان بار اول موفق نشود، مثل بررسی اینکه کار یک thread تمام شده است یا نه. شاید لازم باشد نتیجهٔ کار را هم از loop بیرون بیاورید و در ادامهٔ کد به کار ببرید. برای این کار، مقدار مورد نظر را بعد از expression به نام `break` می‌نویسیم. آن مقدار نتیجهٔ loop می‌شود.
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-33-return-value-from-loop/src/main.rs}}
 ```
 
-Before the loop, we declare a variable named `counter` and initialize it to
-`0`. Then, we declare a variable named `result` to hold the value returned from
-the loop. On every iteration of the loop, we add `1` to the `counter` variable,
-and then check whether the `counter` is equal to `10`. 
-When it is, we use the `break` keyword with the value `counter * 2`. 
-After the loop, we use a semicolon to end the statement that assigns the value to `result`. Finally, we
-print the value in `result`, which in this case is `20`.
+قبل از loop، variable به نام `counter` را تعریف می‌کنیم و مقدار اولیهٔ `0` می‌دهیم. بعد `result` را برای نگه داشتن مقدار برگشتی از loop تعریف می‌کنیم. در هر دور، `1` به `counter` اضافه می‌کنیم و می‌سنجیم آیا `counter` برابر `10` شده یا نه. اگر شده باشد، `break` را با مقدار `counter * 2` به کار می‌بریم. بعد از loop با semicolon، statement مربوط به مقداردهی `result` را تمام می‌کنیم. در آخر مقدار `result`، یعنی `20`، را چاپ می‌کنیم.
 
-You can also `return` from inside a loop. While `break` only exits the current
-loop, `return` always exits the current function.
+از داخل loop می‌توانید `return` هم کنید. `break` فقط از loop مربوطه خارج می‌شود و `return` کل function فعلی را تمام می‌کند.
 
-> *Note:* the semicolon after `break counter * 2` is technically optional. `break` is very similar to `return`,
-> in that both can optionally take an expression as an argument, both cause a change in control flow.
-> Code after a `break` or `return` is never executed, so the Rust compiler treats a `break` expression and
-> a `return` expression as having the value unit, or `()`.
+> **نکته** semicolon بعد از `break counter * 2` اختیاری است. هم `break` و هم `return` می‌توانند یک expression اختیاری بگیرند و هر دو control flow را عوض می‌کنند. کد بعد از `break` یا `return` در همان مسیر اجرا نمی‌شود. برای همین در این نمونه می‌توانیم semicolon را بگذاریم یا برداریم.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="loop-labels-to-disambiguate-between-multiple-loops"></a>
 
-#### Disambiguating with Loop Labels
+#### مشخص کردن loop با loop label { #disambiguating-with-loop-labels }
 
-If you have loops within loops, `break` and `continue` apply to the innermost
-loop at that point. You can optionally specify a _loop label_ on a loop that
-you can then use with `break` or `continue` to specify that those keywords
-apply to the labeled loop instead of the innermost loop. Loop labels must begin
-with a single quote. Here’s an example with two nested loops:
+وقتی loopها داخل هم هستند، `break` و `continue` روی داخلی‌ترین loop در آن نقطه اثر می‌گذارند. برای تعیین یک loop دیگر، به آن _loop label_ بدهید و label را کنار `break` یا `continue` بیاورید. loop label باید با یک single quote شروع شود. این نمونه دو loop تودرتو دارد.
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-32-5-loop-labels/src/main.rs}}
 ```
 
-The outer loop has the label `'counting_up`, and it will count up from 0 to 2.
-The inner loop without a label counts down from 10 to 9. The first `break` that
-doesn’t specify a label will exit the inner loop only. The `break
-'counting_up;` statement will exit the outer loop. This code prints:
+loop بیرونی label به نام `'counting_up` دارد و از صفر تا ۲ می‌شمارد. loop داخلی بدون label، از ۱۰ تا ۹ می‌شمارد. اولین `break` که label ندارد فقط loop داخلی را تمام می‌کند. statement به‌شکل `break 'counting_up;` از loop بیرونی بیرون می‌آید. خروجی این است.
 
 ```console
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-32-5-loop-labels/output.txt}}
@@ -287,18 +196,11 @@ doesn’t specify a label will exit the inner loop only. The `break
 <!-- Old headings. Do not remove or links may break. -->
 <a id="conditional-loops-with-while"></a>
 
-#### Streamlining Conditional Loops with while
+#### ساده کردن loop شرطی با while { #streamlining-conditional-loops-with-while }
 
-A program will often need to evaluate a condition within a loop. While the
-condition is `true`, the loop runs. When the condition ceases to be `true`, the
-program calls `break`, stopping the loop. It’s possible to implement behavior
-like this using a combination of `loop`, `if`, `else`, and `break`; you could
-try that now in a program, if you’d like. However, this pattern is so common
-that Rust has a built-in language construct for it, called a `while` loop. In
-Listing 3-3, we use `while` to loop the program three times, counting down each
-time, and then, after the loop, to print a message and exit.
+خیلی وقت‌ها لازم است در loop شرطی را بررسی کنیم. تا وقتی شرط `true` باشد، loop اجرا می‌شود. وقتی شرط دیگر `true` نباشد، با `break` تکرار را متوقف می‌کنیم. می‌توانید همین رفتار را با ترکیب `loop`، `if`، `else` و `break` بنویسید و امتحان کنید. این الگو به‌قدری رایج است که Rust سازوکار داخلی `while` را برای آن دارد. در Listing 3-3 با `while` سه دور از شمارش معکوس را اجرا می‌کنیم و بعد از خروج پیام چاپ می‌کنیم.
 
-<Listing number="3-3" file-name="src/main.rs" caption="Using a `while` loop to run code while a condition evaluates to `true`">
+<Listing number="3-3" file-name="src/main.rs" caption="اجرای کد با while تا وقتی شرط `true` است">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-03/src/main.rs}}
@@ -306,17 +208,13 @@ time, and then, after the loop, to print a message and exit.
 
 </Listing>
 
-This construct eliminates a lot of nesting that would be necessary if you used
-`loop`, `if`, `else`, and `break`, and it’s clearer. While a condition
-evaluates to `true`, the code runs; otherwise, it exits the loop.
+با این شکل، تودرتویی لازم برای ترکیب `loop`، `if`، `else` و `break` کم می‌شود و کد واضح‌تر است. تا وقتی شرط `true` است بدنه اجرا می‌شود و در غیر این صورت loop تمام می‌شود.
 
-#### Looping Through a Collection with `for`
+#### پیمایش collection با for { #looping-through-a-collection-with-for }
 
-You can also use the `while` construct to loop over the elements of a
-collection, such as an array. For example, the loop in Listing 3-4 prints each
-element in the array `a`.
+با `while` می‌شود روی عضوهای یک collection، مثلاً array، حرکت کرد. برای نمونه، loop در Listing 3-4 عضوهای array به نام `a` را چاپ می‌کند.
 
-<Listing number="3-4" file-name="src/main.rs" caption="Looping through each element of a collection using a `while` loop">
+<Listing number="3-4" file-name="src/main.rs" caption="پیمایش عضوهای یک collection با loop از نوع `while`">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-04/src/main.rs}}
@@ -324,30 +222,19 @@ element in the array `a`.
 
 </Listing>
 
-Here, the code counts up through the elements in the array. It starts at index
-`0` and then loops until it reaches the final index in the array (that is,
-when `index < 5` is no longer `true`). Running this code will print every
-element in the array:
+کد از index به مقدار `0` شروع می‌کند و عضوها را یکی‌یکی جلو می‌رود تا از آخرین index بگذرد. یعنی وقتی `index < 5` دیگر `true` نباشد، متوقف می‌شود. اجرای کد همهٔ عضوها را چاپ می‌کند.
 
 ```console
 {{#include ../listings/ch03-common-programming-concepts/listing-03-04/output.txt}}
 ```
 
-All five array values appear in the terminal, as expected. Even though `index`
-will reach a value of `5` at some point, the loop stops executing before trying
-to fetch a sixth value from the array.
+هر پنج مقدار array در terminal دیده می‌شود. در نهایت `index` به `5` می‌رسد، ولی loop پیش از تلاش برای خواندن مقدار ششم متوقف می‌شود.
 
-However, this approach is error-prone; we could cause the program to panic if
-the index value or test condition is incorrect. For example, if you changed the
-definition of the `a` array to have four elements but forgot to update the
-condition to `while index < 4`, the code would panic. It’s also slow, because
-the compiler adds runtime code to perform the conditional check of whether the
-index is within the bounds of the array on every iteration through the loop.
+این روش جای خطا دارد. اگر index یا شرط اشتباه باشد، برنامه ممکن است panic کند. مثلاً اگر array به نام `a` را چهارعضوی کنید اما شرط را به `while index < 4` تغییر ندهید، برنامه panic می‌کند. در هر دور نیز compiler بررسی‌ای در runtime اضافه می‌کند تا معلوم شود index داخل بازهٔ array است. این کار می‌تواند هزینهٔ اضافی داشته باشد.
 
-As a more concise alternative, you can use a `for` loop and execute some code
-for each item in a collection. A `for` loop looks like the code in Listing 3-5.
+راه کوتاه‌تر یک loop از نوع `for` است که کد را برای هر عضو collection اجرا می‌کند. Listing 3-5 شکل آن را نشان می‌دهد.
 
-<Listing number="3-5" file-name="src/main.rs" caption="Looping through each element of a collection using a `for` loop">
+<Listing number="3-5" file-name="src/main.rs" caption="پیمایش عضوهای یک collection با loop از نوع `for`">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-05/src/main.rs}}
@@ -355,52 +242,33 @@ for each item in a collection. A `for` loop looks like the code in Listing 3-5.
 
 </Listing>
 
-When we run this code, we’ll see the same output as in Listing 3-4. More
-importantly, we’ve now increased the safety of the code and eliminated the
-chance of bugs that might result from going beyond the end of the array or not
-going far enough and missing some items. Machine code generated from `for`
-loops can be more efficient as well because the index doesn’t need to be
-compared to the length of the array at every iteration.
+با اجرای کد همان خروجی Listing 3-4 را می‌بینیم. مهم‌تر اینکه دیگر لازم نیست نگران عبور از انتهای array یا جا انداختن عضوها باشیم. machine code حاصل از `for` هم می‌تواند کارآمدتر باشد، چون در هر دور نیازی به مقایسهٔ index با طول array نیست.
 
-Using the `for` loop, you wouldn’t need to remember to change any other code if
-you changed the number of values in the array, as you would with the method
-used in Listing 3-4.
+با loop از نوع `for` لازم نیست بعد از تغییر تعداد مقدارهای array جای دیگری را هم عوض کنید، کاری که در Listing 3-4 لازم بود.
 
-The safety and conciseness of `for` loops make them the most commonly used loop
-construct in Rust. Even in situations in which you want to run some code a
-certain number of times, as in the countdown example that used a `while` loop
-in Listing 3-3, most Rustaceans would use a `for` loop. The way to do that
-would be to use a `Range`, provided by the standard library, which generates
-all numbers in sequence starting from one number and ending before another
-number.
+ایمنی و کوتاهی `for` باعث شده این نوع loop در Rust بیشتر از بقیه استفاده شود. حتی اگر بخواهید کدی را تعداد مشخصی بار اجرا کنید، مثل شمارش معکوس با `while` در Listing 3-3، بیشتر برنامه‌نویس‌های Rust از `for` استفاده می‌کنند. برای این کار می‌توان از `Range` در standard library کمک گرفت. `Range` عددها را به‌ترتیب از عدد شروع تا پیش از عدد پایان می‌دهد.
 
-Here’s what the countdown would look like using a `for` loop and another method
-we’ve not yet talked about, `rev`, to reverse the range:
+این هم شمارش معکوس با `for` و method به نام `rev` که جهت range را برعکس می‌کند.
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">نام فایل: src/main.rs</span>
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/no-listing-34-for-range/src/main.rs}}
 ```
 
-This code is a bit nicer, isn’t it?
+این نسخه خواناتر است، نه؟
 
 {{#quiz ../quizzes/ch03-05-control-flow-sec2-loops.toml}}
 
-## Summary
+## جمع‌بندی { #summary }
 
-You made it! This was a sizable chapter: You learned about variables, scalar
-and compound data types, functions, comments, `if` expressions, and loops! To
-practice with the concepts discussed in this chapter, try building programs to
-do the following:
+به پایان فصل رسیدید! در این فصل variable، data typeهای scalar و compound، function، comment، expressionهای `if` و loopها را یاد گرفتید. برای تمرین، برنامه‌هایی بنویسید که این کارها را انجام دهند.
 
-- Convert temperatures between Fahrenheit and Celsius.
-- Generate the *n*th Fibonacci number.
-- Print the lyrics to the Christmas carol “The Twelve Days of Christmas,”
-  taking advantage of the repetition in the song.
+- دما را بین Fahrenheit و Celsius تبدیل کنند.
+- عدد *n*ام Fibonacci را پیدا کنند.
+- با استفاده از تکرار، متن ترانهٔ «The Twelve Days of Christmas» را چاپ کنند.
 
-When you’re ready to move on, we’ll talk about a concept in Rust that _doesn’t_
-commonly exist in other programming languages: ownership.
+در فصل بعد سراغ ownership می‌رویم، مفهومی که در بیشتر زبان‌های برنامه‌نویسی به شکل Rust وجود ندارد.
 
 [comparing-the-guess-to-the-secret-number]: ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number
 [quitting-after-a-correct-guess]: ch02-00-guessing-game-tutorial.html#quitting-after-a-correct-guess
