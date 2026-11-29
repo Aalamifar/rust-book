@@ -1,85 +1,44 @@
-## Macros
+## macroها { #macros }
 
-We’ve used macros like `println!` throughout this book, but we haven’t fully
-explored what a macro is and how it works. The term _macro_ refers to a family
-of features in Rust—declarative macros with `macro_rules!` and three kinds of
-procedural macros:
+در طول کتاب از macroهایی مثل `println!` استفاده کردیم. حالا می‌بینیم macro چیست و چطور کار می‌کند. در Rust، _macro_ نام خانواده‌ای از قابلیت‌هاست. یک دسته declarative macro با `macro_rules!` است و دستهٔ دیگر سه نوع procedural macro دارد.
 
-- Custom `#[derive]` macros that specify code added with the `derive` attribute
-  used on structs and enums
-- Attribute-like macros that define custom attributes usable on any item
-- Function-like macros that look like function calls but operate on the tokens
-  specified as their argument
+- macro سفارشی `#[derive]` مشخص می‌کند attribute به نام `derive` چه کدی برای struct یا enum اضافه کند.
+- attribute-like macro برای هر item یک attribute سفارشی تعریف می‌کند.
+- function-like macro شبیه فراخوانی function است، اما روی tokenهایی که به آن می‌دهیم کار می‌کند.
 
-We’ll talk about each of these in turn, but first, let’s look at why we even
-need macros when we already have functions.
+هر کدام را جداگانه می‌بینیم. اول ببینیم وقتی function داریم، macro چه چیزی اضافه می‌کند.
 
-### The Difference Between Macros and Functions
+### فرق macro و function { #the-difference-between-macros-and-functions }
 
-Fundamentally, macros are a way of writing code that writes other code, which
-is known as _metaprogramming_. In Appendix C, we discuss the `derive`
-attribute, which generates an implementation of various traits for you. We’ve
-also used the `println!` and `vec!` macros throughout the book. All of these
-macros _expand_ to produce more code than the code you’ve written manually.
+با macro کدی می‌نویسیم که خودش کد تولید می‌کند. به این کار _metaprogramming_ می‌گوییم. در پیوست C با attribute به نام `derive` آشنا می‌شوید که پیاده‌سازی بعضی traitها را تولید می‌کند. `println!` و `vec!` هم در طول کتاب همین ویژگی را داشتند. هر کدام هنگام _expand_ شدن، کد بیشتری می‌سازد.
 
-Metaprogramming is useful for reducing the amount of code you have to write and
-maintain, which is also one of the roles of functions. However, macros have
-some additional powers that functions don’t have.
+metaprogramming مقدار کدی را که باید بنویسید و نگه دارید کم می‌کند. function هم این فایده را دارد، ولی macro چند امکان دیگر به ما می‌دهد.
 
-A function signature must declare the number and type of parameters the
-function has. Macros, on the other hand, can take a variable number of
-parameters: We can call `println!("hello")` with one argument or
-`println!("hello {}", name)` with two arguments. Also, macros are expanded
-before the compiler interprets the meaning of the code, so a macro can, for
-example, implement a trait on a given type. A function can’t, because it gets
-called at runtime and a trait needs to be implemented at compile time.
+signature یک function تعداد و type پارامترهایش را تعیین می‌کند. macro می‌تواند تعداد متفاوتی argument بگیرد. مثلاً `println!("hello")` یک argument و `println!("hello {}", name)` دو argument دارد. compiler پیش از تفسیر معنای کد، macro را expand می‌کند. پس macro می‌تواند مثلاً یک trait را برای type پیاده کند. function در runtime صدا زده می‌شود و برای پیاده‌سازی trait که در compile time انجام می‌شود دیر است.
 
-The downside to implementing a macro instead of a function is that macro
-definitions are more complex than function definitions because you’re writing
-Rust code that writes Rust code. Due to this indirection, macro definitions are
-generally more difficult to read, understand, and maintain than function
-definitions.
+در عوض تعریف macro پیچیده‌تر است، چون کد Rustی می‌نویسید که کد Rust دیگری می‌سازد. همین مرحلهٔ اضافه معمولاً خواندن، فهمیدن و نگه‌داری macro را سخت‌تر می‌کند.
 
-Another important difference between macros and functions is that you must
-define macros or bring them into scope _before_ you call them in a file, as
-opposed to functions you can define anywhere and call anywhere.
+فرق دیگر این است که macro را باید پیش از فراخوانی در فایل تعریف کنید یا وارد scope کنید. ترتیب تعریف و فراخوانی function چنین محدودیتی ندارد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="declarative-macros-with-macro_rules-for-general-metaprogramming"></a>
 
-### Declarative Macros for General Metaprogramming
+### declarative macro برای metaprogramming { #declarative-macros-for-general-metaprogramming }
 
-The most widely used form of macros in Rust is the _declarative macro_. These
-are also sometimes referred to as “macros by example,” “`macro_rules!` macros,”
-or just plain “macros.” At their core, declarative macros allow you to write
-something similar to a Rust `match` expression. As discussed in Chapter 6,
-`match` expressions are control structures that take an expression, compare the
-resultant value of the expression to patterns, and then run the code associated
-with the matching pattern. Macros also compare a value to patterns that are
-associated with particular code: In this situation, the value is the literal
-Rust source code passed to the macro; the patterns are compared with the
-structure of that source code; and the code associated with each pattern, when
-matched, replaces the code passed to the macro. This all happens during
-compilation.
+پرکاربردترین دسته در Rust، _declarative macro_ است. به آن macros by example، macro با `macro_rules!` یا فقط macro هم می‌گویند. ایده‌اش شبیه expression از نوع `match` است. در فصل ۶ دیدیم که `match` نتیجهٔ یک expression را با patternها می‌سنجد و کد مربوط به pattern مطابق را اجرا می‌کند. در macro، ورودی خودِ source code است. patternها با ساختار آن کد مقایسه می‌شوند و با پیدا شدن تطبیق، بدنهٔ arm جای فراخوانی macro می‌نشیند. همهٔ این مراحل هنگام compile انجام می‌شوند.
 
-To define a macro, you use the `macro_rules!` construct. Let’s explore how to
-use `macro_rules!` by looking at how the `vec!` macro is defined. Chapter 8
-covered how we can use the `vec!` macro to create a new vector with particular
-values. For example, the following macro creates a new vector containing three
-integers:
+برای تعریف از `macro_rules!` استفاده می‌کنیم. تعریف `vec!` نمونهٔ خوبی است. در فصل ۸ دیدیم که `vec!` یک vector با مقدارهای مشخص می‌سازد. مثلاً فراخوانی زیر سه integer را در یک vector می‌گذارد.
 
 ```rust
 let v: Vec<u32> = vec![1, 2, 3];
 ```
 
-We could also use the `vec!` macro to make a vector of two integers or a vector
-of five string slices. We wouldn’t be able to use a function to do the same
-because we wouldn’t know the number or type of values up front.
+همین `vec!` می‌تواند vectorی با دو integer یا پنج string slice بسازد. function عادی به همین شکل کار نمی‌کند، چون تعداد یا type مقدارها را از پیش نمی‌دانیم.
 
-Listing 20-35 shows a slightly simplified definition of the `vec!` macro.
+Listing 20-35 نسخهٔ ساده‌شدهٔ تعریف `vec!` را نشان می‌دهد.
 
-<Listing number="20-35" file-name="src/lib.rs" caption="A simplified version of the `vec!` macro definition">
+<Listing number="20-35" file-name="src/lib.rs" caption="نسخهٔ ساده‌شدهٔ تعریف macro به نام `vec!`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-35/src/lib.rs}}
@@ -87,54 +46,23 @@ Listing 20-35 shows a slightly simplified definition of the `vec!` macro.
 
 </Listing>
 
-> Note: The actual definition of the `vec!` macro in the standard library
-> includes code to pre-allocate the correct amount of memory up front. That code
-> is an optimization that we don’t include here, to make the example simpler.
+> **نکته** تعریف واقعی `vec!` در standard library از همان ابتدا به اندازهٔ لازم حافظه می‌گیرد. برای ساده ماندن نمونه، آن بهینه‌سازی را اینجا نیاورده‌ایم.
 
-The `#[macro_export]` annotation indicates that this macro should be made
-available whenever the crate in which the macro is defined is brought into
-scope. Without this annotation, the macro can’t be brought into scope.
+attribute به‌شکل `#[macro_export]`، macro را از crate بیرون می‌دهد تا بتوان آن را در scope دیگری وارد کرد. بدون این attribute، macro به این شکل در دسترس قرار نمی‌گیرد.
 
-We then start the macro definition with `macro_rules!` and the name of the
-macro we’re defining _without_ the exclamation mark. The name, in this case
-`vec`, is followed by curly brackets denoting the body of the macro definition.
+تعریف با `macro_rules!` شروع می‌شود. بعد نام macro، اینجا `vec`، را بدون علامت تعجب می‌نویسیم. آکولادها بدنهٔ تعریف را مشخص می‌کنند.
 
-The structure in the `vec!` body is similar to the structure of a `match`
-expression. Here we have one arm with the pattern `( $( $x:expr ),* )`,
-followed by `=>` and the block of code associated with this pattern. If the
-pattern matches, the associated block of code will be emitted. Given that this
-is the only pattern in this macro, there is only one valid way to match; any
-other pattern will result in an error. More complex macros will have more than
-one arm.
+ساختار بدنهٔ `vec!` شبیه `match` است. یک arm با pattern به‌شکل `( $( $x:expr ),* )` داریم و پس از `=>` کد همان arm می‌آید. اگر pattern مطابق باشد، کد آن arm تولید می‌شود. چون اینجا یک pattern بیشتر نداریم، هر شکل دیگر خطا می‌دهد. macro پیچیده‌تر می‌تواند چند arm داشته باشد.
 
-Valid pattern syntax in macro definitions is different from the pattern syntax
-covered in Chapter 19 because macro patterns are matched against Rust code
-structure rather than values. Let’s walk through what the pattern pieces in
-Listing 20-29 mean; for the full macro pattern syntax, see the [Rust
-Reference][ref].
+syntax مربوط به pattern در تعریف macro با فصل ۱۹ فرق دارد. اینجا pattern با ساختار کد Rust جور می‌شود. حالا اجزای این pattern را بررسی می‌کنیم. برای تمام شکل‌های مجاز، [Rust Reference][ref] را ببینید.
 
-First, we use a set of parentheses to encompass the whole pattern. We use a
-dollar sign (`$`) to declare a variable in the macro system that will contain
-the Rust code matching the pattern. The dollar sign makes it clear this is a
-macro variable as opposed to a regular Rust variable. Next comes a set of
-parentheses that captures values that match the pattern within the parentheses
-for use in the replacement code. Within `$()` is `$x:expr`, which matches any
-Rust expression and gives the expression the name `$x`.
+یک جفت پرانتز کل pattern را در بر می‌گیرد. علامت `$` نشان می‌دهد با variable سیستم macro سروکار داریم که بخشی از کد منطبق را می‌گیرد. بعد با پرانتز دیگری بخشی را مشخص می‌کنیم که قرار است برای کد جایگزین capture شود. درون `$()`، نوشتهٔ `$x:expr` با هر expression زبان Rust جور می‌شود و نام `$x` را به آن می‌دهد.
 
-The comma following `$()` indicates that a literal comma separator character
-must appear between each instance of the code that matches the code in `$()`.
-The `*` specifies that the pattern matches zero or more of whatever precedes
-the `*`.
+ویرگول پس از `$()` یعنی نمونه‌های کدِ مطابق باید با یک ویرگول واقعی از هم جدا شوند. ستارهٔ `*` یعنی بخش پیش از آن صفر بار یا بیشتر تکرار می‌شود.
 
-When we call this macro with `vec![1, 2, 3];`, the `$x` pattern matches three
-times with the three expressions `1`, `2`, and `3`.
+در `vec![1, 2, 3];`، pattern مربوط به `$x` سه بار با expressionهای `1`، `2` و `3` جور می‌شود.
 
-Now let’s look at the pattern in the body of the code associated with this arm:
-`temp_vec.push()` within `$()*` is generated for each part that matches `$()`
-in the pattern zero or more times depending on how many times the pattern
-matches. The `$x` is replaced with each expression matched. When we call this
-macro with `vec![1, 2, 3];`, the code generated that replaces this macro call
-will be the following:
+حالا بدنهٔ arm را ببینید. `temp_vec.push()` در `$()*` به تعداد بخش‌هایی که با `$()` جور شده‌اند تولید می‌شود. هر `$x` با expression همان بار عوض می‌شود. در نتیجه به‌جای فراخوانی `vec![1, 2, 3];`، کد زیر تولید می‌شود.
 
 ```rust,ignore
 {
@@ -146,29 +74,17 @@ will be the following:
 }
 ```
 
-We’ve defined a macro that can take any number of arguments of any type and can
-generate code to create a vector containing the specified elements.
+حالا یک macro داریم که هر تعداد argument می‌پذیرد و کد ساخت vector از عضوهای داده‌شده را تولید می‌کند. خود vector همچنان قواعد type خودش را دارد.
 
-To learn more about how to write macros, consult the online documentation or
-other resources, such as [“The Little Book of Rust Macros”][tlborm] started by
-Daniel Keep and continued by Lukas Wirth.
+برای یادگیری بیشتر به مستندات آنلاین یا [The Little Book of Rust Macros][tlborm] سر بزنید که Daniel Keep شروع کرده و Lukas Wirth ادامه داده است.
 
-### Procedural Macros for Generating Code from Attributes
+### ساخت کد از attribute با procedural macro { #procedural-macros-for-generating-code-from-attributes }
 
-The second form of macros is the procedural macro, which acts more like a
-function (and is a type of procedure). _Procedural macros_ accept some code as
-an input, operate on that code, and produce some code as an output rather than
-matching against patterns and replacing the code with other code as declarative
-macros do. The three kinds of procedural macros are custom `derive`,
-attribute-like, and function-like, and all work in a similar fashion.
+_Procedural macro_ بیشتر شبیه یک function کار می‌کند. کد را می‌گیرد، روی آن تغییر انجام می‌دهد و کد دیگری می‌دهد. declarative macro برای این کار pattern را با ساختار کد می‌سنجد. سه شکل procedural macro، یعنی `derive` سفارشی، attribute-like و function-like، همین ایدهٔ کلی را دارند.
 
-When creating procedural macros, the definitions must reside in their own crate
-with a special crate type. This is for complex technical reasons that we hope
-to eliminate in the future. In Listing 20-36, we show how to define a
-procedural macro, where `some_attribute` is a placeholder for using a specific
-macro variety.
+تعریف procedural macro باید در crate جداگانه‌ای با یک crate type ویژه باشد. این محدودیت دلیل فنی دارد و شاید در آینده برداشته شود. Listing 20-36 یکی از تعریف‌ها را نشان می‌دهد. `some_attribute` جای نوع مشخصی از macro آمده است.
 
-<Listing number="20-36" file-name="src/lib.rs" caption="An example of defining a procedural macro">
+<Listing number="20-36" file-name="src/lib.rs" caption="نمونه‌ای از تعریف procedural macro">
 
 ```rust,ignore
 use proc_macro::TokenStream;
@@ -180,36 +96,19 @@ pub fn some_name(input: TokenStream) -> TokenStream {
 
 </Listing>
 
-The function that defines a procedural macro takes a `TokenStream` as an input
-and produces a `TokenStream` as an output. The `TokenStream` type is defined by
-the `proc_macro` crate that is included with Rust and represents a sequence of
-tokens. This is the core of the macro: The source code that the macro is
-operating on makes up the input `TokenStream`, and the code the macro produces
-is the output `TokenStream`. The function also has an attribute attached to it
-that specifies which kind of procedural macro we’re creating. We can have
-multiple kinds of procedural macros in the same crate.
+function مربوط به procedural macro یک `TokenStream` می‌گیرد و یک `TokenStream` می‌دهد. این type در crate همراه Rust به نام `proc_macro` است و دنباله‌ای از tokenها را نمایش می‌دهد. source code ورودی به‌شکل دنبالهٔ token وارد می‌شود و کد تولیدشده هم به همین شکل برمی‌گردد. یک attribute روی function نوع procedural macro را مشخص می‌کند. می‌شود در یک crate چند نوع macro داشت.
 
-Let’s look at the different kinds of procedural macros. We’ll start with a
-custom `derive` macro and then explain the small dissimilarities that make the
-other forms different.
+اول با `derive` سفارشی شروع می‌کنیم و بعد تفاوت‌های دو شکل دیگر را می‌گوییم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="how-to-write-a-custom-derive-macro"></a>
 
-### Custom `derive` Macros
+### macro سفارشی derive { #custom-derive-macros }
 
-Let’s create a crate named `hello_macro` that defines a trait named
-`HelloMacro` with one associated function named `hello_macro`. Rather than
-making our users implement the `HelloMacro` trait for each of their types,
-we’ll provide a procedural macro so that users can annotate their type with
-`#[derive(HelloMacro)]` to get a default implementation of the `hello_macro`
-function. The default implementation will print `Hello, Macro! My name is
-TypeName!` where `TypeName` is the name of the type on which this trait has
-been defined. In other words, we’ll write a crate that enables another
-programmer to write code like Listing 20-37 using our crate.
+می‌خواهیم در crate به نام `hello_macro`، trait به نام `HelloMacro` و associated function به نام `hello_macro` بسازیم. به‌جای اینکه استفاده‌کننده برای هر type آن را دستی پیاده کند، procedural macro می‌دهیم. با `#[derive(HelloMacro)]`، پیاده‌سازی پیش‌فرض function تولید می‌شود. خروجی آن `Hello, Macro! My name is TypeName!` است که در آن `TypeName` نام type پیاده‌ساز است. هدف این است که برنامه‌نویس بتواند با crate ما کدی مثل Listing 20-37 بنویسد.
 
-<Listing number="20-37" file-name="src/main.rs" caption="The code a user of our crate will be able to write when using our procedural macro">
+<Listing number="20-37" file-name="src/main.rs" caption="کدی که کاربر crate با procedural macro ما می‌نویسد">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-37/src/main.rs}}
@@ -217,17 +116,15 @@ programmer to write code like Listing 20-37 using our crate.
 
 </Listing>
 
-This code will print `Hello, Macro! My name is Pancakes!` when we’re done. The
-first step is to make a new library crate, like this:
+پس از تکمیل کار، خروجی `Hello, Macro! My name is Pancakes!` خواهد بود. اول یک library crate تازه می‌سازیم.
 
 ```console
 $ cargo new hello_macro --lib
 ```
 
-Next, in Listing 20-38, we’ll define the `HelloMacro` trait and its associated
-function.
+در Listing 20-38، trait به نام `HelloMacro` و associated function آن را تعریف می‌کنیم.
 
-<Listing file-name="src/lib.rs" number="20-38" caption="A simple trait that we will use with the `derive` macro">
+<Listing file-name="src/lib.rs" number="20-38" caption="تعریف trait ساده برای استفاده با macro مربوط به `derive`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-38/hello_macro/src/lib.rs}}
@@ -235,10 +132,9 @@ function.
 
 </Listing>
 
-We have a trait and its function. At this point, our crate user could implement
-the trait to achieve the desired functionality, as in Listing 20-39.
+حالا trait و function مربوط به آن را داریم. استفاده‌کننده می‌تواند مثل Listing 20-39 خودش trait را پیاده کند.
 
-<Listing number="20-39" file-name="src/main.rs" caption="How it would look if users wrote a manual implementation of the `HelloMacro` trait">
+<Listing number="20-39" file-name="src/main.rs" caption="نمونهٔ پیاده‌سازی دستی `HelloMacro` توسط استفاده‌کننده">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-39/pancakes/src/main.rs}}
@@ -246,41 +142,19 @@ the trait to achieve the desired functionality, as in Listing 20-39.
 
 </Listing>
 
-However, they would need to write the implementation block for each type they
-wanted to use with `hello_macro`; we want to spare them from having to do this
-work.
+ولی آن وقت برای هر type که می‌خواهد با `hello_macro` به کار ببرد باید یک block پیاده‌سازی جدا بنویسد. می‌خواهیم این تکرار را حذف کنیم.
 
-Additionally, we can’t yet provide the `hello_macro` function with default
-implementation that will print the name of the type the trait is implemented
-on: Rust doesn’t have reflection capabilities, so it can’t look up the type’s
-name at runtime. We need a macro to generate code at compile time.
+همچنین نمی‌شود این رفتار را فقط با بدنهٔ پیش‌فرض `hello_macro` به دست آورد. Rust قابلیت reflection عمومی ندارد که در runtime نام type پیاده‌ساز را این‌طور پیدا کند. باید با macro در compile time کد بسازیم.
 
-The next step is to define the procedural macro. At the time of this writing,
-procedural macros need to be in their own crate. Eventually, this restriction
-might be lifted. The convention for structuring crates and macro crates is as
-follows: For a crate named `foo`, a custom `derive` procedural macro crate is
-called `foo_derive`. Let’s start a new crate called `hello_macro_derive` inside
-our `hello_macro` project:
+قدم بعد تعریف procedural macro است. در زمان نگارش کتاب این macro باید در crate جدا باشد. نام رایج crate از نوع custom `derive` برای crate به نام `foo`، برابر `foo_derive` است. پس داخل پروژهٔ `hello_macro`، crate به نام `hello_macro_derive` می‌سازیم.
 
 ```console
 $ cargo new hello_macro_derive --lib
 ```
 
-Our two crates are tightly related, so we create the procedural macro crate
-within the directory of our `hello_macro` crate. If we change the trait
-definition in `hello_macro`, we’ll have to change the implementation of the
-procedural macro in `hello_macro_derive` as well. The two crates will need to
-be published separately, and programmers using these crates will need to add
-both as dependencies and bring them both into scope. We could instead have the
-`hello_macro` crate use `hello_macro_derive` as a dependency and re-export the
-procedural macro code. However, the way we’ve structured the project makes it
-possible for programmers to use `hello_macro` even if they don’t want the
-`derive` functionality.
+این دو crate به هم وابسته‌اند، پس crate مربوط به macro را در پوشهٔ `hello_macro` می‌سازیم. اگر تعریف trait در `hello_macro` عوض شود، macro در `hello_macro_derive` هم باید هماهنگ شود. هر دو crate جداگانه منتشر می‌شوند و استفاده‌کننده باید هر دو را dependency کند و وارد scope کند. می‌شد `hello_macro_derive` وابستگی `hello_macro` باشد و macro را re-export کنیم. در این چیدمان، کاربر می‌تواند حتی بدون امکانات `derive` از `hello_macro` استفاده کند.
 
-We need to declare the `hello_macro_derive` crate as a procedural macro crate.
-We’ll also need functionality from the `syn` and `quote` crates, as you’ll see
-in a moment, so we need to add them as dependencies. Add the following to the
-_Cargo.toml_ file for `hello_macro_derive`:
+باید `hello_macro_derive` را از نوع procedural macro اعلام کنیم. به امکانات دو crate به نام `syn` و `quote` هم نیاز داریم. آن‌ها را در _Cargo.toml_ مربوط به `hello_macro_derive` اضافه کنید.
 
 <Listing file-name="hello_macro_derive/Cargo.toml">
 
@@ -290,11 +164,9 @@ _Cargo.toml_ file for `hello_macro_derive`:
 
 </Listing>
 
-To start defining the procedural macro, place the code in Listing 20-40 into
-your _src/lib.rs_ file for the `hello_macro_derive` crate. Note that this code
-won’t compile until we add a definition for the `impl_hello_macro` function.
+برای آغاز تعریف، کد Listing 20-40 را در _src/lib.rs_ مربوط به `hello_macro_derive` قرار دهید. تا وقتی `impl_hello_macro` را تعریف نکنیم، این کد compile نمی‌شود.
 
-<Listing number="20-40" file-name="hello_macro_derive/src/lib.rs" caption="Code that most procedural macro crates will require in order to process Rust code">
+<Listing number="20-40" file-name="hello_macro_derive/src/lib.rs" caption="بخش مشترک procedural macroها برای پردازش کد Rust">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-40/hello_macro/hello_macro_derive/src/lib.rs}}
@@ -302,41 +174,17 @@ won’t compile until we add a definition for the `impl_hello_macro` function.
 
 </Listing>
 
-Notice that we’ve split the code into the `hello_macro_derive` function, which
-is responsible for parsing the `TokenStream`, and the `impl_hello_macro`
-function, which is responsible for transforming the syntax tree: This makes
-writing a procedural macro more convenient. The code in the outer function
-(`hello_macro_derive` in this case) will be the same for almost every
-procedural macro crate you see or create. The code you specify in the body of
-the inner function (`impl_hello_macro` in this case) will be different
-depending on your procedural macro’s purpose.
+کد را به دو بخش تقسیم کرده‌ایم. `hello_macro_derive` از `TokenStream` ساختار می‌سازد و `impl_hello_macro`، syntax tree را به کد تازه تبدیل می‌کند. بخش بیرونی در بیشتر procedural macroها شبیه همین است. داخل `impl_hello_macro` بسته به هدف macro تغییر می‌کند.
 
-We’ve introduced three new crates: `proc_macro`, [`syn`][syn]<!-- ignore -->,
-and [`quote`][quote]<!-- ignore -->. The `proc_macro` crate comes with Rust,
-so we didn’t need to add that to the dependencies in _Cargo.toml_. The
-`proc_macro` crate is the compiler’s API that allows us to read and manipulate
-Rust code from our code.
+سه crate تازه داریم: `proc_macro`، [`syn`][syn]<!-- ignore --> و [`quote`][quote]<!-- ignore -->. `proc_macro` همراه Rust است و نیازی به اضافه کردن آن به _Cargo.toml_ نداریم. این crate بخشی از API مربوط به compiler برای خواندن و تغییر کد Rust است.
 
-The `syn` crate parses Rust code from a string into a data structure that we
-can perform operations on. The `quote` crate turns `syn` data structures back
-into Rust code. These crates make it much simpler to parse any sort of Rust
-code we might want to handle: Writing a full parser for Rust code is no simple
-task.
+`syn`، کد Rust را از متن به data structure قابل‌پردازش تبدیل می‌کند. `quote`، ساختارهای `syn` را دوباره به کد تبدیل می‌کند. این ابزارها کار با کد را ساده می‌کنند و لازم نیست خودمان parser کامل Rust بنویسیم.
 
-The `hello_macro_derive` function will be called when a user of our library
-specifies `#[derive(HelloMacro)]` on a type. This is possible because we’ve
-annotated the `hello_macro_derive` function here with `proc_macro_derive` and
-specified the name `HelloMacro`, which matches our trait name; this is the
-convention most procedural macros follow.
+وقتی کاربر روی یک type، `#[derive(HelloMacro)]` بگذارد، `hello_macro_derive` صدا زده می‌شود. ما با attribute به نام `proc_macro_derive` و مقدار `HelloMacro` این رابطه را مشخص کرده‌ایم. نام macro با نام trait یکی است، که قرارداد رایج این نوع macro است.
 
-The `hello_macro_derive` function first converts the `input` from a
-`TokenStream` to a data structure that we can then interpret and perform
-operations on. This is where `syn` comes into play. The `parse` function in
-`syn` takes a `TokenStream` and returns a `DeriveInput` struct representing the
-parsed Rust code. Listing 20-41 shows the relevant parts of the `DeriveInput`
-struct we get from parsing the `struct Pancakes;` string.
+`hello_macro_derive`، ورودی `input` را از `TokenStream` به ساختار قابل‌پردازش تبدیل می‌کند. function به نام `parse` در `syn` یک `TokenStream` می‌گیرد و struct به نام `DeriveInput` را می‌دهد. Listing 20-41 اجزای مهم `DeriveInput` از تجزیهٔ `struct Pancakes;` را نشان می‌دهد.
 
-<Listing number="20-41" caption="The `DeriveInput` instance we get when parsing the code that has the macro’s attribute in Listing 20-37">
+<Listing number="20-41" caption="مقدار `DeriveInput` پس از parse کردن کد علامت‌گذاری‌شده در Listing 20-37">
 
 ```rust,ignore
 DeriveInput {
@@ -360,31 +208,15 @@ DeriveInput {
 
 </Listing>
 
-The fields of this struct show that the Rust code we’ve parsed is a unit struct
-with the `ident` (_identifier_, meaning the name) of `Pancakes`. There are more
-fields on this struct for describing all sorts of Rust code; check the [`syn`
-documentation for `DeriveInput`][syn-docs] for more information.
+از fieldها معلوم می‌شود کد ورودی یک unit struct با `ident` یا identifier به نام `Pancakes` است. fieldهای دیگری هم برای توصیف شکل‌های مختلف کد Rust وجود دارند. جزئیات در [مستندات `DeriveInput` در `syn`][syn-docs] آمده است.
 
-Soon we’ll define the `impl_hello_macro` function, which is where we’ll build
-the new Rust code we want to include. But before we do, note that the output
-for our `derive` macro is also a `TokenStream`. The returned `TokenStream` is
-added to the code that our crate users write, so when they compile their crate,
-they’ll get the extra functionality that we provide in the modified
-`TokenStream`.
+کمی جلوتر `impl_hello_macro` را تعریف می‌کنیم تا کد جدید بسازد. قبل از آن دقت کنید که خروجی macro مربوط به `derive` هم `TokenStream` است. compiler آن را به کد کاربر اضافه می‌کند تا هنگام build، قابلیت تازه در برنامه‌اش باشد.
 
-You might have noticed that we’re calling `unwrap` to cause the
-`hello_macro_derive` function to panic if the call to the `syn::parse` function
-fails here. It’s necessary for our procedural macro to panic on errors because
-`proc_macro_derive` functions must return `TokenStream` rather than `Result` to
-conform to the procedural macro API. We’ve simplified this example by using
-`unwrap`; in production code, you should provide more specific error messages
-about what went wrong by using `panic!` or `expect`.
+اینجا `unwrap` در صورت خطای `syn::parse` باعث می‌شود `hello_macro_derive`، panic کند. API می‌خواهد functionهای `proc_macro_derive` به‌جای `Result`، مقدار `TokenStream` بدهند. برای سادگی از `unwrap` استفاده کردیم. در کد واقعی، با `panic!` یا `expect` پیام مشخص‌تری برای خطا بدهید.
 
-Now that we have the code to turn the annotated Rust code from a `TokenStream`
-into a `DeriveInput` instance, let’s generate the code that implements the
-`HelloMacro` trait on the annotated type, as shown in Listing 20-42.
+حالا از `TokenStream`، مقدار `DeriveInput` ساخته‌ایم. در Listing 20-42 کدی را تولید می‌کنیم که `HelloMacro` را روی type علامت‌گذاری‌شده پیاده کند.
 
-<Listing number="20-42" file-name="hello_macro_derive/src/lib.rs" caption="Implementing the `HelloMacro` trait using the parsed Rust code">
+<Listing number="20-42" file-name="hello_macro_derive/src/lib.rs" caption="تولید پیاده‌سازی `HelloMacro` از کد Rust تجزیه‌شده">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-42/hello_macro/hello_macro_derive/src/lib.rs:here}}
@@ -392,136 +224,70 @@ into a `DeriveInput` instance, let’s generate the code that implements the
 
 </Listing>
 
-We get an `Ident` struct instance containing the name (identifier) of the
-annotated type using `ast.ident`. The struct in Listing 20-41 shows that when
-we run the `impl_hello_macro` function on the code in Listing 20-37, the
-`ident` we get will have the `ident` field with a value of `"Pancakes"`. Thus,
-the `name` variable in Listing 20-42 will contain an `Ident` struct instance
-that, when printed, will be the string `"Pancakes"`, the name of the struct in
-Listing 20-37.
+`ast.ident` یک struct از نوع `Ident` می‌دهد که نام type را در خود دارد. طبق Listing 20-41، پس از اجرای `impl_hello_macro` روی Listing 20-37، نام در `ident` برابر `"Pancakes"` می‌شود. پس `name` در Listing 20-42 یک `Ident` دارد که هنگام چاپ همان `"Pancakes"` است.
 
-The `quote!` macro lets us define the Rust code that we want to return. The
-compiler expects something different from the direct result of the `quote!`
-macro’s execution, so we need to convert it to a `TokenStream`. We do this by
-calling the `into` method, which consumes this intermediate representation and
-returns a value of the required `TokenStream` type.
+با `quote!` تعیین می‌کنیم چه کد Rustی برگردد. خروجی مستقیم `quote!` همان type موردنیاز compiler نیست. با `into`، نمایش میانی مصرف و مقدار `TokenStream` لازم تولید می‌شود.
 
-The `quote!` macro also provides some very cool templating mechanics: We can
-enter `#name`, and `quote!` will replace it with the value in the variable
-`name`. You can even do some repetition similar to the way regular macros work.
-Check out [the `quote` crate’s docs][quote-docs] for a thorough introduction.
+`quote!` امکانات template هم دارد. می‌نویسید `#name` و macro مقدار `name` را جای آن می‌گذارد. شکل‌هایی برای تکرار شبیه macro عادی هم دارد. برای جزئیات [مستندات crate به نام `quote`][quote-docs] را ببینید.
 
-We want our procedural macro to generate an implementation of our `HelloMacro`
-trait for the type the user annotated, which we can get by using `#name`. The
-trait implementation has the one function `hello_macro`, whose body contains the
-functionality we want to provide: printing `Hello, Macro! My name is` and then
-the name of the annotated type.
+می‌خواهیم برای type علامت‌گذاری‌شده، که نامش را با `#name` می‌گیریم، پیاده‌سازی `HelloMacro` بسازیم. در این پیاده‌سازی فقط `hello_macro` داریم که `Hello, Macro! My name is` و نام type را چاپ می‌کند.
 
-The `stringify!` macro used here is built into Rust. It takes a Rust
-expression, such as `1 + 2`, and at compile time turns the expression into a
-string literal, such as `"1 + 2"`. This is different from `format!` or
-`println!`, which are macros that evaluate the expression and then turn the
-result into a `String`. There is a possibility that the `#name` input might be
-an expression to print literally, so we use `stringify!`. Using `stringify!`
-also saves an allocation by converting `#name` to a string literal at compile
-time.
+`stringify!` درون Rust است. یک expression مثل `1 + 2` را در compile time به string literal مثل `"1 + 2"` تبدیل می‌کند. `format!` و `println!` برعکس expression را ارزیابی می‌کنند و بعد نتیجه را به متن تبدیل می‌کنند. چون می‌خواهیم input به‌شکل `#name` لفظ‌به‌لفظ چاپ شود، از `stringify!` استفاده می‌کنیم. تولید string literal در compile time از یک تخصیص حافظه هم جلوگیری می‌کند.
 
-At this point, `cargo build` should complete successfully in both `hello_macro`
-and `hello_macro_derive`. Let’s hook up these crates to the code in Listing
-20-37 to see the procedural macro in action! Create a new binary project in
-your _projects_ directory using `cargo new pancakes`. We need to add
-`hello_macro` and `hello_macro_derive` as dependencies in the `pancakes`
-crate’s _Cargo.toml_. If you’re publishing your versions of `hello_macro` and
-`hello_macro_derive` to [crates.io](https://crates.io/)<!-- ignore -->, they
-would be regular dependencies; if not, you can specify them as `path`
-dependencies as follows:
+حالا `cargo build` باید برای `hello_macro` و `hello_macro_derive` موفق باشد. برای دیدن macro در عمل، در _projects_ با `cargo new pancakes` یک binary project بسازید. در _Cargo.toml_ مربوط به `pancakes`، هر دو crate را dependency کنید. اگر `hello_macro` و `hello_macro_derive` را روی [crates.io](https://crates.io/)<!-- ignore --> منتشر می‌کنید، dependency عادی خواهند بود. وگرنه به این شکل از `path` استفاده کنید.
 
 ```toml
 {{#include ../listings/ch20-advanced-features/no-listing-21-pancakes/pancakes/Cargo.toml:6:8}}
 ```
 
-Put the code in Listing 20-37 into _src/main.rs_, and run `cargo run`: It
-should print `Hello, Macro! My name is Pancakes!`. The implementation of the
-`HelloMacro` trait from the procedural macro was included without the
-`pancakes` crate needing to implement it; the `#[derive(HelloMacro)]` added the
-trait implementation.
+کد Listing 20-37 را در _src/main.rs_ بگذارید و `cargo run` بزنید. باید `Hello, Macro! My name is Pancakes!` را ببینید. `pancakes` خودش `HelloMacro` را پیاده نکرده است. `#[derive(HelloMacro)]` آن کد را اضافه کرده است.
 
-Next, let’s explore how the other kinds of procedural macros differ from custom
-`derive` macros.
+ببینیم شکل‌های دیگر procedural macro چه فرقی با `derive` سفارشی دارند.
 
-### Attribute-Like Macros
+### attribute-like macro { #attribute-like-macros }
 
-Attribute-like macros are similar to custom `derive` macros, but instead of
-generating code for the `derive` attribute, they allow you to create new
-attributes. They’re also more flexible: `derive` only works for structs and
-enums; attributes can be applied to other items as well, such as functions.
-Here’s an example of using an attribute-like macro. Say you have an attribute
-named `route` that annotates functions when using a web application framework:
+attribute-like macro شبیه `derive` سفارشی است، ولی اجازه می‌دهد attribute تازه‌ای تعریف کنید. `derive` روی struct و enum کار می‌کند. attribute سفارشی روی itemهای دیگر مثل function هم می‌آید. فرض کنید یک framework وب، attribute به نام `route` دارد که روی functionها قرار می‌گیرد.
 
 ```rust,ignore
 #[route(GET, "/")]
 fn index() {
 ```
 
-This `#[route]` attribute would be defined by the framework as a procedural
-macro. The signature of the macro definition function would look like this:
+framework این `#[route]` را به‌عنوان procedural macro تعریف می‌کند. signature مربوط به function تعریف‌کننده چنین شکلی دارد.
 
 ```rust,ignore
 #[proc_macro_attribute]
 pub fn route(attr: TokenStream, item: TokenStream) -> TokenStream {
 ```
 
-Here, we have two parameters of type `TokenStream`. The first is for the
-contents of the attribute: the `GET, "/"` part. The second is the body of the
-item the attribute is attached to: in this case, `fn index() {}` and the rest
-of the function’s body.
+دو پارامتر از نوع `TokenStream` داریم. اولی محتوای attribute، یعنی `GET, "/"`، را می‌گیرد. دومی item علامت‌گذاری‌شده، یعنی `fn index() {}` و بدنهٔ function را می‌گیرد.
 
-Other than that, attribute-like macros work the same way as custom `derive`
-macros: You create a crate with the `proc-macro` crate type and implement a
-function that generates the code you want!
+به‌جز این تفاوت، روش شبیه `derive` سفارشی است. crate از نوع `proc-macro` می‌سازید و functionی می‌نویسید که کد لازم را تولید کند.
 
-### Function-Like Macros
+### function-like macro { #function-like-macros }
 
-Function-like macros define macros that look like function calls. Similarly to
-`macro_rules!` macros, they’re more flexible than functions; for example, they
-can take an unknown number of arguments. However, `macro_rules!` macros can
-only be defined using the match-like syntax we discussed in the [“Declarative
-Macros for General Metaprogramming”][decl]<!-- ignore --> section earlier.
-Function-like macros take a `TokenStream` parameter, and their definition
-manipulates that `TokenStream` using Rust code as the other two types of
-procedural macros do. An example of a function-like macro is an `sql!` macro
-that might be called like so:
+function-like macro از بیرون شبیه فراخوانی function است. مثل `macro_rules!`، مثلاً می‌تواند تعداد argument از پیش نامشخصی بگیرد. ولی تعریف `macro_rules!` باید از ساختار شبیه match در [بخش declarative macro][decl]<!-- ignore --> پیروی کند. function-like macro یک `TokenStream` می‌گیرد و مثل دو نوع procedural دیگر با کد Rust آن را پردازش می‌کند. مثلاً macro به نام `sql!` می‌تواند چنین شکلی داشته باشد.
 
 ```rust,ignore
 let sql = sql!(SELECT * FROM posts WHERE id=1);
 ```
 
-This macro would parse the SQL statement inside it and check that it’s
-syntactically correct, which is much more complex processing than a
-`macro_rules!` macro can do. The `sql!` macro would be defined like this:
+این macro می‌تواند statement به زبان SQL را parse و درستی syntax را بررسی کند. این کار پیچیده‌تر از پردازشی است که معمولاً با `macro_rules!` می‌کنیم. تعریف `sql!` چنین شکلی دارد.
 
 ```rust,ignore
 #[proc_macro]
 pub fn sql(input: TokenStream) -> TokenStream {
 ```
 
-This definition is similar to the custom `derive` macro’s signature: We receive
-the tokens that are inside the parentheses and return the code we wanted to
-generate.
+این signature شبیه `derive` سفارشی است. tokenهای درون پرانتز را می‌گیریم و کد تولیدشده را برمی‌گردانیم.
 
 {{#quiz ../quizzes/ch19-06-macros.toml}}
 
-## Summary
+## جمع‌بندی { #summary }
 
-Whew! Now you have some Rust features in your toolbox that you likely won’t use
-often, but you’ll know they’re available in very particular circumstances.
-We’ve introduced several complex topics so that when you encounter them in
-error message suggestions or in other people’s code, you’ll be able to
-recognize these concepts and syntax. Use this chapter as a reference to guide
-you to solutions.
+حالا چند قابلیت Rust را می‌شناسید که شاید هر روز به کارتان نیایند، ولی در موقعیت‌های خاص مفیدند. اگر در پیام خطا یا کد دیگری به یکی از این syntaxها برخوردید، می‌توانید برای یادآوری و پیدا کردن راه‌حل به این فصل برگردید.
 
-Next, we’ll put everything we’ve discussed throughout the book into practice
-and do one more project!
+در فصل بعد، چیزهایی را که در کتاب یاد گرفتیم در یک پروژهٔ دیگر به کار می‌گیریم.
 
 [ref]: https://doc.rust-lang.org/reference/macros-by-example.html
 [tlborm]: https://veykril.github.io/tlborm/

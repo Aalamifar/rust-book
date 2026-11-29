@@ -1,36 +1,21 @@
-## Advanced Traits
+## traitهای پیشرفته { #advanced-traits }
 
-We first covered traits in the [“Defining Shared Behavior with
-Traits”][traits]<!-- ignore --> section in Chapter 10, but we didn’t discuss
-the more advanced details. Now that you know more about Rust, we can get into
-the nitty-gritty.
+در فصل ۱۰، در بخش [«تعریف رفتار مشترک با trait»][traits]<!-- ignore --> با trait آشنا شدیم. حالا که Rust را بیشتر می‌شناسید، می‌توانیم جزئیات پیشرفته‌ترش را بررسی کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="specifying-placeholder-types-in-trait-definitions-with-associated-types"></a>
 <a id="associated-types"></a>
 
-### Defining Traits with Associated Types
+### تعریف trait با associated type { #defining-traits-with-associated-types }
 
-_Associated types_ connect a type placeholder with a trait such that the trait
-method definitions can use these placeholder types in their signatures. The
-implementor of a trait will specify the concrete type to be used instead of the
-placeholder type for the particular implementation. That way, we can define a
-trait that uses some types without needing to know exactly what those types are
-until the trait is implemented.
+_Associated type_ نامی برای یک type در تعریف trait است. methodهای trait می‌توانند آن نام را در signature خود به کار ببرند. کسی که trait را پیاده می‌کند مشخص می‌کند در آن پیاده‌سازی چه type مشخصی جای آن می‌نشیند. این‌طور trait را می‌نویسیم بی‌آنکه از قبل type همهٔ مقدارهایش را بدانیم.
 
-We’ve described most of the advanced features in this chapter as being rarely
-needed. Associated types are somewhere in the middle: They’re used more rarely
-than features explained in the rest of the book but more commonly than many of
-the other features discussed in this chapter.
+بسیاری از قابلیت‌های این فصل فقط در موقعیت‌های خاص به کار می‌آیند. associated type جایی در میانه است. از مباحث پایه کمتر، ولی از بسیاری از قابلیت‌های همین فصل بیشتر با آن روبه‌رو می‌شوید.
 
-One example of a trait with an associated type is the `Iterator` trait that the
-standard library provides. The associated type is named `Item` and stands in
-for the type of the values the type implementing the `Iterator` trait is
-iterating over. The definition of the `Iterator` trait is as shown in Listing
-20-13.
+یکی از نمونه‌ها trait به نام `Iterator` در standard library است. associated type آن `Item` نام دارد و type مقدارهایی را نشان می‌دهد که iterator یکی‌یکی برمی‌گرداند. Listing 20-13 تعریف `Iterator` را نشان می‌دهد.
 
-<Listing number="20-13" caption="The definition of the `Iterator` trait that has an associated type `Item`">
+<Listing number="20-13" caption="تعریف trait به نام `Iterator` با associated type به نام `Item`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-13/src/lib.rs}}
@@ -38,16 +23,9 @@ iterating over. The definition of the `Iterator` trait is as shown in Listing
 
 </Listing>
 
-The type `Item` is a placeholder, and the `next` method’s definition shows that
-it will return values of type `Option<Self::Item>`. Implementors of the
-`Iterator` trait will specify the concrete type for `Item`, and the `next`
-method will return an `Option` containing a value of that concrete type.
+`Item` فعلاً نامی برای type است که بعداً مشخص می‌شود. signature مربوط به `next` می‌گوید خروجی `Option<Self::Item>` است. در هر پیاده‌سازی `Iterator`، type واقعی `Item` مشخص می‌شود و `next` یک `Option` از همان type می‌دهد.
 
-Associated types might seem like a similar concept to generics, in that the
-latter allow us to define a function without specifying what types it can
-handle. To examine the difference between the two concepts, we’ll look at an
-implementation of the `Iterator` trait on a type named `Counter` that specifies
-the `Item` type is `u32`:
+این قابلیت شبیه generic به نظر می‌رسد. generic هم اجازه می‌دهد function را بی‌آنکه از قبل type را مشخص کنیم بنویسیم. برای دیدن فرقشان، پیاده‌سازی `Iterator` روی `Counter` را ببینید. اینجا `Item` از نوع `u32` است.
 
 <Listing file-name="src/lib.rs">
 
@@ -57,10 +35,9 @@ the `Item` type is `u32`:
 
 </Listing>
 
-This syntax seems comparable to that of generics. So, why not just define the
-`Iterator` trait with generics, as shown in Listing 20-14?
+ظاهر syntax شبیه generic است. پس چرا تعریف `Iterator` را مانند Listing 20-14 با generic نمی‌نویسیم؟
 
-<Listing number="20-14" caption="A hypothetical definition of the `Iterator` trait using generics">
+<Listing number="20-14" caption="تعریف فرضی `Iterator` با generic">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-14/src/lib.rs}}
@@ -68,50 +45,25 @@ This syntax seems comparable to that of generics. So, why not just define the
 
 </Listing>
 
-The difference is that when using generics, as in Listing 20-14, we must
-annotate the types in each implementation; because we can also implement
-`Iterator<String> for Counter` or any other type, we could have multiple
-implementations of `Iterator` for `Counter`. In other words, when a trait has a
-generic parameter, it can be implemented for a type multiple times, changing
-the concrete types of the generic type parameters each time. When we use the
-`next` method on `Counter`, we would have to provide type annotations to
-indicate which implementation of `Iterator` we want to use.
+در تعریف generic مربوط به Listing 20-14، می‌توان برای `Counter` چند پیاده‌سازی از `Iterator` داشت. مثلاً `Iterator<String> for Counter` هم ممکن است. هر بار type parameter مقدار مشخص دیگری می‌گیرد. آن وقت موقع فراخوانی `next` روی `Counter` باید type annotation بدهیم تا Rust بفهمد کدام پیاده‌سازی را می‌خواهیم.
 
-With associated types, we don’t need to annotate types, because we can’t
-implement a trait on a type multiple times. In Listing 20-13 with the
-definition that uses associated types, we can choose what the type of `Item`
-will be only once because there can be only one `impl Iterator for Counter`. We
-don’t have to specify that we want an iterator of `u32` values everywhere we
-call `next` on `Counter`.
+با associated type لازم نیست این annotation را هر بار بنویسیم. فقط یک `impl Iterator for Counter` می‌تواند وجود داشته باشد و همان‌جا type مربوط به `Item` یک بار تعیین می‌شود. پس هر بار که `next` را روی `Counter` فراخوانی می‌کنیم لازم نیست دوباره بگوییم iterator از مقدارهای `u32` است.
 
-Associated types also become part of the trait’s contract: Implementors of the
-trait must provide a type to stand in for the associated type placeholder.
-Associated types often have a name that describes how the type will be used,
-and documenting the associated type in the API documentation is a good practice.
+associated type بخشی از قرارداد trait است. هر پیاده‌سازی باید type مشخصی برای آن بدهد. معمولاً نامی انتخاب می‌کنیم که کاربرد type را نشان دهد و در مستندات API هم توضیحش می‌دهیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="default-generic-type-parameters-and-operator-overloading"></a>
 
-### Using Default Generic Parameters and Operator Overloading
+### type parameter پیش‌فرض و operator overloading { #using-default-generic-parameters-and-operator-overloading }
 
-When we use generic type parameters, we can specify a default concrete type for
-the generic type. This eliminates the need for implementors of the trait to
-specify a concrete type if the default type works. You specify a default type
-when declaring a generic type with the `<PlaceholderType=ConcreteType>` syntax.
+برای generic type parameter می‌توان یک type مشخص به‌عنوان پیش‌فرض گذاشت. اگر همان type مناسب باشد، پیاده‌ساز trait لازم نیست آن را دوباره بنویسد. در تعریف generic با syntax به‌شکل `<PlaceholderType=ConcreteType>` پیش‌فرض را تعیین می‌کنیم.
 
-A great example of a situation where this technique is useful is with _operator
-overloading_, in which you customize the behavior of an operator (such as `+`)
-in particular situations.
+این امکان در _operator overloading_ به کار می‌آید. یعنی رفتار operatorی مثل `+` را برای typeهای موردنظر خودمان تعریف کنیم.
 
-Rust doesn’t allow you to create your own operators or overload arbitrary
-operators. But you can overload the operations and corresponding traits listed
-in `std::ops` by implementing the traits associated with the operator. For
-example, in Listing 20-15, we overload the `+` operator to add two `Point`
-instances together. We do this by implementing the `Add` trait on a `Point`
-struct.
+Rust اجازه نمی‌دهد operator تازه‌ای اختراع کنیم یا هر operator دلخواهی را overload کنیم. اما برای operatorهای موجود در `std::ops` می‌توان trait مربوط را پیاده کرد. مثلاً در Listing 20-15، با پیاده‌سازی `Add` روی struct به نام `Point`، دو instance از `Point` را با `+` جمع می‌کنیم.
 
-<Listing number="20-15" file-name="src/main.rs" caption="Implementing the `Add` trait to overload the `+` operator for `Point` instances">
+<Listing number="20-15" file-name="src/main.rs" caption="پیاده‌سازی `Add` برای استفاده از `+` روی مقدارهای `Point`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-15/src/main.rs}}
@@ -119,13 +71,9 @@ struct.
 
 </Listing>
 
-The `add` method adds the `x` values of two `Point` instances and the `y`
-values of two `Point` instances to create a new `Point`. The `Add` trait has an
-associated type named `Output` that determines the type returned from the `add`
-method.
+method به نام `add`، مقدار `x` هر دو `Point` و سپس مقدار `y` هر دو را جمع و یک `Point` تازه می‌سازد. trait به نام `Add` یک associated type به نام `Output` دارد که type برگشتی از `add` را تعیین می‌کند.
 
-The default generic type in this code is within the `Add` trait. Here is its
-definition:
+generic پیش‌فرض را در خود تعریف `Add` می‌بینید.
 
 ```rust
 trait Add<Rhs=Self> {
@@ -135,28 +83,13 @@ trait Add<Rhs=Self> {
 }
 ```
 
-This code should look generally familiar: a trait with one method and an
-associated type. The new part is `Rhs=Self`: This syntax is called _default
-type parameters_. The `Rhs` generic type parameter (short for “right-hand
-side”) defines the type of the `rhs` parameter in the `add` method. If we don’t
-specify a concrete type for `Rhs` when we implement the `Add` trait, the type
-of `Rhs` will default to `Self`, which will be the type we’re implementing
-`Add` on.
+بیشتر این تعریف آشناست. یک trait داریم با یک method و یک associated type. بخش تازه `Rhs=Self` است که به آن _default type parameter_ می‌گوییم. `Rhs` مخفف right-hand side است و type پارامتر `rhs` را در `add` تعیین می‌کند. اگر در پیاده‌سازی `Add` برای `Rhs` چیزی ننویسیم، از `Self`، یعنی همان typeی که `Add` را روی آن پیاده می‌کنیم، استفاده می‌شود.
 
-When we implemented `Add` for `Point`, we used the default for `Rhs` because we
-wanted to add two `Point` instances. Let’s look at an example of implementing
-the `Add` trait where we want to customize the `Rhs` type rather than using the
-default.
+در پیاده‌سازی `Add` برای `Point`، پیش‌فرض `Rhs` مناسب بود چون می‌خواستیم دو `Point` را جمع کنیم. حالا موردی را ببینیم که برای `Rhs` type دیگری لازم داریم.
 
-We have two structs, `Millimeters` and `Meters`, holding values in different
-units. This thin wrapping of an existing type in another struct is known as the
-_newtype pattern_, which we describe in more detail in the [“Implementing
-External Traits with the Newtype Pattern”][newtype]<!-- ignore --> section. We
-want to add values in millimeters to values in meters and have the
-implementation of `Add` do the conversion correctly. We can implement `Add` for
-`Millimeters` with `Meters` as the `Rhs`, as shown in Listing 20-16.
+دو struct به نام‌های `Millimeters` و `Meters` داریم که مقدارها را در دو واحد نگه می‌دارند. به پیچیدن یک type موجود در struct جدید و کوچک، _newtype pattern_ می‌گوییم. در [بخش پیاده‌سازی trait خارجی با newtype][newtype]<!-- ignore --> بیشتر می‌خوانید. می‌خواهیم میلی‌متر و متر را جمع کنیم و `Add` تبدیل واحد را انجام دهد. در Listing 20-16، برای `Millimeters`، مقدار `Rhs` را `Meters` می‌گذاریم.
 
-<Listing number="20-16" file-name="src/lib.rs" caption="Implementing the `Add` trait on `Millimeters` to add `Millimeters` and `Meters`">
+<Listing number="20-16" file-name="src/lib.rs" caption="پیاده‌سازی `Add` برای جمع کردن `Millimeters` و `Meters`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-16/src/lib.rs}}
@@ -164,45 +97,29 @@ implementation of `Add` do the conversion correctly. We can implement `Add` for
 
 </Listing>
 
-To add `Millimeters` and `Meters`, we specify `impl Add<Meters>` to set the
-value of the `Rhs` type parameter instead of using the default of `Self`.
+برای جمع دو واحد، `impl Add<Meters>` می‌نویسیم. این کار type مربوط به `Rhs` را مشخص می‌کند تا از `Self` پیش‌فرض استفاده نشود.
 
-You’ll use default type parameters in two main ways:
+type parameter پیش‌فرض دو کاربرد اصلی دارد.
 
-1. To extend a type without breaking existing code
-2. To allow customization in specific cases most users won’t need
+1. گسترش یک type بدون خراب کردن کد موجود
+2. امکان سفارشی‌سازی در مواردی که بیشتر کاربران نیازی به آن ندارند
 
-The standard library’s `Add` trait is an example of the second purpose:
-Usually, you’ll add two like types, but the `Add` trait provides the ability to
-customize beyond that. Using a default type parameter in the `Add` trait
-definition means you don’t have to specify the extra parameter most of the
-time. In other words, a bit of implementation boilerplate isn’t needed, making
-it easier to use the trait.
+trait به نام `Add` در standard library نمونهٔ کاربرد دوم است. بیشتر وقت‌ها دو مقدار از یک type را جمع می‌کنیم، ولی `Add` اجازه می‌دهد حالت‌های دیگر را هم تعریف کنیم. type parameter پیش‌فرض باعث می‌شود در بیشتر پیاده‌سازی‌ها پارامتر اضافی ننویسیم و کد کوتاه‌تر بماند.
 
-The first purpose is similar to the second but in reverse: If you want to add a
-type parameter to an existing trait, you can give it a default to allow
-extension of the functionality of the trait without breaking the existing
-implementation code.
+کاربرد اول همین ایده را برای کد موجود به کار می‌گیرد. اگر بخواهید type parameter تازه‌ای به trait موجود بدهید، با تعیین پیش‌فرض می‌توانید امکاناتش را گسترش دهید و پیاده‌سازی‌های قبلی همچنان کار کنند.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="fully-qualified-syntax-for-disambiguation-calling-methods-with-the-same-name"></a>
 <a id="disambiguating-between-methods-with-the-same-name"></a>
 
-### Disambiguating Between Identically Named Methods
+### انتخاب میان methodهای هم‌نام { #disambiguating-between-identically-named-methods }
 
-Nothing in Rust prevents a trait from having a method with the same name as
-another trait’s method, nor does Rust prevent you from implementing both traits
-on one type. It’s also possible to implement a method directly on the type with
-the same name as methods from traits.
+دو trait می‌توانند method هم‌نام داشته باشند و Rust اجازه می‌دهد هر دو را روی یک type پیاده کنید. روی خود type هم می‌توان یک method مستقیم با همان نام داشت.
 
-When calling methods with the same name, you’ll need to tell Rust which one you
-want to use. Consider the code in Listing 20-17 where we’ve defined two traits,
-`Pilot` and `Wizard`, that both have a method called `fly`. We then implement
-both traits on a type `Human` that already has a method named `fly` implemented
-on it. Each `fly` method does something different.
+موقع فراخوانی باید معلوم باشد کدام method را می‌خواهید. در Listing 20-17، دو trait به نام‌های `Pilot` و `Wizard` هر دو method به نام `fly` دارند. هر دو را روی `Human` پیاده می‌کنیم. خود `Human` هم یک `fly` دارد و هر کدام کار متفاوتی انجام می‌دهند.
 
-<Listing number="20-17" file-name="src/main.rs" caption="Two traits are defined to have a `fly` method and are implemented on the `Human` type, and a `fly` method is implemented on `Human` directly.">
+<Listing number="20-17" file-name="src/main.rs" caption="دو پیاده‌سازی `fly` از طریق trait و یک پیاده‌سازی مستقیم روی `Human`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-17/src/main.rs:here}}
@@ -210,10 +127,9 @@ on it. Each `fly` method does something different.
 
 </Listing>
 
-When we call `fly` on an instance of `Human`, the compiler defaults to calling
-the method that is directly implemented on the type, as shown in Listing 20-18.
+وقتی `fly` را روی `Human` فراخوانی کنیم، پیش‌فرض compiler همان methodی است که مستقیم روی type تعریف شده. Listing 20-18 همین رفتار را نشان می‌دهد.
 
-<Listing number="20-18" file-name="src/main.rs" caption="Calling `fly` on an instance of `Human`">
+<Listing number="20-18" file-name="src/main.rs" caption="فراخوانی `fly` روی یک instance از `Human`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-18/src/main.rs:here}}
@@ -221,14 +137,11 @@ the method that is directly implemented on the type, as shown in Listing 20-18.
 
 </Listing>
 
-Running this code will print `*waving arms furiously*`, showing that Rust
-called the `fly` method implemented on `Human` directly.
+خروجی `*waving arms furiously*` است و نشان می‌دهد `fly` مستقیمِ `Human` اجرا شده است.
 
-To call the `fly` methods from either the `Pilot` trait or the `Wizard` trait,
-we need to use more explicit syntax to specify which `fly` method we mean.
-Listing 20-19 demonstrates this syntax.
+برای فراخوانی `fly` از trait به نام `Pilot` یا `Wizard`، باید صریح‌تر بگوییم کدام را می‌خواهیم. در Listing 20-19 این syntax را می‌بینید.
 
-<Listing number="20-19" file-name="src/main.rs" caption="Specifying which trait’s `fly` method we want to call">
+<Listing number="20-19" file-name="src/main.rs" caption="مشخص کردن trait برای فراخوانی `fly`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-19/src/main.rs:here}}
@@ -236,32 +149,19 @@ Listing 20-19 demonstrates this syntax.
 
 </Listing>
 
-Specifying the trait name before the method name clarifies to Rust which
-implementation of `fly` we want to call. We could also write
-`Human::fly(&person)`, which is equivalent to the `person.fly()` that we used
-in Listing 20-19, but this is a bit longer to write if we don’t need to
-disambiguate.
+نوشتن نام trait پیش از نام method، پیاده‌سازی `fly` را مشخص می‌کند. می‌شد `Human::fly(&person)` هم نوشت که معادل `person.fly()` در Listing 20-19 است. اگر ابهامی نیست، شکل کوتاه‌تر کافی است.
 
-Running this code prints the following:
+خروجی این کد به شکل زیر است.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-19/output.txt}}
 ```
 
-Because the `fly` method takes a `self` parameter, if we had two _types_ that
-both implement one _trait_, Rust could figure out which implementation of a
-trait to use based on the type of `self`.
+چون `fly` پارامتر `self` دارد، اگر دو type یک trait مشترک را پیاده کرده بودند، Rust از روی type مربوط به `self` تشخیص می‌داد کدام پیاده‌سازی را اجرا کند.
 
-However, associated functions that are not methods don’t have a `self`
-parameter. When there are multiple types or traits that define non-method
-functions with the same function name, Rust doesn’t always know which type you
-mean unless you use fully qualified syntax. For example, in Listing 20-20, we
-create a trait for an animal shelter that wants to name all baby dogs Spot. We
-make an `Animal` trait with an associated non-method function `baby_name`. The
-`Animal` trait is implemented for the struct `Dog`, on which we also provide an
-associated non-method function `baby_name` directly.
+اما associated functionی که method نیست، `self` ندارد. اگر چند trait یا type چنین function هم‌نامی داشته باشند، شاید Rust نتواند type موردنظر را تشخیص دهد. اینجا از fully qualified syntax استفاده می‌کنیم. در Listing 20-20، یک پناهگاه حیوانات می‌خواهد نام همهٔ توله‌سگ‌ها را Spot بگذارد. trait به نام `Animal` یک associated function به نام `baby_name` دارد. آن را روی struct به نام `Dog` پیاده می‌کنیم و خود `Dog` هم یک associated function مستقیم به نام `baby_name` دارد.
 
-<Listing number="20-20" file-name="src/main.rs" caption="A trait with an associated function and a type with an associated function of the same name that also implements the trait">
+<Listing number="20-20" file-name="src/main.rs" caption="یک associated function در trait و نمونهٔ هم‌نام آن روی type پیاده‌ساز">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-20/src/main.rs}}
@@ -269,26 +169,17 @@ associated non-method function `baby_name` directly.
 
 </Listing>
 
-We implement the code for naming all puppies Spot in the `baby_name` associated
-function that is defined on `Dog`. The `Dog` type also implements the trait
-`Animal`, which describes characteristics that all animals have. Baby dogs are
-called puppies, and that is expressed in the implementation of the `Animal`
-trait on `Dog` in the `baby_name` function associated with the `Animal` trait.
+نسخهٔ `baby_name` که مستقیم روی `Dog` تعریف شده نام توله‌سگ را Spot می‌دهد. `Dog`، trait به نام `Animal` را هم پیاده می‌کند که ویژگی‌های مشترک حیوانات را توصیف می‌کند. در پیاده‌سازی `baby_name` از طرف `Animal`، نام این مرحله از زندگی سگ را puppy می‌گذاریم.
 
-In `main`, we call the `Dog::baby_name` function, which calls the associated
-function defined on `Dog` directly. This code prints the following:
+در `main`، فراخوانی `Dog::baby_name` همان نسخه‌ای را اجرا می‌کند که مستقیم روی `Dog` تعریف شده. خروجی آن به این شکل است.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-20/output.txt}}
 ```
 
-This output isn’t what we wanted. We want to call the `baby_name` function that
-is part of the `Animal` trait that we implemented on `Dog` so that the code
-prints `A baby dog is called a puppy`. The technique of specifying the trait
-name that we used in Listing 20-19 doesn’t help here; if we change `main` to
-the code in Listing 20-21, we’ll get a compilation error.
+این خروجی هدف ما نیست. می‌خواهیم `baby_name` را از پیاده‌سازی `Animal` برای `Dog` فراخوانی کنیم تا `A baby dog is called a puppy` چاپ شود. نوشتن نام trait مثل Listing 20-19 اینجا کافی نیست. با تغییری که در Listing 20-21 می‌بینید، `main` خطای compile می‌دهد.
 
-<Listing number="20-21" file-name="src/main.rs" caption="Attempting to call the `baby_name` function from the `Animal` trait, but Rust doesn’t know which implementation to use">
+<Listing number="20-21" file-name="src/main.rs" caption="تلاش برای فراخوانی `baby_name` از `Animal` بدون تعیین پیاده‌سازی">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-21/src/main.rs:here}}
@@ -296,20 +187,15 @@ the code in Listing 20-21, we’ll get a compilation error.
 
 </Listing>
 
-Because `Animal::baby_name` doesn’t have a `self` parameter, and there could be
-other types that implement the `Animal` trait, Rust can’t figure out which
-implementation of `Animal::baby_name` we want. We’ll get this compiler error:
+`Animal::baby_name` پارامتر `self` ندارد. چون شاید typeهای دیگری هم `Animal` را پیاده کنند، Rust نمی‌داند کدام نسخه را می‌خواهیم و خطای زیر را می‌دهد.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-21/output.txt}}
 ```
 
-To disambiguate and tell Rust that we want to use the implementation of
-`Animal` for `Dog` as opposed to the implementation of `Animal` for some other
-type, we need to use fully qualified syntax. Listing 20-22 demonstrates how to
-use fully qualified syntax.
+برای مشخص کردن اینکه پیاده‌سازی `Animal` برای `Dog` را می‌خواهیم، از fully qualified syntax استفاده می‌کنیم. شکلش را در Listing 20-22 می‌بینید.
 
-<Listing number="20-22" file-name="src/main.rs" caption="Using fully qualified syntax to specify that we want to call the `baby_name` function from the `Animal` trait as implemented on `Dog`">
+<Listing number="20-22" file-name="src/main.rs" caption="فراخوانی صریح `baby_name` از پیاده‌سازی `Animal` برای `Dog`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-22/src/main.rs:here}}
@@ -317,47 +203,29 @@ use fully qualified syntax.
 
 </Listing>
 
-We’re providing Rust with a type annotation within the angle brackets, which
-indicates we want to call the `baby_name` method from the `Animal` trait as
-implemented on `Dog` by saying that we want to treat the `Dog` type as an
-`Animal` for this function call. This code will now print what we want:
+درون angle bracket، type annotation می‌نویسیم تا Rust بداند `baby_name` را از پیاده‌سازی `Animal` برای `Dog` می‌خواهیم. یعنی برای این فراخوانی، با `Dog` از دید `Animal` کار کند. حالا خروجی همان چیزی است که می‌خواستیم.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-22/output.txt}}
 ```
 
-In general, fully qualified syntax is defined as follows:
+شکل کلی fully qualified syntax این است.
 
 ```rust,ignore
 <Type as Trait>::function(receiver_if_method, next_arg, ...);
 ```
 
-For associated functions that aren’t methods, there would not be a `receiver`:
-There would only be the list of other arguments. You could use fully qualified
-syntax everywhere that you call functions or methods. However, you’re allowed
-to omit any part of this syntax that Rust can figure out from other information
-in the program. You only need to use this more verbose syntax in cases where
-there are multiple implementations that use the same name and Rust needs help
-to identify which implementation you want to call.
+وقتی associated function یک method نیست، `receiver` نداریم و فقط argumentهای دیگر می‌آیند. می‌توانید برای هر فراخوانی شکل کامل را بنویسید، ولی بخش‌هایی را که Rust خودش تشخیص می‌دهد می‌شود حذف کرد. شکل بلندتر معمولاً فقط وقتی لازم است که چند پیاده‌سازی هم‌نام وجود داشته باشد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-supertraits-to-require-one-traits-functionality-within-another-trait"></a>
 
-### Using Supertraits
+### استفاده از supertrait { #using-supertraits }
 
-Sometimes you might write a trait definition that depends on another trait: For
-a type to implement the first trait, you want to require that type to also
-implement the second trait. You would do this so that your trait definition can
-make use of the associated items of the second trait. The trait your trait
-definition is relying on is called a _supertrait_ of your trait.
+گاهی تعریف یک trait به امکانات trait دیگری نیاز دارد. در این صورت هر type که trait اول را پیاده می‌کند باید trait دوم را هم داشته باشد. به trait دوم که تعریف اول به آن تکیه دارد، _supertrait_ می‌گوییم.
 
-For example, let’s say we want to make an `OutlinePrint` trait with an
-`outline_print` method that will print a given value formatted so that it’s
-framed in asterisks. That is, given a `Point` struct that implements the
-standard library trait `Display` to result in `(x, y)`, when we call
-`outline_print` on a `Point` instance that has `1` for `x` and `3` for `y`, it
-should print the following:
+فرض کنید trait به نام `OutlinePrint` و method به نام `outline_print` می‌خواهیم که نمایش یک مقدار را میان ستاره‌ها چاپ کند. struct به نام `Point`، trait استاندارد `Display` را پیاده می‌کند و به‌شکل `(x, y)` نمایش می‌دهد. اگر روی نقطه‌ای با `x` برابر `1` و `y` برابر `3`، method به نام `outline_print` را صدا بزنیم، انتظار چنین خروجی‌ای داریم.
 
 ```text
 **********
@@ -367,15 +235,9 @@ should print the following:
 **********
 ```
 
-In the implementation of the `outline_print` method, we want to use the
-`Display` trait’s functionality. Therefore, we need to specify that the
-`OutlinePrint` trait will work only for types that also implement `Display` and
-provide the functionality that `OutlinePrint` needs. We can do that in the
-trait definition by specifying `OutlinePrint: Display`. This technique is
-similar to adding a trait bound to the trait. Listing 20-23 shows an
-implementation of the `OutlinePrint` trait.
+در پیاده‌سازی `outline_print` می‌خواهیم از امکانات `Display` استفاده کنیم. پس باید `OutlinePrint` فقط برای typeهایی در دسترس باشد که `Display` دارند. در تعریف trait با `OutlinePrint: Display` این شرط را می‌نویسیم. این کار شبیه گذاشتن trait bound است. Listing 20-23 پیاده‌سازی را نشان می‌دهد.
 
-<Listing number="20-23" file-name="src/main.rs" caption="Implementing the `OutlinePrint` trait that requires the functionality from `Display`">
+<Listing number="20-23" file-name="src/main.rs" caption="پیاده‌سازی `OutlinePrint` با اتکا به `Display`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-23/src/main.rs:here}}
@@ -383,15 +245,9 @@ implementation of the `OutlinePrint` trait.
 
 </Listing>
 
-Because we’ve specified that `OutlinePrint` requires the `Display` trait, we
-can use the `to_string` function that is automatically implemented for any type
-that implements `Display`. If we tried to use `to_string` without adding a
-colon and specifying the `Display` trait after the trait name, we’d get an
-error saying that no method named `to_string` was found for the type `&Self` in
-the current scope.
+با شرط `Display` می‌توانیم از `to_string` استفاده کنیم که برای هر type دارای `Display` خودکار پیاده می‌شود. بدون نوشتن دونقطه و `Display`، خطایی می‌گرفتیم که می‌گوید method به نام `to_string` برای `&Self` در scope فعلی پیدا نشده است.
 
-Let’s see what happens when we try to implement `OutlinePrint` on a type that
-doesn’t implement `Display`, such as the `Point` struct:
+ببینیم اگر `OutlinePrint` را روی typeی مثل `Point` بدون `Display` پیاده کنیم چه می‌شود.
 
 <Listing file-name="src/main.rs">
 
@@ -401,14 +257,13 @@ doesn’t implement `Display`, such as the `Point` struct:
 
 </Listing>
 
-We get an error saying that `Display` is required but not implemented:
+خطا می‌گوید `Display` لازم است ولی پیاده نشده است.
 
 ```console
 {{#include ../listings/ch20-advanced-features/no-listing-02-impl-outlineprint-for-point/output.txt}}
 ```
 
-To fix this, we implement `Display` on `Point` and satisfy the constraint that
-`OutlinePrint` requires, like so:
+برای رفع خطا، `Display` را روی `Point` پیاده می‌کنیم تا شرط `OutlinePrint` برقرار شود.
 
 <Listing file-name="src/main.rs">
 
@@ -418,37 +273,20 @@ To fix this, we implement `Display` on `Point` and satisfy the constraint that
 
 </Listing>
 
-Then, implementing the `OutlinePrint` trait on `Point` will compile
-successfully, and we can call `outline_print` on a `Point` instance to display
-it within an outline of asterisks.
+حالا پیاده‌سازی `OutlinePrint` روی `Point` compile می‌شود و `outline_print` می‌تواند نقطه را با قابی از ستاره‌ها نشان بدهد.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-newtype-pattern-to-implement-external-traits-on-external-types"></a>
 <a id="using-the-newtype-pattern-to-implement-external-traits"></a>
 
-### Implementing External Traits with the Newtype Pattern
+### پیاده‌سازی trait خارجی با الگوی newtype { #implementing-external-traits-with-the-newtype-pattern }
 
-In the [“Implementing a Trait on a Type”][implementing-a-trait-on-a-type]<!--
-ignore --> section in Chapter 10, we mentioned the orphan rule that states
-we’re only allowed to implement a trait on a type if either the trait or the
-type, or both, are local to our crate. It’s possible to get around this
-restriction using the newtype pattern, which involves creating a new type in a
-tuple struct. (We covered tuple structs in the [“Creating Different Types with
-Tuple Structs”][tuple-structs]<!-- ignore --> section in Chapter 5.) The tuple
-struct will have one field and be a thin wrapper around the type for which we
-want to implement a trait. Then, the wrapper type is local to our crate, and we
-can implement the trait on the wrapper. _Newtype_ is a term that originates
-from the Haskell programming language. There is no runtime performance penalty
-for using this pattern, and the wrapper type is elided at compile time.
+در [بخش پیاده‌سازی trait برای type][implementing-a-trait-on-a-type]<!-- ignore --> در فصل ۱۰ گفتیم طبق orphan rule، دست‌کم یکی از trait و type باید در crate خودمان تعریف شده باشد. با الگوی newtype یک type تازه می‌سازیم که type قبلی را در field تکیِ یک tuple struct جا می‌دهد. (دربارهٔ [tuple struct][tuple-structs]<!-- ignore --> در فصل ۵ خواندید.) wrapper حالا در crate ماست، پس می‌توانیم trait را روی آن پیاده کنیم. اصطلاح _newtype_ از Haskell آمده است. این الگو هزینهٔ اضافی در runtime ندارد و compiler wrapper را از نمایش نهایی حذف می‌کند.
 
-As an example, let’s say we want to implement `Display` on `Vec<T>`, which the
-orphan rule prevents us from doing directly because the `Display` trait and the
-`Vec<T>` type are defined outside our crate. We can make a `Wrapper` struct
-that holds an instance of `Vec<T>`; then, we can implement `Display` on
-`Wrapper` and use the `Vec<T>` value, as shown in Listing 20-24.
+مثلاً orphan rule اجازه نمی‌دهد `Display` را مستقیم روی `Vec<T>` پیاده کنیم، چون هر دو خارج از crate ما تعریف شده‌اند. می‌توانیم struct به نام `Wrapper` بسازیم که یک `Vec<T>` نگه می‌دارد، سپس `Display` را روی `Wrapper` پیاده و از مقدار درونی استفاده کنیم. Listing 20-24 نمونه‌اش را نشان می‌دهد.
 
-<Listing number="20-24" file-name="src/main.rs" caption="Creating a `Wrapper` type around `Vec<String>` to implement `Display`">
+<Listing number="20-24" file-name="src/main.rs" caption="ساخت `Wrapper` دور `Vec<String>` برای پیاده‌سازی `Display`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-24/src/main.rs}}
@@ -456,24 +294,11 @@ that holds an instance of `Vec<T>`; then, we can implement `Display` on
 
 </Listing>
 
-The implementation of `Display` uses `self.0` to access the inner `Vec<T>`
-because `Wrapper` is a tuple struct and `Vec<T>` is the item at index 0 in the
-tuple. Then, we can use the functionality of the `Display` trait on `Wrapper`.
+در پیاده‌سازی `Display` با `self.0` به `Vec<T>` درونی دسترسی داریم، چون `Wrapper` یک tuple struct است و vector در index صفر قرار دارد. از اینجا به بعد، امکانات trait به نام `Display` را روی `Wrapper` داریم.
 
-The downside of using this technique is that `Wrapper` is a new type, so it
-doesn’t have the methods of the value it’s holding. We would have to implement
-all the methods of `Vec<T>` directly on `Wrapper` such that the methods
-delegate to `self.0`, which would allow us to treat `Wrapper` exactly like a
-`Vec<T>`. If we wanted the new type to have every method the inner type has,
-implementing the `Deref` trait on the `Wrapper` to return the inner type would
-be a solution (we discussed implementing the `Deref` trait in the [“Treating
-Smart Pointers Like Regular References”][smart-pointer-deref]<!-- ignore -->
-section in Chapter 15). If we didn’t want the `Wrapper` type to have all the
-methods of the inner type—for example, to restrict the `Wrapper` type’s
-behavior—we would have to implement just the methods we do want manually.
+نقطه‌ضعف این است که `Wrapper` یک type جدید است و methodهای دادهٔ درونی‌اش را خودکار ندارد. می‌توانیم methodهای `Vec<T>` را روی `Wrapper` تعریف کنیم تا کار را به `self.0` بسپارند. برای اینکه همهٔ methodهای type درونی در دسترس باشند، یک راه پیاده‌سازی `Deref` روی `Wrapper` برای برگرداندن type درونی است. در [بخش رفتار smart pointer مثل reference][smart-pointer-deref]<!-- ignore --> از فصل ۱۵ این trait را دیدیم. اگر بخواهیم فقط بعضی امکانات `Wrapper` در دسترس باشند، باید همان methodهای موردنیاز را خودمان پیاده کنیم.
 
-This newtype pattern is also useful even when traits are not involved. Let’s
-switch focus and look at some advanced ways to interact with Rust’s type system.
+newtype حتی وقتی trait در کار نیست هم به درد می‌خورد. در بخش بعد چند راه پیشرفته‌تر برای کار با type system می‌بینیم.
 
 {{#quiz ../quizzes/ch19-03-advanced-traits.toml}}
 

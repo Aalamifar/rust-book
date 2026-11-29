@@ -1,41 +1,15 @@
 [[questions]]
 id = "d3d9197f-8baf-4ec5-9988-282c67636d3c"
 type = "Tracing"
-prompt.program = """
-fn expect_none(x: Option<i32>) -> ! {
-    match x {
-        Some(n) => panic!("Expected none, found Some({n})"),
-        None => ()
-    }
-}
-
-fn main() {
-    println!("{:?}", expect_none(None));
-}
-"""
+prompt.program = "fn expect_none(x: Option<i32>) -> ! {\n    match x {\n        Some(n) => panic!(\"Expected none, found Some({n})\"),\n        None => ()\n    }\n}\n\nfn main() {\n    println!(\"{:?}\", expect_none(None));\n}\n"
 answer.doesCompile = false
 answer.lineNumber = 4
-context = """
-The `!` type is not an appropriate return type for this function because it only panics
-some of the time, not all of the time.
-"""
+context = "return type به‌شکل `!` برای این function درست نیست، چون تنها در بعضی مسیرها panic می‌کند و در بقیه برمی‌گردد."
 
 [[questions]]
 id = "5c5cb765-a561-459f-8223-9e72e824c5da"
 type = "Tracing"
-prompt.program = """
-fn is_equal<T: Eq>(t1: &T, t2: &T) -> bool {
-  t1 == t2
-}
-
-fn main() {
-  println!("{}", is_equal("Hello", "world"));
-}
-
-"""
+prompt.program = "fn is_equal<T: Eq>(t1: &T, t2: &T) -> bool {\n  t1 == t2\n}\n\nfn main() {\n  println!(\"{}\", is_equal(\"Hello\", \"world\"));\n}\n\n"
 answer.doesCompile = false
 answer.lineNumber = 6
-context = """
-The call to `is_equal` passes values of type `&str`. That means `T = str`. However, `str`
-is only allowed to be used in such a generic function if `T` is marked as `?Sized`.
-"""
+context = "فراخوانی `is_equal` مقدارهای `&str` را می‌دهد، پس `T = str` است. `str` فقط وقتی می‌تواند در چنین generic functionی استفاده شود که bound به‌شکل `?Sized` داشته باشیم."

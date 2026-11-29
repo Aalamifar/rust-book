@@ -1,28 +1,14 @@
-## Advanced Functions and Closures
+## function و closure پیشرفته { #advanced-functions-and-closures }
 
-This section explores some advanced features related to functions and closures,
-including function pointers and returning closures.
+در این بخش چند قابلیت دیگر مثل function pointer و برگرداندن closure را بررسی می‌کنیم.
 
-### Function Pointers
+### function pointer { #function-pointers }
 
-We’ve talked about how to pass closures to functions; you can also pass regular
-functions to functions! This technique is useful when you want to pass a
-function you’ve already defined rather than defining a new closure. Functions
-coerce to the type `fn` (with a lowercase _f_), not to be confused with the
-`Fn` closure trait. The `fn` type is called a _function pointer_. Passing
-functions with function pointers will allow you to use functions as arguments
-to other functions.
+دیدیم چطور یک closure را به function بدهیم. function معمولی هم می‌تواند argument باشد. این راه وقتی به کار می‌آید که می‌خواهید از همان function تعریف‌شده استفاده کنید. type به‌شکل `fn` با f کوچک، _function pointer_ است. آن را با closure trait به نام `Fn` اشتباه نگیرید. Rust می‌تواند function را به `fn` تبدیل کند تا آن را به function دیگری بدهید.
 
-The syntax for specifying that a parameter is a function pointer is similar to
-that of closures, as shown in Listing 20-28, where we’ve defined a function
-`add_one` that adds 1 to its parameter. The function `do_twice` takes two
-parameters: a function pointer to any function that takes an `i32` parameter
-and returns an `i32`, and one `i32` value. The `do_twice` function calls the
-function `f` twice, passing it the `arg` value, then adds the two function call
-results together. The `main` function calls `do_twice` with the arguments
-`add_one` and `5`.
+syntax پارامتر function pointer شبیه closure است. در Listing 20-28، `add_one` یک واحد به پارامترش اضافه می‌کند. `do_twice` دو پارامتر دارد: pointer به functionی که `i32` می‌گیرد و `i32` می‌دهد، و یک مقدار `i32`. این function، `f` را دو بار با `arg` فراخوانی و نتیجه‌ها را با هم جمع می‌کند. `main` هم `do_twice` را با `add_one` و `5` فراخوانی می‌کند.
 
-<Listing number="20-28" file-name="src/main.rs" caption="Using the `fn` type to accept a function pointer as an argument">
+<Listing number="20-28" file-name="src/main.rs" caption="پذیرفتن function pointer به‌عنوان argument با type به‌شکل `fn`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-28/src/main.rs}}
@@ -30,31 +16,17 @@ results together. The `main` function calls `do_twice` with the arguments
 
 </Listing>
 
-This code prints `The answer is: 12`. We specify that the parameter `f` in
-`do_twice` is an `fn` that takes one parameter of type `i32` and returns an
-`i32`. We can then call `f` in the body of `do_twice`. In `main`, we can pass
-the function name `add_one` as the first argument to `do_twice`.
+خروجی `The answer is: 12` است. در `do_twice`، پارامتر `f` از نوع `fn` است که یک `i32` می‌گیرد و `i32` می‌دهد. پس در بدنه می‌شود `f` را فراخواند. در `main` هم می‌توان نام `add_one` را به‌عنوان argument اول به `do_twice` داد.
 
-Unlike closures, `fn` is a type rather than a trait, so we specify `fn` as the
-parameter type directly rather than declaring a generic type parameter with one
-of the `Fn` traits as a trait bound.
+`fn` خودش یک type است. پس آن را مستقیم به‌عنوان type پارامتر می‌نویسیم. برای closure معمولاً یک generic type parameter با trait bound از خانوادهٔ `Fn` می‌گذاریم.
 
-Function pointers implement all three of the closure traits (`Fn`, `FnMut`, and
-`FnOnce`), meaning you can always pass a function pointer as an argument for a
-function that expects a closure. It’s best to write functions using a generic
-type and one of the closure traits so that your functions can accept either
-functions or closures.
+function pointer هر سه closure trait، یعنی `Fn`، `FnMut` و `FnOnce` را پیاده می‌کند. پس هر جا function منتظر closure است می‌توانید function pointer بدهید. معمولاً بهتر است از generic و یکی از این traitها استفاده کنید تا هم function و هم closure پذیرفته شوند.
 
-That said, one example of where you would want to only accept `fn` and not
-closures is when interfacing with external code that doesn’t have closures: C
-functions can accept functions as arguments, but C doesn’t have closures.
+وقتی با کد بیرونی‌ای کار می‌کنید که closure ندارد، ممکن است فقط `fn` مناسب باشد. مثلاً در C می‌توانید function را به‌عنوان argument بدهید، اما خود C closure ندارد.
 
-As an example of where you could use either a closure defined inline or a named
-function, let’s look at a use of the `map` method provided by the `Iterator`
-trait in the standard library. To use the `map` method to turn a vector of
-numbers into a vector of strings, we could use a closure, as in Listing 20-29.
+به عنوان نمونه‌ای که هر دو شکل ممکن‌اند، method به نام `map` از trait استاندارد `Iterator` را ببینید. برای تبدیل vector عدد به vector متن، مثل Listing 20-29 می‌توانیم به `map` یک closure بدهیم.
 
-<Listing number="20-29" caption="Using a closure with the `map` method to convert numbers to strings">
+<Listing number="20-29" caption="تبدیل عددها به string با closure و `map`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-29/src/main.rs:here}}
@@ -62,10 +34,9 @@ numbers into a vector of strings, we could use a closure, as in Listing 20-29.
 
 </Listing>
 
-Or we could name a function as the argument to `map` instead of the closure.
-Listing 20-30 shows what this would look like.
+به‌جای closure، می‌شود نام یک function را مستقیماً به `map` داد. Listing 20-30 همین روش را دارد.
 
-<Listing number="20-30" caption="Using the `String::to_string` function with the `map` method to convert numbers to strings">
+<Listing number="20-30" caption="تبدیل عددها به string با `String::to_string` و `map`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-30/src/main.rs:here}}
@@ -73,21 +44,13 @@ Listing 20-30 shows what this would look like.
 
 </Listing>
 
-Note that we must use the fully qualified syntax that we talked about in the
-[“Advanced Traits”][advanced-traits]<!-- ignore --> section because there are
-multiple functions available named `to_string`.
+چون چند function به نام `to_string` در دسترس‌اند، باید از fully qualified syntax استفاده کنیم که در [بخش traitهای پیشرفته][advanced-traits]<!-- ignore --> توضیح دادیم.
 
-Here, we’re using the `to_string` function defined in the `ToString` trait,
-which the standard library has implemented for any type that implements
-`Display`.
+اینجا `to_string` از trait به نام `ToString` می‌آید. standard library برای هر type که `Display` دارد، `ToString` را پیاده کرده است.
 
-Recall from the [“Enum Values”][enum-values]<!-- ignore --> section in Chapter
-6 that the name of each enum variant that we define also becomes an initializer
-function. We can use these initializer functions as function pointers that
-implement the closure traits, which means we can specify the initializer
-functions as arguments for methods that take closures, as seen in Listing 20-31.
+در [بخش مقدارهای enum][enum-values]<!-- ignore --> از فصل ۶ دیدیم که نام هر variant می‌تواند نقش initializer function داشته باشد. این functionها می‌توانند به‌عنوان function pointer، closure traitها را پیاده کنند. پس می‌توان آن‌ها را مانند Listing 20-31 به methodهایی داد که closure می‌پذیرند.
 
-<Listing number="20-31" caption="Using an enum initializer with the `map` method to create a `Status` instance from numbers">
+<Listing number="20-31" caption="ساخت مقدار `Status` از عدد با initializer مربوط به enum و `map`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-31/src/main.rs:here}}
@@ -95,26 +58,15 @@ functions as arguments for methods that take closures, as seen in Listing 20-31.
 
 </Listing>
 
-Here, we create `Status::Value` instances using each `u32` value in the range
-that `map` is called on by using the initializer function of `Status::Value`.
-Some people prefer this style and some people prefer to use closures. They
-compile to the same code, so use whichever style is clearer to you.
+به‌ازای هر `u32` در range، initializer به نام `Status::Value` یک مقدار می‌سازد. انتخاب بین این شکل و closure سلیقه‌ای است. نتیجهٔ compile یکسان است، پس شکلی را بنویسید که برای شما خواناتر است.
 
-### Returning Closures
+### برگرداندن closure { #returning-closures }
 
-Closures are represented by traits, which means you can’t return closures
-directly. In most cases where you might want to return a trait, you can instead
-use the concrete type that implements the trait as the return value of the
-function. However, you can’t usually do that with closures because they don’t
-have a concrete type that is returnable; you’re not allowed to use the function
-pointer `fn` as a return type if the closure captures any values from its
-scope, for example.
+closureها را با trait بیان می‌کنیم، پس نمی‌توان خود trait را مستقیم به‌عنوان مقدار بازگرداند. برای بسیاری از traitها می‌توان type مشخصی را که trait را پیاده می‌کند نوشت. برای closure معمولاً نامی برای type مشخص نداریم که در signature بنویسیم. مثلاً closureی که مقداری از scope خود capture کرده، نمی‌تواند return type به‌شکل function pointer یعنی `fn` داشته باشد.
 
-Instead, you will normally use the `impl Trait` syntax we learned about in
-Chapter 10. You can return any function type, using `Fn`, `FnOnce`, and `FnMut`.
-For example, the code in Listing 20-32 will compile just fine.
+در عوض معمولاً از `impl Trait` استفاده می‌کنیم که در فصل ۱۰ دیدیم. بسته به نوع استفاده، می‌شود از `Fn`، `FnOnce` یا `FnMut` کمک گرفت. Listing 20-32 compile می‌شود.
 
-<Listing number="20-32" caption="Returning a closure from a function using the `impl Trait` syntax">
+<Listing number="20-32" caption="برگرداندن closure از function با syntax به‌شکل `impl Trait`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-32/src/lib.rs}}
@@ -122,14 +74,9 @@ For example, the code in Listing 20-32 will compile just fine.
 
 </Listing>
 
-However, as we noted in the [“Inferring and Annotating Closure
-Types”][closure-types]<!-- ignore --> section in Chapter 13, each closure is
-also its own distinct type. If you need to work with multiple functions that
-have the same signature but different implementations, you will need to use a
-trait object for them. Consider what happens if you write code like that shown
-in Listing 20-33.
+در [بخش type annotation برای closure][closure-types]<!-- ignore --> از فصل ۱۳ گفتیم هر closure type جداگانه‌ای دارد. اگر چند function با signature یکسان ولی پیاده‌سازی متفاوت داریم، می‌توان با یک trait object آن‌ها را به‌شکل مشترک نگه داشت. ببینیم کد Listing 20-33 چه می‌کند.
 
-<Listing file-name="src/main.rs" number="20-33" caption="Creating a `Vec<T>` of closures defined by functions that return `impl Fn` types">
+<Listing file-name="src/main.rs" number="20-33" caption="ساخت `Vec<T>` از closureهای برگشتی با `impl Fn`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-33/src/main.rs}}
@@ -137,27 +84,15 @@ in Listing 20-33.
 
 </Listing>
 
-Here we have two functions, `returns_closure` and `returns_initialized_closure`,
-which both return `impl Fn(i32) -> i32`. Notice that the closures that they
-return are different, even though they implement the same type. If we try to
-compile this, Rust lets us know that it won’t work:
+هر دو function یعنی `returns_closure` و `returns_initialized_closure`، مقدار `impl Fn(i32) -> i32` می‌دهند. closureها با هم فرق دارند، هرچند trait یکسانی دارند. اگر آن‌ها را به این شکل کنار هم بگذاریم، Rust خطای زیر را می‌دهد.
 
 ```text
 {{#include ../listings/ch20-advanced-features/listing-20-33/output.txt}}
 ```
 
-The error message tells us that whenever we return an `impl Trait`, Rust
-creates a unique _opaque type_, a type where we cannot see into the details of
-what Rust constructs for us, nor can we guess the type Rust will generate to
-write ourselves. So, even though these functions return closures that implement
-the same trait, `Fn(i32) -> i32`, the opaque types Rust generates for each are
-distinct. (This is similar to how Rust produces different concrete types for
-distinct async blocks even when they have the same output type, as we saw in
-[“The `Pin` Type and the `Unpin` Trait”][future-types]<!-- ignore --> in
-Chapter 17.) We have seen a solution to this problem a few times now: We can
-use a trait object, as in Listing 20-34.
+هر بار `impl Trait` را در return type به کار می‌بریم، Rust یک _opaque type_ جدا می‌سازد. جزئیات type مشخص را از بیرون نمی‌بینیم و نامی هم نداریم که خودمان همان type را بنویسیم. پس دو closure با trait مشترک `Fn(i32) -> i32` همچنان دو opaque type متفاوت دارند. این شبیه typeهای متفاوت برای async blockهای مجزاست که در [بخش `Pin` و `Unpin`][future-types]<!-- ignore --> از فصل ۱۷ دیدیم. راهی که قبلاً هم به کار بردیم trait object است. Listing 20-34 شکل آن را دارد.
 
-<Listing number="20-34" caption="Creating a `Vec<T>` of closures defined by functions that return `Box<dyn Fn>` so that they have the same type">
+<Listing number="20-34" caption="ساخت `Vec<T>` از closureهایی که با `Box<dyn Fn>` type مشترک دارند">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-34/src/main.rs:here}}
@@ -165,11 +100,9 @@ use a trait object, as in Listing 20-34.
 
 </Listing>
 
-This code will compile just fine. For more about trait objects, refer to the
-section [“Using Trait Objects To Abstract over Shared
-Behavior”][trait-objects]<!-- ignore --> in Chapter 18.
+این کد compile می‌شود. برای جزئیات بیشتر، [بخش استفاده از trait object برای رفتار مشترک][trait-objects]<!-- ignore --> در فصل ۱۸ را ببینید.
 
-Next, let’s look at macros!
+حالا نوبت macroهاست.
 
 {{#quiz ../quizzes/ch19-05-advanced-functions-and-closures.toml}}
 
